@@ -1,0 +1,106 @@
+<svg viewBox="0 0 640 360" width="640" height="360" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="640" height="360" fill="#ffffff" />
+  <text x="70" y="24" font-size="18" font-weight="600" fill="#111827" font-family="sans-serif">Per-request time to first token vs concurrent requests</text>
+  <text x="342.5" y="352" text-anchor="middle" font-size="14" font-weight="500" fill="#374151" font-family="sans-serif">concurrent requests</text>
+  <text x="18" y="173" text-anchor="middle" font-size="14" font-weight="500" fill="#374151" font-family="sans-serif" transform="rotate(-90 18 173)">TTFT per request (ms, median)</text>
+  
+      <line x1="70" y1="285" x2="615" y2="285" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="289" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">0</text>
+    
+      <line x1="70" y1="240.2" x2="615" y2="240.2" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="244.2" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">10.0k</text>
+    
+      <line x1="70" y1="195.39999999999998" x2="615" y2="195.39999999999998" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="199.39999999999998" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">20.0k</text>
+    
+      <line x1="70" y1="150.6" x2="615" y2="150.6" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="154.6" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">30.0k</text>
+    
+      <line x1="70" y1="105.79999999999998" x2="615" y2="105.79999999999998" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="109.79999999999998" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">40.0k</text>
+    
+      <line x1="70" y1="61" x2="615" y2="61" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="65" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">50.0k</text>
+    
+  <line x1="70" y1="285" x2="615" y2="285" stroke="#9ca3af" stroke-width="1" />
+  
+      <text x="124.5" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 124.5 303)">1</text>
+    
+        <rect x="86.35" y="283.2930304" width="18.075" height="1.7069695999999794" fill="#4f46e5" rx="3" ry="3">
+          <title>1 (512-token prompt): 381.02</title>
+        </rect>
+      
+        <rect x="105.425" y="281.64762944" width="18.075" height="3.352370559999997" fill="#059669" rx="3" ry="3">
+          <title>1 (1k-token prompt): 748.3</title>
+        </rect>
+      
+        <rect x="124.5" y="271.4927104" width="18.075" height="13.507289599999979" fill="#d97706" rx="3" ry="3">
+          <title>1 (4k-token prompt): 3015.02</title>
+        </rect>
+      
+        <rect x="143.575" y="167.56584063999998" width="18.075" height="117.43415936000002" fill="#e11d48" rx="3" ry="3">
+          <title>1 (32k-token prompt): 26212.98</title>
+        </rect>
+      
+      <text x="233.5" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 233.5 303)">2</text>
+    
+        <rect x="195.35" y="281.6310624" width="18.075" height="3.368937599999981" fill="#4f46e5" rx="3" ry="3">
+          <title>2 (512-token prompt): 752</title>
+        </rect>
+      
+        <rect x="214.42499999999998" y="278.30209536" width="18.075" height="6.69790463999999" fill="#059669" rx="3" ry="3">
+          <title>2 (1k-token prompt): 1495.07</title>
+        </rect>
+      
+        <rect x="233.5" y="264.73540544" width="18.075" height="20.264594559999978" fill="#d97706" rx="3" ry="3">
+          <title>2 (4k-token prompt): 4523.35</title>
+        </rect>
+      
+        <rect x="252.575" y="108.29442368" width="18.075" height="176.70557632" fill="#e11d48" rx="3" ry="3">
+          <title>2 (32k-token prompt): 39443.21</title>
+        </rect>
+      
+      <text x="342.5" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 342.5 303)">4</text>
+    
+        <rect x="304.35" y="278.16308544" width="18.075" height="6.836914560000025" fill="#4f46e5" rx="3" ry="3">
+          <title>4 (512-token prompt): 1526.1</title>
+        </rect>
+      
+        <rect x="323.425" y="273.21509568" width="18.075" height="11.78490432000001" fill="#059669" rx="3" ry="3">
+          <title>4 (1k-token prompt): 2630.56</title>
+        </rect>
+      
+        <rect x="342.5" y="244.62270528" width="18.075" height="40.37729472000001" fill="#d97706" rx="3" ry="3">
+          <title>4 (4k-token prompt): 9012.79</title>
+        </rect>
+      
+      <text x="451.5" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 451.5 303)">8</text>
+    
+        <rect x="413.35" y="274.0162048" width="18.075" height="10.983795199999975" fill="#4f46e5" rx="3" ry="3">
+          <title>8 (512-token prompt): 2451.74</title>
+        </rect>
+      
+        <rect x="432.425" y="264.91017472" width="18.075" height="20.089825280000014" fill="#059669" rx="3" ry="3">
+          <title>8 (1k-token prompt): 4484.34</title>
+        </rect>
+      
+      <text x="560.5" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 560.5 303)">16</text>
+    
+        <rect x="522.35" y="266.59648256" width="18.075" height="18.403517439999973" fill="#4f46e5" rx="3" ry="3">
+          <title>16 (512-token prompt): 4107.93</title>
+        </rect>
+      
+  
+      <rect x="126" y="29" width="10" height="10" fill="#4f46e5" rx="2" />
+      <text x="140" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">512-token prompt</text>
+    
+      <rect x="295" y="29" width="10" height="10" fill="#059669" rx="2" />
+      <text x="309" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">1k-token prompt</text>
+    
+      <rect x="455" y="29" width="10" height="10" fill="#d97706" rx="2" />
+      <text x="469" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">4k-token prompt</text>
+    
+      <rect x="446" y="45" width="10" height="10" fill="#e11d48" rx="2" />
+      <text x="460" y="54" font-size="14" fill="#4b5563" font-family="sans-serif">32k-token prompt</text>
+    
+</svg>

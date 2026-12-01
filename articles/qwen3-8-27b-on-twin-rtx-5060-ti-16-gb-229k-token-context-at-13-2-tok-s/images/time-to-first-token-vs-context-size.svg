@@ -1,0 +1,93 @@
+<svg viewBox="0 0 640 360" width="640" height="360" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="640" height="360" fill="#ffffff" />
+  <text x="70" y="24" font-size="18" font-weight="600" fill="#111827" font-family="sans-serif">Time to first token vs context size</text>
+  <text x="342.5" y="352" text-anchor="middle" font-size="14" font-weight="500" fill="#374151" font-family="sans-serif">prompt tokens in context</text>
+  <text x="18" y="165" text-anchor="middle" font-size="14" font-weight="500" fill="#374151" font-family="sans-serif" transform="rotate(-90 18 165)">TTFT (ms, median)</text>
+  
+      <line x1="70" y1="285" x2="615" y2="285" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="289" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">0</text>
+    
+      <line x1="70" y1="237" x2="615" y2="237" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="241" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">5.0k</text>
+    
+      <line x1="70" y1="189" x2="615" y2="189" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="193" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">10.0k</text>
+    
+      <line x1="70" y1="141" x2="615" y2="141" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="145" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">15.0k</text>
+    
+      <line x1="70" y1="93" x2="615" y2="93" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="97" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">20.0k</text>
+    
+      <line x1="70" y1="45" x2="615" y2="45" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="49" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">25.0k</text>
+    
+  <line x1="70" y1="285" x2="615" y2="285" stroke="#9ca3af" stroke-width="1" />
+  
+      <text x="138.125" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 138.125 303)">512</text>
+    
+        <rect x="90.4375" y="280.023936" width="30.791666666666668" height="4.976064000000008" fill="#4f46e5" rx="3" ry="3">
+          <title>512 (llama.cpp/Ollama): 518.34</title>
+        </rect>
+      
+        <rect x="122.22916666666667" y="280.009104" width="30.791666666666668" height="4.990896000000021" fill="#059669" rx="3" ry="3">
+          <title>512 (llama.cpp stock): 519.88</title>
+        </rect>
+      
+        <rect x="154.02083333333334" y="279.3029568" width="30.791666666666668" height="5.697043199999996" fill="#d97706" rx="3" ry="3">
+          <title>512 (Ollama (stock)): 593.44</title>
+        </rect>
+      
+      <text x="274.375" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 274.375 303)">2048</text>
+    
+        <rect x="226.6875" y="270.4750656" width="30.791666666666668" height="14.524934400000006" fill="#4f46e5" rx="3" ry="3">
+          <title>2048 (llama.cpp/Ollama): 1513.01</title>
+        </rect>
+      
+        <rect x="258.4791666666667" y="270.4497792" width="30.791666666666668" height="14.550220799999977" fill="#059669" rx="3" ry="3">
+          <title>2048 (llama.cpp stock): 1515.65</title>
+        </rect>
+      
+        <rect x="290.2708333333333" y="268.77405120000003" width="30.791666666666668" height="16.22594879999997" fill="#d97706" rx="3" ry="3">
+          <title>2048 (Ollama (stock)): 1690.2</title>
+        </rect>
+      
+      <text x="410.625" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 410.625 303)">8192</text>
+    
+        <rect x="362.9375" y="239.4515232" width="30.791666666666668" height="45.5484768" fill="#4f46e5" rx="3" ry="3">
+          <title>8192 (llama.cpp/Ollama): 4744.63</title>
+        </rect>
+      
+        <rect x="394.7291666666667" y="239.548032" width="30.791666666666668" height="45.451967999999994" fill="#059669" rx="3" ry="3">
+          <title>8192 (llama.cpp stock): 4734.58</title>
+        </rect>
+      
+        <rect x="426.5208333333333" y="234.1033824" width="30.791666666666668" height="50.89661760000001" fill="#d97706" rx="3" ry="3">
+          <title>8192 (Ollama (stock)): 5301.73</title>
+        </rect>
+      
+      <text x="546.875" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 546.875 303)">32768</text>
+    
+        <rect x="499.1875" y="95.97912960000002" width="30.791666666666668" height="189.02087039999998" fill="#4f46e5" rx="3" ry="3">
+          <title>32768 (llama.cpp/Ollama): 19689.67</title>
+        </rect>
+      
+        <rect x="530.9791666666666" y="96.03881280000002" width="30.791666666666668" height="188.96118719999998" fill="#059669" rx="3" ry="3">
+          <title>32768 (llama.cpp stock): 19683.46</title>
+        </rect>
+      
+        <rect x="562.7708333333334" y="95.3294976" width="30.791666666666668" height="189.6705024" fill="#d97706" rx="3" ry="3">
+          <title>32768 (Ollama (stock)): 19757.34</title>
+        </rect>
+      
+  
+      <rect x="135" y="29" width="10" height="10" fill="#4f46e5" rx="2" />
+      <text x="149" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">llama.cpp/Ollama</text>
+    
+      <rect x="304" y="29" width="10" height="10" fill="#059669" rx="2" />
+      <text x="318" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">llama.cpp stock</text>
+    
+      <rect x="464" y="29" width="10" height="10" fill="#d97706" rx="2" />
+      <text x="478" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">Ollama (stock)</text>
+    
+</svg>
