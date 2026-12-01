@@ -1,0 +1,54 @@
+<svg viewBox="0 0 640 360" width="640" height="360" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="640" height="360" fill="#ffffff" />
+  <text x="70" y="24" font-size="18" font-weight="600" fill="#111827" font-family="sans-serif">Decode speed up to the context ceiling</text>
+  <text x="342.5" y="352" text-anchor="middle" font-size="14" font-weight="500" fill="#374151" font-family="sans-serif">context size (tokens)</text>
+  <text x="18" y="165" text-anchor="middle" font-size="14" font-weight="500" fill="#374151" font-family="sans-serif" transform="rotate(-90 18 165)">decode tok/s (median)</text>
+  
+      <line x1="70" y1="285" x2="615" y2="285" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="289" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">0</text>
+    
+      <line x1="70" y1="205" x2="615" y2="205" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="209" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">50</text>
+    
+      <line x1="70" y1="125" x2="615" y2="125" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="129" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">100</text>
+    
+      <line x1="70" y1="45" x2="615" y2="45" stroke="#e5e7eb" stroke-dasharray="3,3" />
+      <text x="62" y="49" text-anchor="end" font-size="14" fill="#6b7280" font-family="sans-serif">150</text>
+    
+  <line x1="70" y1="285" x2="615" y2="285" stroke="#9ca3af" stroke-width="1" />
+  
+      <text x="70" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 70 303)">2048</text>
+    
+      <text x="147.85714285714286" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 147.85714285714286 303)">4096</text>
+    
+      <text x="225.71428571428572" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 225.71428571428572 303)">8192</text>
+    
+      <text x="303.57142857142856" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 303.57142857142856 303)">16384</text>
+    
+      <text x="381.42857142857144" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 381.42857142857144 303)">32768</text>
+    
+      <text x="459.28571428571433" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 459.28571428571433 303)">65536</text>
+    
+      <text x="537.1428571428571" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 537.1428571428571 303)">131072</text>
+    
+      <text x="615" y="303" text-anchor="middle" font-size="14" fill="#4b5563" font-family="sans-serif" transform="rotate(-25 615 303)">262144</text>
+    
+  <path d="M 70 114.16319999999999 L 147.85714285714286 114.50880000000001 L 225.71428571428572 119.344 L 303.57142857142856 130.5856 L 381.42857142857144 147.8544 L 459.28571428571433 173.2672 L 537.1428571428571 203.18720000000002 L 615 231.9856 L 615 285 L 70 285 Z" fill="#4f46e5" fill-opacity="0.08" />
+      <path d="M 70 114.16319999999999 L 147.85714285714286 114.50880000000001 L 225.71428571428572 119.344 L 303.57142857142856 130.5856 L 381.42857142857144 147.8544 L 459.28571428571433 173.2672 L 537.1428571428571 203.18720000000002 L 615 231.9856" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="70" cy="114.16319999999999" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>2048 (llama.cpp q8 KV): 106.77</title></circle><circle cx="147.85714285714286" cy="114.50880000000001" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>4096 (llama.cpp q8 KV): 106.56</title></circle><circle cx="225.71428571428572" cy="119.344" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>8192 (llama.cpp q8 KV): 103.53</title></circle><circle cx="303.57142857142856" cy="130.5856" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>16384 (llama.cpp q8 KV): 96.51</title></circle><circle cx="381.42857142857144" cy="147.8544" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>32768 (llama.cpp q8 KV): 85.72</title></circle><circle cx="459.28571428571433" cy="173.2672" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>65536 (llama.cpp q8 KV): 69.83</title></circle><circle cx="537.1428571428571" cy="203.18720000000002" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>131072 (llama.cpp q8 KV): 51.13</title></circle><circle cx="615" cy="231.9856" r="4" fill="#4f46e5" stroke="#ffffff" stroke-width="2"><title>262144 (llama.cpp q8 KV): 33.13</title></circle><path d="M 70 107.244 L 147.85714285714286 109.92160000000001 L 225.71428571428572 116.87360000000001 L 303.57142857142856 120.7824 L 381.42857142857144 133.4896 L 459.28571428571433 153.4352 L 537.1428571428571 181.18880000000001 L 615 212.0512 L 615 285 L 70 285 Z" fill="#059669" fill-opacity="0.08" />
+      <path d="M 70 107.244 L 147.85714285714286 109.92160000000001 L 225.71428571428572 116.87360000000001 L 303.57142857142856 120.7824 L 381.42857142857144 133.4896 L 459.28571428571433 153.4352 L 537.1428571428571 181.18880000000001 L 615 212.0512" fill="none" stroke="#059669" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="70" cy="107.244" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>2048 (llama.cpp f16 KV): 111.1</title></circle><circle cx="147.85714285714286" cy="109.92160000000001" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>4096 (llama.cpp f16 KV): 109.42</title></circle><circle cx="225.71428571428572" cy="116.87360000000001" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>8192 (llama.cpp f16 KV): 105.08</title></circle><circle cx="303.57142857142856" cy="120.7824" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>16384 (llama.cpp f16 KV): 102.64</title></circle><circle cx="381.42857142857144" cy="133.4896" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>32768 (llama.cpp f16 KV): 94.69</title></circle><circle cx="459.28571428571433" cy="153.4352" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>65536 (llama.cpp f16 KV): 82.23</title></circle><circle cx="537.1428571428571" cy="181.18880000000001" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>131072 (llama.cpp f16 KV): 64.88</title></circle><circle cx="615" cy="212.0512" r="4" fill="#059669" stroke="#ffffff" stroke-width="2"><title>262144 (llama.cpp f16 KV): 45.59</title></circle><path d="M 70 111.6856 L 147.85714285714286 115.02879999999999 L 225.71428571428572 116.2416 L 303.57142857142856 122.03199999999998 L 381.42857142857144 136.0464 L 459.28571428571433 153.1536 L 537.1428571428571 182.42079999999999 L 615 211.94080000000002 L 615 285 L 70 285 Z" fill="#d97706" fill-opacity="0.08" />
+      <path d="M 70 111.6856 L 147.85714285714286 115.02879999999999 L 225.71428571428572 116.2416 L 303.57142857142856 122.03199999999998 L 381.42857142857144 136.0464 L 459.28571428571433 153.1536 L 537.1428571428571 182.42079999999999 L 615 211.94080000000002" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+    <circle cx="70" cy="111.6856" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>2048 (Ollama (stock)): 108.32</title></circle><circle cx="147.85714285714286" cy="115.02879999999999" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>4096 (Ollama (stock)): 106.23</title></circle><circle cx="225.71428571428572" cy="116.2416" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>8192 (Ollama (stock)): 105.47</title></circle><circle cx="303.57142857142856" cy="122.03199999999998" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>16384 (Ollama (stock)): 101.86</title></circle><circle cx="381.42857142857144" cy="136.0464" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>32768 (Ollama (stock)): 93.1</title></circle><circle cx="459.28571428571433" cy="153.1536" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>65536 (Ollama (stock)): 82.4</title></circle><circle cx="537.1428571428571" cy="182.42079999999999" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>131072 (Ollama (stock)): 64.11</title></circle><circle cx="615" cy="211.94080000000002" r="4" fill="#d97706" stroke="#ffffff" stroke-width="2"><title>262144 (Ollama (stock)): 45.66</title></circle>
+  
+      <rect x="135" y="29" width="10" height="10" fill="#4f46e5" rx="2" />
+      <text x="149" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">llama.cpp q8 KV</text>
+    
+      <rect x="295" y="29" width="10" height="10" fill="#059669" rx="2" />
+      <text x="309" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">llama.cpp f16 KV</text>
+    
+      <rect x="464" y="29" width="10" height="10" fill="#d97706" rx="2" />
+      <text x="478" y="38" font-size="14" fill="#4b5563" font-family="sans-serif">Ollama (stock)</text>
+    
+</svg>
