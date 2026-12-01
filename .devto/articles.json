@@ -38,5 +38,10 @@
     "id": 5160093,
     "series": "llmbench",
     "url": "https://dev.to/elcances/qwen36-35b-a3b-on-2-rtx-5060-ti-760-tokenss-with-16-users-257m"
+  },
+  "qwen3-8-27b-on-twin-rtx-5060-ti-25-tok-s-on-one-user-277-tokens-s-for-16": {
+    "id": 5160160,
+    "series": "llmbench",
+    "url": "https://dev.to/elcances/qwen3-8-27b-on-twin-rtx-5060-ti-25-toks-on-one-user-277-tokenss-for-16-4jl1"
   }
 }
