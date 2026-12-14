@@ -370,7 +370,40 @@ const filters = [
   const clear = form?.querySelector<HTMLButtonElement>('.qfilter-clear');
   const groups = ['family', 'size', 'quant'] as const;
 
-  function applyFilters() {
+  function readFiltersFromUrl() {
+    if (!form) return;
+    const params = new URLSearchParams(location.search);
+    for (const g of groups) {
+      const wanted = new Set(
+        params
+          .getAll(g)
+          .flatMap((v) => v.split(','))
+          .map((v) => v.trim().toLowerCase())
+          .filter(Boolean),
+      );
+      for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${g}"]`)) {
+        input.checked = wanted.has(input.value.toLowerCase());
+      }
+    }
+  }
+
+  function writeFiltersToUrl(data: FormData) {
+    const params = new URLSearchParams(location.search);
+    for (const g of groups) {
+      params.delete(g);
+      for (const v of data.getAll(g)) {
+        params.append(g, String(v));
+      }
+    }
+    const query = params.toString();
+    const next = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
+    const current = `${location.pathname}${location.search}${location.hash}`;
+    if (next !== current) {
+      history.replaceState(null, '', next);
+    }
+  }
+
+  function applyFilters(syncUrl = false) {
     if (!form) return;
     const data = new FormData(form);
     const ticked = groups.map((g) => new Set(data.getAll(g).map(String)));
@@ -384,14 +417,20 @@ const filters = [
     if (count) count.textContent = active ? `${shown} of ${tableRows.length} rows` : `${tableRows.length} rows`;
     if (empty) empty.hidden = shown > 0;
     if (clear) clear.hidden = !active;
+    if (syncUrl) writeFiltersToUrl(data);
   }
 
   if (form) {
     form.hidden = false;
-    form.addEventListener('input', applyFilters);
+    form.addEventListener('input', () => applyFilters(true));
     form.addEventListener('submit', (e) => e.preventDefault());
-    form.addEventListener('reset', () => setTimeout(applyFilters)); // fields reset after the event
-    applyFilters();
+    form.addEventListener('reset', () => setTimeout(() => applyFilters(true))); // fields reset after the event
+    window.addEventListener('popstate', () => {
+      readFiltersFromUrl();
+      applyFilters(false);
+    });
+    readFiltersFromUrl();
+    applyFilters(false);
   }
 
   // A link to a scene opens its prompt.
