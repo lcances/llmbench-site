@@ -389,6 +389,33 @@ export function rowTitle(model: GalleryModel): string {
   return model.id.includes('@') ? `${model.label} · ${quantName(model)}` : model.label;
 }
 
+/**
+ * A model's family and its size in billions of parameters, read from its name:
+ * "Qwen3.5" and 35 for "Qwen3.5-35B-A3B", "gemma-4" and 2 for "gemma-4-E2B-it".
+ */
+export function familyAndSize(model: GalleryModel): { family: string; size: number | null } {
+  const name = model.hf_repo?.split('/').pop() ?? model.label;
+  const parts = name.split('-');
+  const at = parts.findIndex((p) => /^e?\d+(\.\d+)?b$/i.test(p));
+  if (at <= 0) return { family: name, size: null };
+  return {
+    family: parts.slice(0, at).join('-'),
+    size: Number.parseFloat(parts[at].replace(/^e/i, '')),
+  };
+}
+
+/** Size groups of the gallery's filter, smallest first. */
+export const SIZE_GROUPS = [
+  { key: 'small', label: 'Under 8B' },
+  { key: 'medium', label: '8B to 20B' },
+  { key: 'large', label: 'Over 20B' },
+] as const;
+
+export function sizeGroup(size: number | null): string | null {
+  if (size === null) return null;
+  return size < 8 ? 'small' : size <= 20 ? 'medium' : 'large';
+}
+
 /** "Ollama 0.40.13" from "ollama@v0.40.13". */
 export function runtimeName(model: GalleryModel): string {
   const [name, version] = model.runtime.split('@');

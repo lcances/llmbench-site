@@ -1174,6 +1174,29 @@ a.gbadge {
   color: var(--rule);
   font-family: var(--mono);
 }
+/* filter chips: the three groups side by side */
+.gallery-filters {
+  align-items: flex-start;
+  margin-top: 20px;
+  gap: 16px 40px;
+}
+.gallery-filters .qchips {
+  flex: 0 1 auto;
+}
+.gallery-filters .qfilter-status {
+  align-self: flex-end;
+  padding-bottom: 4px;
+}
+.gallery-table tbody tr[hidden] {
+  display: none;
+}
+.gallery-model-label .gallery-row-count {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
 .gallery-row-links {
   display: flex;
   flex-direction: column;

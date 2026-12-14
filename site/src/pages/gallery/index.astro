@@ -1,10 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { allArticles, byModel } from '../../lib/articles';
+import { allArticles, byModel, compareModels } from '../../lib/articles';
 import {
   OUTCOMES,
+  SIZE_GROUPS,
   cellHref,
   cellsForModel,
+  familyAndSize,
   formatCents,
   formatContext,
   formatDuration,
@@ -19,6 +21,7 @@ import {
   rowSlug,
   runtimeName,
   sharedHardware,
+  sizeGroup,
   thinkingShare,
 } from '../../lib/gallery';
 import { modelPages } from '../../lib/models';
@@ -36,6 +39,53 @@ const hardware = sharedHardware(data);
 const legend = outcomesPresent(data);
 const timeLimits = [...new Set(data.cells.flatMap((c) => (c.run?.wall_timeout_s ? [c.run.wall_timeout_s] : [])))];
 const runtimes = [...new Set(data.models.map(runtimeName))];
+
+// One row per model and quant: the most scenes that ran clean first, then by
+// name, then by quant.
+const rows = data.models
+  .map((m) => {
+    const cells = cellsForModel(data, m.id);
+    const built = [...cells.values()];
+    const { family, size } = familyAndSize(m);
+    return {
+      m,
+      cells,
+      built,
+      clean: built.filter((c) => c.verdict === 'delivered').length,
+      family,
+      size: sizeGroup(size),
+      quant: quantName(m),
+    };
+  })
+  .sort((a, b) => b.clean - a.clean || compareModels(a.m.label, b.m.label) || a.quant.localeCompare(b.quant));
+
+// Filter chips: each value that occurs, with how many rows carry it.
+const tally = (values: (string | null)[]) => {
+  const n = new Map<string, number>();
+  for (const v of values) if (v) n.set(v, (n.get(v) ?? 0) + 1);
+  return n;
+};
+const byText = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+const families = tally(rows.map((r) => r.family));
+const sizes = tally(rows.map((r) => r.size));
+const quants = tally(rows.map((r) => r.quant));
+const filters = [
+  {
+    name: 'family',
+    legend: 'Family',
+    options: [...families.keys()].sort(byText).map((v) => ({ value: v, label: v, n: families.get(v)! })),
+  },
+  {
+    name: 'size',
+    legend: 'Size',
+    options: SIZE_GROUPS.filter((g) => sizes.has(g.key)).map((g) => ({ value: g.key, label: g.label, n: sizes.get(g.key)! })),
+  },
+  {
+    name: 'quant',
+    legend: 'Quant',
+    options: [...quants.keys()].sort(byText).map((v) => ({ value: v, label: v, n: quants.get(v)! })),
+  },
+];
 ---
 
 <Base
@@ -98,6 +148,28 @@ const runtimes = [...new Set(data.models.map(runtimeName))];
             </div>
           </div>
 
+          <form class="qfilters gallery-filters" id="gallery-filters" hidden>
+            {filters.map((f) => (
+              <fieldset class="qchips">
+                <legend class="label">{f.legend}</legend>
+                {f.options.map((o) => (
+                  <label class="qchip">
+                    <input type="checkbox" name={f.name} value={o.value} />
+                    <span>
+                      {o.label} <span class="qchip-n">{o.n}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            <div class="qfilter-status">
+              <span id="gallery-count" aria-live="polite" />
+              <button type="reset" class="qfilter-clear" hidden>
+                Clear
+              </button>
+            </div>
+          </form>
+
           <div class="gallery-cliff">
             <table class="gallery-table">
               <thead>
@@ -111,9 +183,7 @@ const runtimes = [...new Set(data.models.map(runtimeName))];
                 </tr>
               </thead>
               <tbody>
-                {data.models.map((m) => {
-                  const cells = cellsForModel(data, m.id);
-                  const built = [...cells.values()];
+                {rows.map(({ m, cells, built, clean, family, size, quant }) => {
                   const context = rowContext(built);
                   const thinking = thinkingShare(built);
                   const conditions = [
@@ -123,10 +193,13 @@ const runtimes = [...new Set(data.models.map(runtimeName))];
                   const page = m.hf_repo ? pages.get(m.hf_repo) : undefined;
                   const speed = articles.get(m.label.toLowerCase()) ?? [];
                   return (
-                    <tr id={rowSlug(m.id)}>
+                    <tr id={rowSlug(m.id)} data-family={family} data-size={size ?? ''} data-quant={quant}>
                       <th scope="row" class="gallery-model-label">
                         <strong>{m.label}</strong>
-                        <small>{[quantName(m), runtimeName(m)].filter(Boolean).join(' · ')}</small>
+                        <span class="gallery-row-count">
+                          {clean} of {built.length} ran clean
+                        </span>
+                        <small>{[quant, runtimeName(m)].filter(Boolean).join(' · ')}</small>
                         {conditions.length > 0 && <small>{conditions.join(' · ')}</small>}
                         {!hardware && <small>{hardwareLine(m)}</small>}
                         <span class="gallery-row-links">
@@ -191,8 +264,11 @@ const runtimes = [...new Set(data.models.map(runtimeName))];
               </tbody>
             </table>
           </div>
+          <p class="qtable-empty" id="gallery-empty" hidden>
+            No row matches these filters.
+          </p>
           <p class="qtable-note">
-            Under each picture: the outcome, why, the time the model took, and the electricity it used at
+            Rows: the most scenes that ran clean first, then by name, then by quant. Under each picture: the outcome, why, the time the model took, and the electricity it used at
             the price set above, in euro cents (c€). Open a build for the 3D viewer, the four angles and
             the model's code.
           </p>
@@ -284,6 +360,39 @@ const runtimes = [...new Set(data.models.map(runtimeName))];
   import { initGalleryKwhControl } from '../../lib/gallery-client';
 
   initGalleryKwhControl();
+
+  // Filter chips. Within a group, a row matches any ticked value; across groups
+  // it must match every group that has a tick. No tick in a group keeps all.
+  const form = document.getElementById('gallery-filters') as HTMLFormElement | null;
+  const tableRows = [...document.querySelectorAll<HTMLTableRowElement>('.gallery-table tbody tr')];
+  const count = document.getElementById('gallery-count');
+  const empty = document.getElementById('gallery-empty');
+  const clear = form?.querySelector<HTMLButtonElement>('.qfilter-clear');
+  const groups = ['family', 'size', 'quant'] as const;
+
+  function applyFilters() {
+    if (!form) return;
+    const data = new FormData(form);
+    const ticked = groups.map((g) => new Set(data.getAll(g).map(String)));
+    let shown = 0;
+    for (const row of tableRows) {
+      const ok = groups.every((g, i) => ticked[i].size === 0 || ticked[i].has(row.dataset[g] ?? ''));
+      row.hidden = !ok;
+      if (ok) shown++;
+    }
+    const active = ticked.some((set) => set.size > 0);
+    if (count) count.textContent = active ? `${shown} of ${tableRows.length} rows` : `${tableRows.length} rows`;
+    if (empty) empty.hidden = shown > 0;
+    if (clear) clear.hidden = !active;
+  }
+
+  if (form) {
+    form.hidden = false;
+    form.addEventListener('input', applyFilters);
+    form.addEventListener('submit', (e) => e.preventDefault());
+    form.addEventListener('reset', () => setTimeout(applyFilters)); // fields reset after the event
+    applyFilters();
+  }
 
   // A link to a scene opens its prompt.
   function openTarget() {
