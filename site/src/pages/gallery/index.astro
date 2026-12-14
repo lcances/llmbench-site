@@ -1,0 +1,295 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allArticles, byModel } from '../../lib/articles';
+import {
+  OUTCOMES,
+  cellHref,
+  cellsForModel,
+  formatCents,
+  formatContext,
+  formatDuration,
+  galleryAssetUrl,
+  galleryData,
+  hardwareLine,
+  outcome,
+  outcomeDetail,
+  outcomesPresent,
+  quantName,
+  rowContext,
+  rowSlug,
+  runtimeName,
+  sharedHardware,
+  thinkingShare,
+} from '../../lib/gallery';
+import { modelPages } from '../../lib/models';
+
+const data = galleryData();
+const defaultKwh = data.defaults?.electricity_eur_per_kwh ?? 0.25;
+const cleanCount = data.cells.filter((c) => c.verdict === 'delivered').length;
+const modelCount = new Set(data.models.map((m) => m.label)).size;
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const shortCommit = data.provenance?.results_commit ? data.provenance.results_commit.slice(0, 7) : null;
+
+const pages = modelPages();
+const articles = byModel(await allArticles());
+const hardware = sharedHardware(data);
+const legend = outcomesPresent(data);
+const timeLimits = [...new Set(data.cells.flatMap((c) => (c.run?.wall_timeout_s ? [c.run.wall_timeout_s] : [])))];
+const runtimes = [...new Set(data.models.map(runtimeName))];
+---
+
+<Base
+  title="Capability Gallery"
+  description="Open models asked once to write five 3D voxel scenes: every build shown, the broken ones too, with what it cost in time and electricity."
+  current="gallery"
+>
+  <div class="wrap">
+    <header class="page-head">
+      <div class="kicker">Capability gallery · Suite {data.suite.id}</div>
+      <h1>One-shot 3D voxel builds across the model ladder</h1>
+      <p>
+        Each model was asked once, with the same prompt, to write the code of five voxel scenes. We ran
+        it out of the box on our own machine. Every build is shown, the broken ones too, with what it
+        cost in time and electricity.
+      </p>
+      <ul class="qstats">
+        <li>{plural(modelCount, 'model')}</li>
+        {data.models.length > modelCount && <li>{data.models.length} rows, some models at two quants</li>}
+        <li>{plural(data.suite.tasks.length, 'scene')}</li>
+        <li>{plural(data.cells.length, 'build')}</li>
+        {data.cells.length > 0 && <li>{cleanCount} ran clean</li>}
+      </ul>
+      {hardware && <p class="gallery-submeta">All on {hardware}</p>}
+    </header>
+
+    {
+      data.models.length === 0 ? (
+        <section class="gallery-empty" aria-label="Suite scenes">
+          <h2>Suite {data.suite.id} scenes</h2>
+          <p>
+            No model runs are staged yet. Once results are exported via <code>gallery stage</code>{' '}
+            and synced with <code>npm run sync:gallery</code>, each model × scene cell will appear
+            here with its rendered thumbnail, its outcome, and its interactive 3D viewer.
+          </p>
+          <ul class="gallery-scene-list">
+            {data.suite.tasks.map((t) => (
+              <li>
+                <strong>{t.title}</strong>
+                <code>{t.id}</code>
+                <span class="label">{t.kind}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <>
+          <div class="gallery-toolbar">
+            <label class="gallery-kwh">
+              <span class="label">Electricity price</span>
+              <input id="gallery-kwh" type="range" min="0.10" max="0.50" step="0.01" value={defaultKwh.toFixed(2)} />
+              <output id="gallery-kwh-label" for="gallery-kwh">{defaultKwh.toFixed(2)} €/kWh</output>
+            </label>
+            <div class="gallery-legend" aria-label="Outcomes">
+              {legend.map((o) => (
+                <a class={`gbadge o-${o.key}`} href="#labels" title={o.meaning}>
+                  {o.label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div class="gallery-cliff">
+            <table class="gallery-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  {data.suite.tasks.map((t) => (
+                    <th scope="col">
+                      <a href={`#scene-${t.id}`}>{t.title}</a>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.models.map((m) => {
+                  const cells = cellsForModel(data, m.id);
+                  const built = [...cells.values()];
+                  const context = rowContext(built);
+                  const thinking = thinkingShare(built);
+                  const conditions = [
+                    context !== null ? `${formatContext(context)} context` : null,
+                    thinking !== null ? `${Math.round(thinking * 100)}% thinking` : null,
+                  ].filter(Boolean);
+                  const page = m.hf_repo ? pages.get(m.hf_repo) : undefined;
+                  const speed = articles.get(m.label.toLowerCase()) ?? [];
+                  return (
+                    <tr id={rowSlug(m.id)}>
+                      <th scope="row" class="gallery-model-label">
+                        <strong>{m.label}</strong>
+                        <small>{[quantName(m), runtimeName(m)].filter(Boolean).join(' · ')}</small>
+                        {conditions.length > 0 && <small>{conditions.join(' · ')}</small>}
+                        {!hardware && <small>{hardwareLine(m)}</small>}
+                        <span class="gallery-row-links">
+                          {page && <a href={`${page}#gallery`}>Model page</a>}
+                          {speed.map((a) => (
+                            <a href={`/${a.id}/`}>Speed{a.data.setup ? `: ${a.data.setup}` : ''}</a>
+                          ))}
+                        </span>
+                      </th>
+                      {data.suite.tasks.map((t) => {
+                        const cell = cells.get(t.id);
+                        if (!cell) {
+                          return (
+                            <td class="gallery-cell">
+                              <span class="none">not run</span>
+                            </td>
+                          );
+                        }
+                        const thumbUrl = galleryAssetUrl(cell.assets.thumb);
+                        const o = outcome(cell);
+                        const detail = outcomeDetail(cell);
+                        return (
+                          <td class="gallery-cell">
+                            <a class="gallery-card" href={cellHref(cell)}>
+                              {thumbUrl ? (
+                                <img
+                                  class="gallery-thumb"
+                                  src={thumbUrl}
+                                  alt={`${m.label}, ${t.title}: ${o.label.toLowerCase()}`}
+                                  width="380"
+                                  height="240"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <div class="gallery-no-thumb">nothing to show</div>
+                              )}
+                              <div class="gallery-cell-meta">
+                                <span class={`gbadge o-${o.key}`}>{o.label}</span>
+                              </div>
+                              {detail && (
+                                <div class="gallery-cell-detail" title={detail}>
+                                  {detail}
+                                </div>
+                              )}
+                              <div class="gallery-cell-cost">
+                                {cell.cost.duration_s !== null && <span>{formatDuration(cell.cost.duration_s)}</span>}
+                                {cell.cost.energy ? (
+                                  <span data-kwh={cell.cost.energy.kwh}>
+                                    {formatCents(cell.cost.energy.kwh, defaultKwh)}
+                                  </span>
+                                ) : cell.cost.usd !== null && cell.cost.usd !== undefined ? (
+                                  <span>${cell.cost.usd.toFixed(4)}</span>
+                                ) : null}
+                              </div>
+                            </a>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p class="qtable-note">
+            Under each picture: the outcome, why, the time the model took, and the electricity it used at
+            the price set above, in euro cents (c€). Open a build for the 3D viewer, the four angles and
+            the model's code.
+          </p>
+
+          <section class="qsection gallery-method" id="method">
+            <h2>How to read this</h2>
+
+            <h3>How a build is made</h3>
+            <p>
+              The model receives one prompt per scene: the description of the scene and the small
+              drawing API it must use. It answers with one JavaScript function. A headless browser runs
+              that function in a sandbox with no network access, then photographs the result from four
+              angles. No person and no other model judges the result.
+            </p>
+            <p>
+              The models run on {runtimes.join(' and ')} with its default settings, and in their default
+              thinking mode: we send no switch for it. The one setting we choose is the context window:
+              the model's own maximum, or less when that would not fit on the graphics cards. Each row
+              shows its context window and how much of the model's output was thinking, counted in
+              characters.
+              {
+                timeLimits.length === 1 &&
+                  ` A scene has ${formatDuration(timeLimits[0])} to finish; there is no limit on the number of tokens.`
+              }
+            </p>
+
+            <h3 id="labels">What the labels mean</h3>
+            <dl class="gallery-labels">
+              {OUTCOMES.map((o) => (
+                <>
+                  <dt>
+                    <span class={`gbadge o-${o.key}`}>{o.label}</span>
+                  </dt>
+                  <dd>{o.meaning}</dd>
+                </>
+              ))}
+            </dl>
+
+            <h3>One attempt per scene</h3>
+            <p>
+              Each scene was attempted once. We have not measured how much a second attempt would change
+              the outcome: a model that crashed here may run clean the next time, and the reverse. So a
+              card says what happened on this run. It is not a score, and one scene of difference
+              between two rows is not a result.
+            </p>
+
+            <h3>What the cost covers</h3>
+            <p>
+              The time runs from the request to the end of the answer, thinking included. The energy is
+              measured at the wall socket for the whole machine over that time, then priced at the rate
+              you set above.
+            </p>
+          </section>
+
+          <section class="qsection" id="scenes">
+            <h2>The {data.suite.tasks.length} scenes</h2>
+            <p class="qsection-lede">
+              Every model received exactly these prompts. The first part, the drawing API, is the same in
+              all of them.
+            </p>
+            {data.suite.tasks.map((t) => (
+              <details class="gallery-prompt" id={`scene-${t.id}`}>
+                <summary>{t.title}</summary>
+                {t.prompt ? <pre>{t.prompt}</pre> : <p class="label">The prompt is not in this export.</p>}
+              </details>
+            ))}
+          </section>
+        </>
+      )
+    }
+
+    {
+      data.provenance && (
+        <p class="qtable-note">
+          Checker v{data.provenance.checker_version}
+          {shortCommit && (
+            <>
+              {' · '}
+              results <code>{shortCommit}</code>
+            </>
+          )}
+        </p>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  import { initGalleryKwhControl } from '../../lib/gallery-client';
+
+  initGalleryKwhControl();
+
+  // A link to a scene opens its prompt.
+  function openTarget() {
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+</script>

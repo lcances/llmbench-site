@@ -1,0 +1,283 @@
+---
+import Base from '../../../layouts/Base.astro';
+import {
+  buildEvidenceChips,
+  cellsForModel,
+  formatCents,
+  formatCostLine,
+  formatDuration,
+  formatNumber,
+  galleryAssetUrl,
+  galleryData,
+  hardwareLine,
+  hasGalleryFile,
+  outcome,
+  outcomeDetail,
+  quantName,
+  rowSlug,
+  rowTitle,
+  runtimeName,
+  thinkingShare,
+  type GalleryCell,
+  type GalleryModel,
+  type GalleryTask,
+} from '../../../lib/gallery';
+import { modelPages } from '../../../lib/models';
+
+export function getStaticPaths() {
+  const data = galleryData();
+  const modelsById = new Map(data.models.map((m) => [m.id, m]));
+  const tasksById = new Map(data.suite.tasks.map((t) => [t.id, t]));
+
+  return data.cells.map((cell) => {
+    const model: GalleryModel = modelsById.get(cell.model) ?? {
+      id: cell.model,
+      label: cell.model,
+      order: 10000,
+      provider: 'local',
+      runtime: '',
+      quant: '',
+      hw_profile: '',
+    };
+    const task: GalleryTask = tasksById.get(cell.task) ?? {
+      id: cell.task,
+      title: cell.task,
+      kind: 'voxel',
+    };
+    const siblingMap = cellsForModel(data, cell.model);
+    const siblingCells = data.suite.tasks
+      .map((t) => ({ task: t, cell: siblingMap.get(t.id) }))
+      .filter((entry): entry is { task: GalleryTask; cell: GalleryCell } => entry.cell !== undefined);
+
+    return {
+      params: { model: rowSlug(cell.model), task: cell.task },
+      props: { cell, model, task, siblingCells },
+    };
+  });
+}
+
+interface Props {
+  cell: GalleryCell;
+  model: GalleryModel;
+  task: GalleryTask;
+  siblingCells: { task: GalleryTask; cell: GalleryCell }[];
+}
+
+const { cell, model, task, siblingCells } = Astro.props;
+const data = galleryData();
+const defaultKwh = data.defaults?.electricity_eur_per_kwh ?? 0.25;
+
+const fullUrl = galleryAssetUrl(cell.assets.full);
+const artifactUrl = galleryAssetUrl(cell.assets.artifact);
+const rawUrl = galleryAssetUrl(cell.assets.raw);
+const angles = (cell.assets.angles ?? [])
+  .map((ang) => ({ label: ang.label, src: galleryAssetUrl(ang.src) }))
+  .filter((ang): ang is { label: string; src: string } => ang.src !== null);
+
+const artifactScriptRel = `artifacts/${cell.model}/${cell.task}/artifact.js`;
+const artifactScriptUrl =
+  task.kind === 'voxel' && hasGalleryFile(artifactScriptRel) ? galleryAssetUrl(artifactScriptRel) : null;
+
+const o = outcome(cell);
+const detail = outcomeDetail(cell);
+const chips = buildEvidenceChips(cell);
+const title = `${rowTitle(model)}: ${task.title}`;
+const modelPage = model.hf_repo ? modelPages().get(model.hf_repo) : undefined;
+const viewerLabel = task.kind === 'voxel' ? 'Interactive 3D viewer' : 'Live artifact';
+
+// How this build was run: what differs from one row of the gallery to the next.
+const thinking = thinkingShare([cell]);
+const conditions: [string, string][] = [
+  ['Model file', [quantName(model), model.quant.startsWith('gguf-') ? 'GGUF' : ''].filter(Boolean).join(' ')],
+  ['Runtime', runtimeName(model) ? `${runtimeName(model)}, default settings` : ''],
+  ['Context window', cell.run?.num_ctx ? `${formatNumber(cell.run.num_ctx)} tokens` : ''],
+  [
+    'Thinking',
+    thinking === null
+      ? ''
+      : `the model's default mode; ${Math.round(thinking * 100)}% of its output was thinking, counted in characters`,
+  ],
+  ['Hardware', hardwareLine(model)],
+  ['Attempts', cell.attempt ? `${cell.attempt === 1 ? 'one' : cell.attempt}, shown here` : ''],
+  ['Time limit', cell.run?.wall_timeout_s ? formatDuration(cell.run.wall_timeout_s) : ''],
+];
+---
+
+<Base
+  title={title}
+  description={`${o.label}${detail ? `: ${detail}` : ''}. One attempt, out of the box.`}
+  image={fullUrl ?? undefined}
+  current="gallery"
+>
+  <div class="wrap">
+    <header class="page-head">
+      <div class="kicker">
+        <a href="/gallery/">Gallery</a> / <a href={`/gallery/#${rowSlug(model.id)}`}>{rowTitle(model)}</a>
+      </div>
+      <h1>{title}</h1>
+
+      <div class="gallery-verdict-row">
+        <span class={`gbadge o-${o.key}`}>{o.label}</span>
+        {detail && <span class="gallery-reason">{detail}</span>}
+      </div>
+      <p class="gallery-meaning">
+        {o.meaning} <a href="/gallery/#method">How to read this</a>
+      </p>
+
+      {
+        chips.length > 0 && (
+          <div class="gallery-chips" aria-label="Facts about the build">
+            {chips.map((chip) => (
+              <span class={`gchip gchip-${chip.tone ?? 'neutral'}`}>{chip.label}</span>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="gallery-cost-bar">
+        <p class="gallery-cost">
+          {formatCostLine(cell.cost)}
+          {
+            cell.cost.energy && (
+              <>
+                {' ≈ '}
+                <span class="gallery-eur" data-kwh={cell.cost.energy.kwh}>
+                  {formatCents(cell.cost.energy.kwh, defaultKwh)}
+                </span>
+              </>
+            )
+          }
+        </p>
+        <label class="gallery-kwh">
+          <span class="label">Electricity price</span>
+          <input id="gallery-kwh" type="range" min="0.10" max="0.50" step="0.01" value={defaultKwh.toFixed(2)} />
+          <output id="gallery-kwh-label" for="gallery-kwh">{defaultKwh.toFixed(2)} €/kWh</output>
+        </label>
+      </div>
+    </header>
+
+    <div class="gallery-panes">
+      {
+        artifactUrl && (
+          <section class="gallery-pane">
+            <div class="gallery-pane-head">
+              <h2>{viewerLabel}</h2>
+              {artifactScriptUrl && <a href={artifactScriptUrl}>The model's code</a>}
+            </div>
+            {task.kind === 'voxel' && (
+              <p class="gallery-pane-hint">
+                Drag to turn, scroll to zoom, double-click to reset. The model's code runs here in a
+                sandbox, with no network access.
+              </p>
+            )}
+            {/* Opaque origin: no storage, no cookies, no same-origin fetch. Never srcdoc. */}
+            <iframe
+              class="gallery-live"
+              src={artifactUrl}
+              sandbox="allow-scripts"
+              referrerpolicy="no-referrer"
+              title={viewerLabel}
+              loading="lazy"
+            />
+          </section>
+        )
+      }
+
+      {
+        angles.length > 0 ? (
+          <section class="gallery-pane">
+            <div class="gallery-pane-head">
+              <h2>The four angles</h2>
+            </div>
+            <div class="gallery-angles-grid">
+              {angles.map((ang) => (
+                <figure class="gallery-angle-card">
+                  <img src={ang.src} alt={`${title}, ${ang.label.toLowerCase()} view`} width="1280" height="800" loading="lazy" />
+                  <figcaption>{ang.label}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : fullUrl ? (
+          <section class="gallery-pane">
+            <div class="gallery-pane-head">
+              <h2>Full page</h2>
+            </div>
+            <img class="gallery-full" src={fullUrl} alt={`${title}, full screenshot`} loading="lazy" />
+          </section>
+        ) : null
+      }
+
+      <section class="gallery-pane">
+        <div class="gallery-pane-head">
+          <h2>How it was run</h2>
+        </div>
+        <dl class="facts">
+          {conditions
+            .filter(([, v]) => v !== '')
+            .map(([k, v]) => (
+              <>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </>
+            ))}
+        </dl>
+        {
+          task.prompt && (
+            <details class="gallery-prompt">
+              <summary>The prompt the model received</summary>
+              <pre>{task.prompt}</pre>
+            </details>
+          )
+        }
+      </section>
+
+      {
+        rawUrl && (
+          <section class="gallery-pane">
+            <div class="gallery-pane-head">
+              <h2>The model's answer</h2>
+              <a href={rawUrl}>raw.txt</a>
+            </div>
+            <p class="gallery-pane-hint">As the model wrote it, without its thinking.</p>
+            <pre class="gallery-raw" data-raw-url={rawUrl}>
+              Loading the answer…
+            </pre>
+          </section>
+        )
+      }
+    </div>
+
+    <nav class="gallery-detail-nav" aria-label="Other scenes by this model">
+      <span class="gallery-backlinks">
+        <a class="gallery-backlink" href={`/gallery/#${rowSlug(model.id)}`}>
+          ← Back to the gallery
+        </a>
+        {modelPage && <a href={`${modelPage}#gallery`}>Model page</a>}
+      </span>
+      {
+        siblingCells.length > 1 && (
+          <ul class="gallery-sibling-links">
+            {siblingCells.map(({ task: siblingTask }) => (
+              <li>
+                <a
+                  href={`/gallery/${rowSlug(cell.model)}/${siblingTask.id}/`}
+                  aria-current={siblingTask.id === cell.task ? 'page' : undefined}
+                >
+                  {siblingTask.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { initGalleryKwhControl, initRawOutputLoaders } from '../../../lib/gallery-client';
+
+  initGalleryKwhControl();
+  initRawOutputLoaders();
+</script>

@@ -1,0 +1,2575 @@
+We need answer user wants exactly one fenced js code block defining function build(v) and nothing else outside. Must build voxel scene: coastal lighthouse on craggy rocky cliff. Need produce code only. We need think carefully to ensure valid, within bounds, voxel count <150k.
+
+We have no tools, must reason. Need final only code block.
+
+We need design robust voxel build. Coordinates x,z [-64,64], y [-32,128]. Max 150k. Use methods: set, box, hollowBox, cylinder, sphere, line. Math.random deterministic can use sparingly. Need scene photo from all angles: full 3D. Need ocean & waves layered translucent glass water around base y=0, white matte sea foam cresting against rocks. Rocky cliff asymmetric craggy stone and dark basalt rising sharply from water, patches coastal grass top. Striped lighthouse tower cylindrical red-white horizontal stripes, recessed doorway, small glass windows, railed observation gallery near top. Lantern room glass housing dark metal cap bright warm emissive beacon core. Keeper's cottage stone-and-timber beside tower pitched roof warm lit window, weathered wooden dock/jetty down by water.
+
+Need ensure not too many voxels. Let's estimate. We can build efficiently with boxes/cylinders/spheres. Need be within 128 height. Let's choose ground water at y=0? Requirement around base y=0. Could have water levels at y=0 and perhaps y=1? y=0 ground level. We can build ocean as horizontal glass layers at y=0 and y=-1? But y >= -32 allowed. Water surrounding base maybe y=0 layer and low layer y=-1? Need translucent glass. Need sea foam against rocks at y=0/1 maybe. But if water at y=0 and rocks start y=0? We can carve cliff bottom at y=0, water around. Need ensure not too much water? A 128x128 x 2 box = 32768, okay. But if we make water as two layers plus foam maybe 100k. Need manage.
+
+Could make water in a square region but only around cliff. Maybe fill x,z -64 to 64, y=0 and y=-1? That is 32768 each layer = 65536. Plus ocean texture random. Good. Add waves: white foam ring around rocks, maybe random white voxels on water surface near cliff. Not too many.
+
+Cliff: asymmetric craggy. We can create base from boxes/irregular. Need rising from water. Let's place main cliff around x -8 to 18, z -14 to 14? Asymmetric. Tower near back maybe x=0, z=-2? Cottage side x=14 z=0? Jetty extends front +z over water x=10? Need full 3D.
+
+Maybe coordinate plan:
+- Water occupies x,z -64 to 64 at y=-1,0? Actually y=0 ground, water at y=0 maybe blocks ground. If we put water y=0 over ocean, and land y=0 at cliff base. Rocks can extend y=0 upward. Sea foam at y=0 on water adjacent rocks, but can't overlap? Voxel set last wins? API likely set overwrites. We can set water, then rocks, then foam. But water under rocks? OK. Need maybe water at y=-1 for depth, y=0 shallow? If y=0 is ground level, water can be y=0 and y=-1. Cliff base starts at y=0 and extends upward. Water around y=0 maybe same level as land. Foam at y=1 above water? If water top at y=0, foam could be y=1 white matte small patches near rocks. Need translucent water: if y=0 glass and rocks y=0 adjacent, fine.
+
+Need avoid clipping at y=-32; we only use -2 maybe.
+
+Voxel count rough with large water boxes and cliff boxes. Let's design to use boxes. Maybe use v.box for water x -64..64 y -1..0 z -64..64 => 129x2x129 = 33282? Actually inclusive count per layer 129*129=16641, two = 33282. Good. Add maybe y=1 shallow? no.
+
+But if water covers entire area, then cliff boxes on top. Need sea foam at y=1 around cliff: random/box ring. Maybe 1000.
+
+Cliff: Use several overlapping boxes and spheres for crummy. Need not too many. Could use big box core from y=0 to 24, with taper? If box 30x25x25 = 18750. Maybe multiple boxes total 30k. Use spheres/cylinders for crag. Need dark basalt and stone color patches. Could use random color variation per voxel? Math.random seeded can vary colors in a box by iterating voxels? That can be expensive but okay. But need avoid too many sets? The API methods likely count voxels; setting individually 50k okay? Max 150k, time okay. But if we loop water 16641 random glass color, okay. Better use boxes for uniform. Could use random color variation for cliff by sampling? But simpler: use boxes with different colors. For craggy, add protrusions. Need not be too intricate.
+
+Lighthouse tower: cylindrical red-white stripes. Use cylinder method. We need horizontal stripes: stack cylinder segments with alternating colors. v.cylinder(cx, y0, cz, radius, height, color, mat) vertical solid cylinder from y0 to y0+height-1. To create stripes, call cylinder for each stripe height 3? If radius changes? We can make tower radius 4 maybe: base at y=22? Let's choose tower base on cliff top y=20 maybe, height 30, lantern above. Need bounds y 128 enough.
+
+If tower radius 4, cylinder volume per stripe ~ pi*16*h. If stack 10 stripes height 3 => 480 voxels. Fine. Need maybe base wider radius 5. Use v.cylinder(x, y, z, 5, 5). Then radius 4 stripes. Need doorway: recessed doorway: carve front of tower at base. Could make small box doorway in wall: after tower base, carve v.clear? But if use cylinder, front wall at z? We can carve a recess by placing dark opening box? Better: create tower as hollowBox? But cylinder is solid. To have windows/doorway, we can overlay/clear voxels? If solid, clearing a doorway from outside makes a hole through to interior? Could be okay but may expose hollow? If solid cylinder, clearing front face only makes a dent but maybe not deep. We can use v.box to carve (clear each? Only clear singular). We can use clear loop to create doorway recess. But maybe easier: create tower as hollowBox shell with rounded? But requirement cylindrical. We can build cylindrical tower with stripes and then carve windows/door by clearing voxels on surface. Since solid, clearing a few voxels creates recess; for door, clear 2x5 on front surface at z+radius? But if solid, clear creates a pocket but inside remains colored except clear only removed voxels in a rectangular volume? If we clear all voxels in a 3x5x2 volume at front, it creates a doorway opening through outer wall? If cylinder radius 4, front surface z=+4 at x=0. A solid cylinder has interior voxels behind. If clear x -1..1, z 3..4, y 20..24, we remove surface and maybe part of interior, leaving cavity? But no interior shell; the back remains. Viewed from front, sees darker interior (void) maybe black? Could set dark door mat? But requirement recessed doorway not necessarily opening. Could make door: clear a 2x4 area then place dark brown door frame and recessed wall set back. Need maybe clear front layer only, then place door at z=2. Let's plan.
+
+Alternative: build tower as cylindrical shell using cylinder but only outer? The API cylinder is solid filled. We can make a hollow cylinder by building cylinder and clearing inner? That is expensive but possible. But not necessary. For windows: clear small glass voxels on surface. Since solid, clear a 1x2 glass? We can set glass window voxels into the solid front surface, replacing outer voxels with glass; no need clear. For windows, just set glass at surface positions after cylinder. For door, set wooden door in surface. Recess: we can create an inset by clearing a 3x5x2 front volume and then setting a dark interior back wall and door. Let's do:
+Tower center T=(0,?,-2?) maybe. If front +z. Let tower center x=0, z=-2? Need water etc. If front at z = 2 when radius 4. To recess door: clear box x -1..1, y base..base+4, z 1..2? Wait cylinder radius 4 centered z=-2 => front surface z=2. If clear z=1..2 at x=0 y 20..24, makes indentation 2 deep at center. Then set back wall z=0? But center interior remains. We can set door at z=1 maybe. But if clear only center 3 wide, the sides remain. Fine.
+
+But cylinder formula might not exactly have surface at z=radius. We can approximate. We can avoid exact by setting door/window after: set small box of dark frame at z=2, then clear a 2x4 face at z=2? Need not perfect.
+
+Observation gallery near top: railed platform around top. We can make a wider cylinder deck: v.cylinder(cx, topY, cz, 6, 1, dark) at top before lantern, then rail posts and rail rings. Need rails: small vertical posts around radius 6? Use loop angle 16. Or use hollow box? For silhouette, ring of vertical posts. Use line for rail around? line 3D between points maybe diagonal? Simpler: for each angle, set post 1-2 high at radius 6 from center, and rail at top connecting by maybe set horizontal voxels around circumference. We can approximate with a hollow square rail? Or cylinder radius 6 at rail height 1 with metal? But a full ring cylinder radius 6 height 1 would fill disk not rail. Could use v.hollowBox(x0,z0) square rail? Or use line segments around octagon: connect points at radius6. That's easy. Use line to set metal pixels between adjacent points at rail heights. Posts at points. Need around tower.
+
+Lantern room: glass housing with dark metal cap and beacon core. Could use hollowBox 5x5x5? Or cylinder glass? We can make glass room: v.hollowBox(cx-2, top+1, cz-2, cx+2, top+4, cz+2, glass) with 1-thick shell? But hollowBox is 1-voxel-thick hollow shell; good. However bottom open? hollowBox includes all 6 faces? likely shell. It may include bottom and top. We can then put beacon sphere emissive inside. Metal cap: cone-ish: cylinder radius 3 height 1, radius 2 height1, radius1 height1, or sphere. Or use box with top. Need metal dark.
+
+Beacon core: sphere(0, top+3, 0, 1, emissive) or small cube. Add glow windows? Use emissive.
+
+Keeper's cottage: stone/timber beside tower. Use box: stone walls 6x5x5, timber trim, pitched roof: boxes or lines. Warm lit window emissive. Door. Place on cliff top. Could be near x=12, z=2? Need fit in cliff top. Asymmetric cliff top maybe around y=20-24. Need ensure cottage foundation solid. Tower base on rock.
+
+Jetty: weathered wooden dock down by water. Could be a path from cliff side over water: planks (wood boxes) and pilings (metal? wood). At y=0 or y=1? If water y=0, jetty deck at y=1 above water; pilings down into water y=-1..0. Need accessible from cliff: maybe starting at cliff edge y=2? Down stairs? Simpler: a jetty extending from a lower cliff ledge at y=1 to water. Use wooden planks at y=1, x maybe 15..30, z=8? Pilings every few. Need weathered: color variation.
+
+Need full 3D from side/top: water all around, cliff extends, jetty to one side, cottage. Need colors contrast.
+
+Potential issue with using v.box for water over entire bounds and then cliff: If water y=0 is glass, and land at y=0 stone, adjacent okay. But if water extends under jetty, pilings in water. Good.
+
+Need keep voxel count under 150k. Let's estimate carefully.
+Water: if x,z -64..64 (129 each) y -1..0 => 33282. If add y=-2 in some? no.
+Sea foam: loop around water surface? Could be many if random over all water: e.g. 10% of 16641 ~1664. Fine. If waves as lines maybe.
+
+Cliff: Let's design using boxes, spheres, cylinders. Need not too high count. Maybe core cliff:
+- base rock: box x -14..18 (33), y 0..20 (21), z -18..16 (35) = 24045. Too big but okay. But combined water 33k => 57k. Add details maybe <150.
+- taper upper: box x -8..12 (21), y 18..24 (7), z -14..10 (25) = 3675.
+- crag protrusions: spheres radius 3-5: each ~4/3 pi r^3 maybe 141 for r3, 523 r4, 1131 r5. Add maybe 10 => 5k.
+- basalt patches: boxes 2-4k.
+Total cliff maybe 35k.
+Lighthouse: small.
+Cottage: box 6x5x5=150 plus roof 2k.
+Jetty: planks 30x1x3? ~90, pilings 10.
+Total ~100k. Good.
+
+But if we use v.box for entire core cliff with uniform color, then craggy via random variation? Could be okay. But we need craggy silhouette. We can do more: use several overlapping boxes at different heights creating asymmetric ridges. For top grass patches: boxes/spheres green on top. Need maybe random grass tufts.
+
+Need be careful: v.box endpoints inclusive with x0<=x1 etc. We need integer coordinates. We can define helper functions inside build? Yes. But user requested function build(v) { ... }. We can define nested helpers. Use const/let inside. No external imports.
+
+Need maybe use Math.random for color variation. But if we call many times, deterministic. Could create palette arrays.
+
+Need ensure colors are valid CSS hex. Use string constants.
+
+Potential API unknown: v.line likely draws voxels along 3D line. Good. Need maybe not use too many lines? fine.
+
+Let's design specific coordinates.
+
+Overall scene centered around x=0, z=0. Water at y=-1,0 across full. Need maybe lower water y=-2 in a bay? Not necessary.
+
+Cliff: Let's make an asymmetric peninsula. Maybe main mass to left and rear, ridge to right. The lighthouse on a high point near center-left; cottage on right lower ledge; jetty from right side to water front. Need all from sides.
+
+Coordinate proposal:
+Main cliff base:
+- box(-18, 0, -22, 8, 24, 10, stone)  (x -18..8 width27, y0..24 height25, z -22..10 depth33) => 22275.
+- box(-12, 0, 8, 20, 18, 24, stone) (x -12..20 width33, y0..18 height19, z8..24 depth17) => 10527.
+- box(6, 0, -10, 26, 12, 8, stone) (x6..26 width21, y0..12 height13, z -10..8 depth18) => 4914.
+These form irregular plateau. But maybe too much water hidden? fine.
+- upper crag: box(-14,18,-18,-4,26,-6, stone) etc. Need lighthouse base top at y=24 maybe.
+
+But if tower center at x=-5,z=-8? Let's place tower on high main point: center tower (-4, y, -8). Main cliff top around y=24 at x -14..-4 z -18..-6 maybe. Let's make a high rock: box(-14,20,-18,2,26,4, stone) height 21? y20..26 = 7? Actually 20 to 26 inclusive = 7 voxels, top 26. Need tower base at y=25? Maybe too high but within 128. Tower height 26 maybe top 51. Good.
+
+Could make tower base at y=22 on rock top y=21. Simpler: tower base y=20, height 30 => top 49, lantern 50-55, cap to 58. Cliff top 20. Good.
+
+Let's define ground plateau:
+- Main cliff core: box(-20, 0, -24, 10, 18, 16, stone) top 18.
+- Lighthouse rock: box(-14, 18, -18, 0, 26, -2, stone) top 26? Actually y 18..26 (9 high), top 26. Tower at (-7, y, -10) base 26.
+- Cottage ledge: box(2, 0, -6, 22, 14, 14) maybe top 14, but cottage can sit at 14.
+- Front jetty ledge: box(10, 0, 10, 28, 6, 26) small promontory.
+These are boxes with vertical flat sides; craggy via adding random spheres/cylinders and carving? Need craggy; can add many rock blobs around edges and overhangs. Use v.sphere at positions to bulge. But if we put spheres at y high, they can add crag. Also use basalt vertical columns: cylinders? Maybe basalt columns along cliff: v.cylinder(cx,y0,cz, radius=1/2, height) dark. This is efficient and looks craggy.
+
+We can create helper addRock(cx,cy,cz,r,color) sphere if r>0. Use r=2-4. Need not too many.
+
+Need ensure no floating rocks? They can be attached to main boxes. Use spheres overlapping.
+
+Could generate jagged cliff by placing many boxes/spheres along perimeter. But deterministic positions can be handcrafted or use seeded random loops. Use for loops with random.
+
+For craggy sides: For each x/z around base, vary height? We could programmatically create cliff height field using boxes? But simpler with boxes + spheres.
+
+Need "asymmetric, craggy stone and dark basalt cliff rising sharply from the water, with patches of coastal grass on top." We can create dark basalt core and lighter stone protrusions. Maybe use basalt color for lower parts and stone for upper. Could use vertical basalt columns: cylinder radius 2, height from 0 to random 10-18 at perimeter, dark #171a1f. These create craggy spikes from water. Need not too many.
+
+Potential water level: if basalt columns y=0..height, they intersect water. Good.
+
+Sea foam: white matte cresting against rocks. We can place foam around rock perimeters at y=0 or 1. Since water y=0 glass, if rock y=0 stone, we can set foam voxels at y=1 on water tiles adjacent to rocks, and maybe y=0 on water near rocks as white? But if foam at y=1, above water, looks cresting. We can manually loop over x,z -64..64 and if adjacent to rock? Hard without height map. Simpler: define foam patches as boxes/rings around known rock bases: along front edges, side edges. Or scatter white/foam random along water surface near cliff: for x in cliff x range -25..35, z in -30..30, random if within radius? Use distance to cliff core? Could approximate by if (x > -25 && x < 35 && z > -30 && z < 30) and random < 0.15 set foam at y=1 if no rock? But would set over water only. Need not check overlap; if set over rock, maybe foam on rock? acceptable? Could set after rocks? If after rocks and set foam at y=1 in area, it may place white blocks above rocks too. Could be okay but if above cliff top? area y=1 only, so low near water, not above high rock. If there is rock at y=0, setting foam at y=1 creates white on rock, maybe fine (sea spray). But if rock at y=1? none maybe.
+
+Need layered translucent water: we can use two glass layers: y=0 #10626b (teal), y=-1 #0b4f66 (deeper). To make translucency, glass material. Add wave foam patches glass? No, foam matte. Maybe add small wave crests: white matte voxels at y=1, and light blue glass at y=0 variations. Could randomly set some water voxels to lighter teal at y=0 to create waves. Since water is box, can loop over all water surface and random set to #1992a6 or #25b8c9. But 16k sets okay. However if we do v.box for water, then loop all x/z and set some y=0 to lighter, maybe 5%. Good. Need avoid too many? fine.
+
+But maybe using v.box full water plus random sets creates many overwrites but count same. Good.
+
+Need be careful with max 150k: full water 33k, random sets no extra (overwrite). Rock boxes maybe 40k, detail 30k. Total <150.
+
+Let's create detailed plan and estimate voxel counts. Need not exact but safe. Let's try to keep under 120k.
+
+Water:
+- deep: v.box(-64,-2, -64, 64,-2,64, #084b5e, glass) maybe 16641.
+- mid: v.box(-64,-1, -64, 64,-1,64, #0d6a82, glass) 16641.
+- shallow/foam base? Maybe y=0 not full? Requirement water around base y=0. If y=0 full glass: another 16641. Total 49923. If we skip y=-2, water 33282. Need layered translucent blue/teal around base y=0. Could do y=0 and y=-1 only. That's two layers. For depth maybe y=-2 in small area? Not needed.
+Use y=0 teal #1c96a3 glass, y=-1 darker #0f5e73 glass. Total 33282.
+Add random wave colors at y=0: for all surface 16641 if rand < 0.18 set #5fd4de or #bdf3f7? That's overwriting. Maybe foam at y=1 1500. Good.
+
+But if y=0 water full, and cliff boxes start at y=0, they replace water in land area. Good.
+
+Cliff plan:
+Colors:
+stone light: #a89f8f, stone mid: #8f8677, stone dark: #6f665b, basalt: #22242a or #1d1f24, basalt light #2c3038, grass: #5d8a3a, #74a94b, #86bc55, moss #4f7a32.
+Timber: #7b5a3a, dark #5a3f2b, roof: #8a4b32 or slate #47515b, cottage stone #b7a98f, timber frame #6b4a2e, window warm #ffd27a emissive.
+
+Cliff main masses:
+1. baseBack: v.box(-24, 0, -30, 8, 18, 4, stoneMid) => (33*19*35)=21945.
+2. frontRight: v.box(-6, 0, 8, 26, 14, 30, stoneDark) => 33*15*23=11385.
+3. left high: v.box(-22, 0, -20, -6, 24, 2, stoneMid) => 17*25*23=9775.
+4. lighthouse rock: v.box(-16,18,-18,-4,26,-4, stoneLight) => 13*9*15=1755.
+Total 44860. plus water 33282 => 78142. Need details maybe 70k? okay but need be careful. Maybe total 45k + 33=78, add 40 =118. Good.
+But these boxes may overlap; overlapping voxels overwritten, so actual count less than sum if overlap. Overlaps reduce count. Good.
+
+Add crag/basalt columns along edges. We can generate maybe 80 cylinders radius 1-2 heights 4-16. Each radius 1 height average 10 =10, radius2 pi*4*10=125, so maybe 5k. Add spheres 30* average 100=3k. Good.
+
+Need carve? Maybe not.
+
+Add top grass patches: Use boxes/green on top surfaces. For top of lighthouse rock y=26, grass maybe random. Cottage ledge y=14, some grass. Use set random green on top of boxes. Need know top plane. Could manually set small grass patches: v.box(-15,26,-16,-5,26,-6, grass) etc. But if top at y=26, set at 26 maybe covers rock top. But tower base will sit there. Need leave space. Use small spheres. Maybe after rock, add green random on top surface by checking if rock? We can sample points and set grass if above certain y? Without height map, use known top boxes.
+
+Simpler: add grass patches as small boxes/spheres on top of specific plateau areas:
+- Lighthouse rock top around y=26: maybe ring of grass but tower occupies center. But if grass at y=26 around tower, okay. Box -15..-5, -17..-5 with green? 11*1*13=143. But if lighthouse rock top at y=26, adding grass at y=26 replaces top stone; okay.
+- Back plateau top at y=18/24: add green boxes. But these boxes may not be top if covered by other boxes. We can place at known top y values:
+  * box(-20,24,-16,-10,24,-4, grass) 11*1*13=143
+  * box(2,18,-10,10,18,-2, grass) 9*1*9=81
+  * box(-2,14,12,12,14,22, grass) 15*1*11=165
+But frontRight top y=14; okay.
+Add random grass tufts: set individual voxels at y=27 above top? Could be floating? If set y=27 with y=26 grass below, ok. We can use Math.random.
+
+Lighthouse:
+Center T=(-10? -8?). Let's choose tower center tx=-10, tz=-10? But lighthouse rock box x -16..-4 z -18..-4, center -10,-11. Use tx=-10, tz=-11. Top rock y=26. Set tower base at y=26? If we put base cylinder y=26..? The rock top at 26 is a voxel; tower base should start at y=27 maybe to sit on top. But if cylinder y0=26, it overlaps top layer replacing rock. That's okay. Use base platform maybe v.cylinder(tx,26,tz,5,1, stoneDark) then tower from y=27. Need stripes. Let's set baseY=26.
+
+Tower radius main 3? If radius 3, volume small. Need bold stripes. Use radius 4. But rock top width 13x15, radius4 fits. Let's radius 4. Cylinder from y=27 to? Need 8 stripes of height 3 => 24. y=27..50. Plus base 26, platform 27? Let's define baseY=26.
+- foundation: v.cylinder(tx,26,tz,5,1, stoneDark) (y26)
+- lower base: v.cylinder(tx,27,tz,5,2, stoneLight?) y27-28.
+- stripes: for i 0..7: y=29+3*i to y+2, radius 4, color i%2 ? white : red. y 29..51. Total tower top 51.
+- gallery deck: y=52 radius 5 dark wood/metal? v.cylinder(tx,52,tz,6,1, #4d5560 metal?) But if radius 6, bigger than tower. Good.
+- rails around radius 6 at y=53,54.
+- lantern: maybe start y=53? If deck at 52, gallery railing 53-55, lantern room above center: bottom platform y=53? Need not conflict. Maybe lantern room sits on top of tower from y=52? Actually deck around gallery at y=52, tower wall to y=51; gallery floor at y=52. Railing around outside. Lantern room above center: from y=52? But center floor y=52, then glass room y=53-57, cap 58-60. Beacon at y=55. Good.
+
+But if deck radius 6 at y=52 covers center; lantern glass housing y=53-57. Good.
+
+Rails: Use 16 points around tx,tz radius 6 at y=53,54? Posts: set each point at y=53,54 (2 high) maybe metal. Rail top: line between adjacent points at y=54. Lower rail at y=53 maybe. This creates ring. 16 posts x2=32 voxels, 16 lines each maybe around 8 voxels? 128. Good. Need calculate points integer: for i 0..15 angle = i/16*2PI, x=round(tx+6*cos), z=round(tz+6*sin). Use Math.cos allowed? JS standard. Yes. Could use precomputed integer offsets for radius 6: maybe use loop and Math. Fine.
+
+But if deck radius 6 filled, rail sits on deck at y=53. Good.
+
+Lantern room: Use hollowBox at x tx-2..tx+2, y53..57, z tz-2..tz+2, glass. But hollowBox includes floor and ceiling? It is shell, inside empty. Beacon core inside at y55: v.sphere(tx,55,tz,1, emissive) or v.box(tx-1,54,tz-1,tx+1,56,tz+1, emissive). But if glass shell has bottom at y53, beacon may rest. Need warm bright: #ffd16a emissive. Add lantern frame dark metal at corners: line vertical edges? Use v.line for edges from y53 to 57 at corners. Also top and bottom ring? Use v.line around square perimeter at y53 and 57. But hollowBox already glass; frame lines overwrite edges dark. Good.
+
+Cap: dark metal. Use stacked cylinders:
+- v.cylinder(tx,58,tz,3,1, darkMetal)
+- v.cylinder(tx,59,tz,2,1, darkMetal)
+- v.cylinder(tx,60,tz,1,1, darkMetal)
+- v.sphere(tx,61,tz,1, darkMetal) finial.
+Or box pyramid. Good.
+
+Tower windows: small glass windows on each face maybe. Need after cylinder stripes. For each stripe? Maybe at y 33, 39, 45. For directions front(+z), back(-z), left(-x), right(+x). Set glass 1x2 at surface. Need know surface offset radius 4. For front: z=tz+4, x=tx, y=33&34. But cylinder may not exactly at radius. To be safe, set a small 2x2 glass at z=tz+3..+4? Maybe if radius 4, surface near. We can set glass at (tx, y, tz+4) and (tx, y+1, tz+4), plus (tx, y, tz+3) to ensure inside? But setting inside solid will make a recess? It's okay; it will be glass voxel within solid, maybe not visible if outer layer stone remains. Need clear outer layer? If we only set glass at surface coordinate, if coordinate is inside not on surface, not visible. We can approximate. The v.cylinder radius: likely fills voxels where (x-cx)^2+(z-cz)^2 <= r^2. For r=4, at x=tx, z offset 4 included. So front surface at z=tz+4. Good. At diagonal, maybe. So set glass at offset 4 for cardinal. For back offset -4, left -4, right 4. For windows 1 wide 2 tall. To make recessed, maybe set frame around? Could use dark frame at surrounding, then glass center. But not necessary. Need small glass windows; set 2 voxels glass per window. Maybe for 4 faces x 3 levels = 24.
+
+Recessed doorway: At front base. Tower base y27-28 maybe radius 5? We can make doorway at y27-31? But stripes start 29. Door should be at base, maybe in lower stone base y27-31. We can create a recess in front of lower base radius 5? If lower base radius 5 at y27-28, then stripes radius 4. Door should be at y27-31 maybe through base and first stripe. Let's simplify: after building tower, create doorway on front at x=tx-1..tx+1, y=27..31, z=tz+2..tz+4? Since radius at y29 is 4; at front z=tz+4. To carve recess, use clear loop x tx-1..tx+1, y 27..31, z tz+2..tz+4. That removes 3x5x3=45 voxels. Then set dark opening back: box x tx-1..tx+1, y27..31, z tz+1, dark #2b2b2b matte? And wooden door: box x tx-1..tx+1, y27..30, z tz+2, timber? But that would fill recess. Maybe recessed doorway means door set back. Let's set:
+- clear front 3 wide (x tx-1..tx+1), y27..31, z tz+3..tz+4 (2 deep) to make recess. (30 voxels)
+- set interior dark at z=tz+2: box tx-1..tx+1, y27..31, tz+2, dark. (3*5*1=15)
+- set door at z=tz+3: box tx-1..tx+1, y27..30, tz+3, timber; top transom glass maybe y31. (12+3)
+- frame around door: set dark timber at x tx-2,tx+2? But may overhang. Use lines? Fine.
+However if clear z tz+3..4 removes the outer surface, and set door at z tz+3, then door is one voxel recessed? Actually original surface at z tz+4, door at z tz+3 -> recessed 1. Interior at z tz+2. Good.
+But if cylinder radius at front not exactly tz+4 for x±1? For x±1, radius allowed z offset floor(sqrt(16-1))=3. So front surface at x±1, z tz+3. Clearing z tz+3..3? We need adapt. To make doorway 3 wide, at x±1, outer surface z tz+3, at x0 z tz+4. We can clear z tz+3..tz+4 for all x. Then set door at z tz+3? For x±1, that clears surface and sets door same location, not recessed; for x0 sets door one recess. Okay. Maybe set interior at z tz+2, door at z tz+3. Good.
+Need maybe stairs to door from cliff? Tower base at y27, cliff top y26. Door bottom y27, okay one step.
+
+Need cottage:
+Place beside tower on ledge maybe x=4..14, z=-4..6, base y=14? We had frontRight box top y14 x -6..26 z8..30; but cottage beside tower maybe at x=2..12 z=-6..4. Need rock top. Let's add a cottage foundation: v.box(0, 12, -8, 16, 14, 4, stoneLight) maybe. This overlaps main. Top y14. Cottage walls y15..19 (height5), roof y20..22. That gives total 23. Need adjacent to tower at tx=-10, so gap x -4..0? fine.
+Coordinates: cottage cx? x 2..16, z -6..4 (width15 depth11). Stone walls: v.box(2,15,-6,16,19,4, stoneCottage). Timber posts at corners: lines/clear? Roof pitched: maybe two sloped boxes? Voxel no diagonals. Use stepped roof:
+- roof base: box(1,20,-7,17,20,5, timberDark)
+- roof upper: box(2,21,-6,16,21,4, roofRed)
+- roof peak: box(3,22,-5,15,22,3, roofRed)
+- ridge: box(4,23,-4,14,23,2, roofDark)
+This creates symmetric gable? Actually z width reduces, x width reduces? Need pitched roof along z maybe. Better: roof slopes in x or z. For rectangular cottage x length 15, z depth 11. Pitched roof along x? Use layers with z narrowing: y20 z -6..4 full; y21 z -5..3; y22 z -4..2; y23 z -3..1; ridge at z=-1 y24. That's a gable roof running along x. Let's do:
+- walls x 2..16, z -6..4, y15..19.
+- roof: y20: z -7..5 (overhang), x1..17 timber; y21: z -6..4 roof color; y22: z -5..3; y23: z -4..2; ridge y24: z -1? Maybe full x 2..16 at z -1? Actually if narrowing both sides to center, peak line at z=-1, y24: box(2,24,-1,16,24,-1). Good.
+But roof layers with same x full and z narrowing produce a triangular cross-section, okay. Need maybe timber framing: vertical posts at corners and mid, horizontal beams. Use line/set dark timber.
+Windows: warm lit: front z=5? If z range -6..4, front is +z=5 (outside). Set emissive window at x=5,z=5,y17, x=13,z=5,y17 maybe 1x2. Also side window x=17,z=-1,y17. Door at front x=10,z=5,y15..17 timber. Need carve? Set over wall. Door frame etc. Add chimney? small dark box at roof.
+Cottage foundation: maybe grass around.
+
+Jetty:
+Extend from right/front cliff to water. Use x? Let's place from cottage front down to water at y=1, z positive. Maybe start at x=12..18, z=6..24. Deck: planks at y=1, z from 6 to 26, x 10..16. But cliff top y14, need support/stairs. Could make jetty at water level from a low ledge. Add lower ledge box(8,0,10,20,2,26, stoneDark) with top y2. Jetty deck at y=3? But water y0, deck y1 enough. Pilings from y=-1 to y1. If start from ledge top y2, deck at y2? Let's design:
+- jetty platform from rock at y=2 (stoneDark) x 8..20, z 12..22 maybe.
+- wooden deck: box(10,2,14,16,2,30, wood) (y=2) extends over water. Pilings: at x=11,15; z=16,22,28: v.cylinder? Actually wood vertical piling: box(x, -1, z, x, 1, z, woodDark) or cylinder. Use v.box for piling. Deck planks: use alternating wood colors: for z step 1? We can use box whole, then lines for gaps? Maybe simple.
+But if deck y=2, water y=0, pilings from -1..1. Good. Need weathered: random color sets on deck. Add mooring post at end: box 1x2x1 woodDark at end y3..4.
+
+Need ensure jetty not blocked by water? water y0 under deck, okay.
+
+Full 3D: water all around, jetty extends front right, cliff asymmetric. Need back details: basalt columns behind, grass.
+
+Now need write code robustly. Could define helper functions:
+const P = { ... };
+function c(...) maybe.
+Use v.box if x0>x1 swap? Could create helper box to normalize and call v.box. But v.box likely requires order? We'll ensure.
+
+Need avoid too many Math.random in loops? Fine. But deterministic. Need use `Math.random()` seeded. We can use it to choose palette. Need not be too heavy.
+
+Potential issue: If we use Math.random for each voxel in water surface (16k) and rock variations (tens thousands), okay. But if we loop over all water x,z and set random, that's 16k operations. If loop over all cliff surface? maybe not.
+
+Need maybe not use `const`? JS okay. Pi code likely plain js.
+
+Need ensure no access to DOM/network. Good.
+
+Need output exactly one fenced js block, no explanation. Final code only.
+
+Let's refine design for aesthetics and requirements.
+
+Detailed build steps:
+
+1. Define helper `rand(n) { return Math.floor(Math.random()*n); }` and `pick(arr)`.
+2. Define color palettes.
+3. Ocean:
+   - deep: `v.box(-64,-1,-64,64,-1,64, "#0d5d73", "glass");`
+   - surface: `v.box(-64,0,-64,64,0,64, "#178f9c", "glass");`
+   - Add subtle waves: loop x -64..64 step 1, z -64..64 step1: if random<0.22 set surface to lighter `#2fb9bf`, if random<0.05 foam white at y=1? But global foam may be okay. Need ensure foam not over land? It may overwrite rocks if we set after rocks? We can set water first then rocks, then foam near rocks. If we set global foam before rocks, rocks overwrite. But sea foam cresting against rocks should be after rocks. We can store foam positions? Not needed. We'll set after rocks based on near rock heuristic.
+   - Maybe add wave crests as thin white lines at y=1 randomly across water: if random < 0.03 and distance from cliff > 3 set `#e9fbff` matte. But if after rocks, may overlap? We can do after rocks and check approximate not inside land via distance to cliff center? Hard.
+
+Better: Build water, then rocks, then do foam loop across water region near cliff and set foam at y=1 if random, and maybe y=0 lighter if random. Since rocks at y=0 and above, setting at y=1 will put foam on top of rocks where rock y=0/1? But if only near cliff at y=1, could put foam on low rock edges; acceptable sea spray. But if high rock at y>1, no effect? Setting at y=1 above high rock? If high rock occupies x,z and y=1, foam voxel at y=1 would be inside rock? It will replace rock voxel with foam, maybe hole? Since rock is solid from y=0 upward, setting y=1 in rock area changes stone to foam, undesirable. We need avoid setting foam where rock exists. Without height map, use known water-only regions? Maybe set foam only outside a bounding box or around perimeter but not inside land. We can use distance from cliff center? Land is irregular but mostly within x -24..28, z -30..32. Outside that, water only. But sea foam against rocks should be at boundary. We can place foam in a band just outside known land extents, and along edges. For boundary: x -30..-18? Hmm.
+
+Can create foam rings around known cliff base manually:
+- back edge: v.box(-30,1,-34, 10,1,-30, foam) but y=1 above water; if water y0, this is a foam bar. Add random gaps.
+- front edge: v.box(-10,1,30, 30,1,34, foam)
+- left edge: v.box(-30,1,-28,-28,1,8, foam)
+- right edge: v.box(28,1,-4,32,1,22, foam)
+But requirement cresting against rocks; a few foam patches along waterline. We can use random loops over rectangles adjacent to cliff bounding box. Since y=1, if there is low rock at y=0 or 1 in these rectangles, it may become foam. But if we choose rectangles just outside main cliff boxes, likely water. Need maybe clear? Hmm.
+
+Alternative: Make water at y=1? If water top y=1, sea foam at y=1 can overlap water, rocks start y=1? But y=0 ground. Let's consider: Put water glass at y=0 and y=1? Then y=1 translucent above y0; sea foam at y=1 can be set over water, and rocks can start at y=1. But requirement around base y=0, can be water levels 0 and 1. If rocks base at y=0? We can keep rock y=0 too; overlapping water? If rock boxes y=0.., they replace water at rock. Setting foam at y=1 outside rock ok. But if water at y=1, then sea foam at y=1 is more natural (same level as water surface). Then rocks can be at y=0 and y=1, foam adjacent. Let's use water layers y=-1, y=0? Surface at y=0, foam at y=1 above water. That's fine. To avoid foam inside rocks, we can place foam manually along waterline just outside rock bounding boxes, using rectangles where water definitely. But rock shape irregular, manual bars okay.
+
+Maybe build a foam generation that only sets at y=0 (replacing water) in a band around known land bounding box. If at y=0, and rock already at y=0, it will replace low rock boundary with foam, okay (foam against rock). If rock is higher, y=0 replaced by foam at waterline, that's fine: white foam at base of rocks. This avoids floating white above high rock because y=0 is base. So set foam at y=0 on water/rock boundary: loop around cliffs' lower bounding perimeter and set white matte at y=0 if random. Since water layer y=0, replacing with matte foam creates white waterline. Good. Also set a few foam at y=1 where low waves break: maybe only outside land bounding boxes. But y=0 foam should be enough.
+
+Let's define water surface y=0 (glass), deep y=-1. Rocks start y=0; where rocks occupy y=0, water replaced. After rocks, add foam at y=0 around edges: for a band of cells adjacent to land? Could just set foam on a ring around the overall cliff bounding box: `addFoamBand(x0,x1,z0,z1)`: loop x,z if on perimeter of rectangle and random<0.7 set foam at y=0. If rectangle overlaps water and rock, at y=0 maybe rock or water; white along waterline. Need multiple rectangles for each cliff mass:
+- Main back: x -28..12, z -34..8 perimeter.
+- Left high: x -26..-2, z -24..6.
+- FrontRight: x -10..30, z 4..34.
+- Jetty ledge: x 6..24, z 8..28.
+This may put foam on top? y=0 only, so base. Good. But perimeter rectangles might include areas not water (air) far from land? If y=0 and no rock/water? Water full, so okay. If rectangle outside water? water full. Good.
+
+Add global wave foam at y=0 random outside land? Could set across entire water but after rocks, if rock at y=0, might replace rock base; okay maybe spray. But too much white. Use local.
+
+4. Cliff:
+We need craggy asymmetric. Let's define color arrays and helper `rockBox(x0,y0,z0,x1,y1,z1, color)` with slight random variation? v.box sets all one color. For variation, after box, we can random set some vertices/face? But maybe not needed. Could use multiple boxes with different colors.
+
+Maybe implement a generic `blob(x,y,z,r,color)` using v.sphere. But v.sphere filled; if r=0? avoid.
+
+Base masses as above. Let's choose exact:
+- `v.box(-24, 0, -32, 6, 18, 4, stoneMid);` (back left high? width31, height19, depth36 = 21036)
+- `v.box(-16, 0, -22, -4, 26, -2, stoneLight);` (left high extension, width13, height27, depth20 = 7020)
+- `v.box(-2, 0, -12, 18, 14, 10, stoneMid);` (center, width21, height15, depth23 = 7215)
+- `v.box(4, 0, 8, 28, 10, 26, stoneDark);` (front right low, width25, height11, depth19 = 5225)
+- `v.box(-10, 0, 2, 8, 6, 22, stoneDark);` (front lower, width19, height7, depth21 = 2793)
+Total ~43k, likely overlap.
+Need top plateau for tower: add `v.box(-16,18,-18,-6,26,-8, stoneLight)` width11, height9, depth11 = 1089. This sits within left high? It overlaps from y18..26, x -16..-6, z -18..-8. Top y26. Tower center maybe (-11,?, -13). Good.
+Cottage ledge: `v.box(0,10,-8,18,14,2, stoneLight)` width19, height5, depth11 = 1045. Top y14. But maybe covered by center box top y14. okay.
+
+These boxes create a stepped asymmetric cliff. Need crag: add basalt columns and rock blobs around edges. We can generate along perimeter of base boxes:
+Helper `addCrag(x, z, h, r, color)` maybe if h>0 `v.cylinder(x,0,z,r,h,color,"matte")`. But cylinder vertical from 0; if it overlaps boxes, okay. Use dark basalt for columns at edge. Let's manually list maybe 30 columns with varying h. Or generate using seeded random along perimeter loops.
+
+Generate perimeter columns:
+For each rectangle edge, step x or z, with probability 0.35 add cylinder radius 1 or 2 height 4+rand(12). Need avoid too many. Use deterministic random. We can define `cragRect(x0,z0,x1,z1, density, minH, maxH)` loop along perimeter cells step 2; if rand < density: add cylinder. But cylinders may be inside water outside land? We need only around cliff base. If perimeter of water? The rectangle should be land bounding. Columns might extend into water adjacent, creating rocks rising from water. Good. Need maybe not create far out.
+
+But v.cylinder radius 2 from y=0 height h; if h high near water, good. If placed on land, overlaps. Could create too many volume if many r=2 h12: cylinder volume ~4*pi*12=150; 40 =6k. Good.
+
+Also add rock blobs (spheres) on top edges: `v.sphere(x, y, z, r, color)` where on top of boxes. Use random along top surfaces. Could add `addRockBlob(x,y,z,r,color)`.
+
+Basalt color variation: Use dark column colors: #1e2228, #232830, #15181d. Stone colors: #9a8f7b, #847a68, #6e6557.
+
+Need patches of coastal grass on top. We can add after cliffs:
+- On top of lighthouse rock: random green voxels at y=26/27? But tower base covers center. Use loop x -17..-5, z -19..-7: if random<0.35 set y=26 grass (or 27?). The top of rock y=26, so grass at y=26 replaces stone top. But if tower base cylinder at y=26 radius5, it replaces center. We can set grass before tower? If after tower, may overwrite tower base edges; okay maybe grass on platform. Better before tower for foundation? We can set grass after cliff, before tower. Then tower base overwrites center. Good.
+- On cottage ledge top y=14: random green in rectangle x 0..18, z -8..2 before cottage. Cottage overwrites.
+- On back plateau top y18: random green x -22..4, z -30..2.
+But note if there are overlapping boxes, the top y might be lower or covered. Setting grass at y=18 in a rectangle where some boxes lower/absent may float? If no rock at y=18 below, grass floats. Need ensure below rock. We can set grass only on known top plates: lighthouse rock top y=26, cottage ledge top y=14, central box top y=14 maybe but if front boxes lower. We can use small green patches placed manually on top of boxes (where we know top). For organic, use `v.sphere(x, y, z, 1, grass)` at y=top+? But if floating? We can place sphere centered at top+1 r1, will include top? Hmm.
+
+Simpler: Use grass patches as boxes at top y of known plates, small size, not full random to avoid float. Then add random individual grass tufts at y=top+1 over those patches.
+
+Grass patches:
+- lighthouse plateau: `v.box(-15,26,-17,-7,26,-9, grass1)` but tower center at -10,-13 maybe; later tower overwrites. Add smaller patches around: `v.box(-17,26,-19,-14,27,-19, grass)`? Need not huge.
+- cottage ledge: `v.box(0,14,-7,18,14,-7, grass2)` etc.
+- back ledge: `v.box(-22,18,-30,4,18,-28, grass1)`, `v.box(-8,24,-14,0,24,-12, grass)`.
+- front low: `v.box(6,6,10,16,6,20, grass)` maybe.
+Then tufts: for each patch rectangle, loop if random <0.3 set y=top+1 to grass bright. But if no below at top+1? below top exists within patch, okay.
+
+Need maybe coastal plants: small green spheres.
+
+5. Lighthouse details as above.
+
+6. Cottage details as above.
+
+7. Jetty details.
+
+Need check y coordinates not exceeding 128: tower cap 60, fine.
+
+Potential issue: `v.hollowBox` may be expensive but small. Need if x0,y0,z0 to x1,y1,z1 inclusive. For lantern room 5x5x5, okay. Need glass material. If hollowness includes walls, ceiling, floor. It will create a 1-voxel shell with hollow interior. Beacon inside. Good.
+
+But if we put beacon sphere radius 1 inside 5x5 hollow: center at room center, room y 53..57 (5 tall), x/z -2..2. Interior x -1..1, z -1..1, y 54..56? Beacon sphere r1 at (tx,55,tz) occupies x -1..1, y54..56, z -1..1. Good. Could also add emissive small crossbars.
+
+Need frame: dark metal corners. Since hollowBox glass has walls, frame lines at corners overwrite edges. Use:
+```
+frameLine(tx-2,53,tz-2, tx-2,57,tz-2);
+... four vertical.
+// top ring
+line(tx-2,57,tz-2, tx+2,57,tz-2); etc four.
+// bottom ring
+line(tx-2,53,...)
+```
+But v.line may draw through interior? Only lines on face perimeter. Good.
+
+Cap: maybe use `v.cylinder` stacked. Dark metal #14181d or #2a3036. Add warm glow under cap? maybe `v.box(tx-1,57,tz-1,tx+1,57,tz+1, #ffcf6b, emissive)`? But beacon core enough.
+
+Beacon light: maybe add emissive rays? Could line from beacon outward through glass? Not necessary. Maybe add small emissive halo around room: `v.sphere(tx,55,tz,2, emissive)` but would occupy glass shell? If r2, touches walls. Could be okay, bright. But glass material? Emissive sphere inside. Use r=2 maybe too large, fills most interior and maybe overlaps walls. Use r=1 plus box. Could add `v.box(tx-1,54,tz-1,tx+1,56,tz+1, "#ffd98a", "emissive")`. That's 3x3x3=27. Bright.
+
+Tower stripes colors: white #f3f0e5, red #c73b2e. Use matte. Foundation dark stone. Maybe add door trim and windows.
+
+Windows on tower: Need small glass windows. Use glass material #9fd4e0 maybe. For each level y = 33, 39, 45. For each dir:
+- front: set glass 1x2 at (tx, y, tz+4), (tx,y+1,tz+4); frame? maybe set dark #2b2e33 around? We can set frame at y-1,y+2? Could be too much. Use `v.set(tx, y, tz+4, windowGlass)`, `v.set(tx, y+1, tz+4, windowGlass)`. For back: z=tz-4. left: x=tx-4, z=tz. right: x=tx+4.
+But at y levels, tower radius 4. Good. Maybe use 2-wide windows? set x±? But 1 wide okay. Could set 2 high.
+
+Observation gallery: Need railed observation gallery near top. We have deck and rails. Need maybe gallery floor as cylinder radius 6 at y52. But tower top stripe radius4 at y51; deck radius6 covers. Good. Rail posts around radius6. However if deck is solid disk, rail posts at radius6 sit on deck edge. Good. Need maybe rail top at y55? Let's set deck y=52; posts y=53..55 (3 high); upper rail y=55; middle rail y=54. But lantern room bottom at y53, so front/back side rails may intersect lantern? Lantern at x -2..2, z -2..2, deck radius6 extends; rails around radius6, not intersect. Posts at radius6. Good. But if posts at radius6 and lantern at radius? center, no. Good.
+
+Compute rail points: Use radius 6. But if deck radius 6 cylinder includes center and all within r6 at y52. A post at integer rounded point may be slightly outside deck if rounding >6? Need ensure point within deck. Use radius 5 for posts to be on deck, deck radius6. Rail around radius5.5? Simpler: use deck radius 6, rail points at radius 5 (inside edge) maybe. But rail around gallery should extend outward. Could set posts at radius 6 and deck radius 7? Use deck radius 7 to ensure. Tower radius 4; deck radius7 gives overhang 3. Voxel volume for deck r7 height1 ~154, fine. Use railRadius=6 or 7? If deck radius7, rail at radius6 or 7. Let's use deckRadius=7, railRadius=6. Then points rounded may be <=6.5, within deck. Good.
+
+But cylinder radius 7 at y52: volume ~154. Good. Posts at radius6.
+
+Rail points: 16 points with Math.round maybe some radius 5 or 6. Good.
+Rail lines: For each i, line from p_i at y=55 to p_{i+1} at y=55. Also y=54 maybe lower. Use metal color #2e343b. Posts: for each p, set y=53..55. But if line at y=55 and y=54 may duplicate. Use `v.line(x1,55,z1,x2,55,z2, railMatte)` and y=54. v.line draws voxels; okay.
+
+Maybe need gallery railing not block beacon view; fine.
+
+8. Jetty more detail:
+Cottage ledge top y14; but jetty should be down by water. We can make a lower cliff ledge and jetty from there.
+Coordinates: Let's make jetty along +z from x=12, z=8 to z=30.
+- rock ledge: `v.box(8,0,6,20,2,12, stoneDark)` top y2. Add crag columns around.
+- deck: `v.box(10,2,12,16,2,32, wood)` y=2. But if ledge top y2, deck same level from z12. Need maybe start at z=10. Use `v.box(10,2,10,16,2,32, wood)`.
+- deck planks: To make weathered, set alternating darker wood lines along z: for z=10..32 step 2 maybe v.box(10,2,z,16,2,z, woodDark). Or random.
+- pilings: at x=10,16; z=14,22,30: v.box(x,-1,z,x,1,z, woodDark). But deck y=2, pilings should connect to deck: extend to y=2. Use y -1..2. But underwater y=-1,0,1, deck y2. Use `v.box(x,-1,z,x,2,z, woodDark)`.
+- end platform: maybe wider at end: `v.box(9,2,30,17,2,33, wood)`, mooring: `v.box(9,3,33,9,4,33, woodDark)` and (17,3,33,17,4,33).
+- stairs from ledge? Ledge top y2, deck y2, okay.
+Need ensure jetty extends into water; water y0, deck y2 above. Good.
+
+Add small boat? Not required. Could add tiny wooden boat on water? Not asked; maybe avoid extra count.
+
+Need "weathered wooden dock/jetty down by the water." Good.
+
+9. Maybe add lighthouse stairs/path from cliff to tower door? Could add stones. Not required but nice. Use small stone path on top: `v.box(-12,26,-12,-10,26,-8, stoneLight)` but tower base covers. Maybe not.
+
+10. Need ensure all materials: water glass, foam matte, rocks matte, grass matte, lighthouse matte, windows glass, beacon emissive, cap metal, rails metal, wood matte, cottage window emissive.
+
+Potential hidden issue: `v.line` between integer endpoints may produce many voxels; for rail ring 16*2 lines ~ maybe 160. Fine. But line material optional. Need if endpoints same? no.
+
+Potential hidden issue: `v.box` with height 1 and color; if coordinate y outside bounds? no.
+
+Potential hidden issue: Max 150k. Need estimate more accurately to avoid clipping or timeout. Let's count rough with chosen boxes and additional loops. We can maybe reduce if too high. Let's calculate more exact for major boxes (overlaps may reduce but sum upper bound). If sum >150, bad. Need keep sum of all placed voxels (overwrites don't add? The cap likely counts final unique voxels, but method calls might count operations? It says maximum 150,000 voxels, likely final. Overwrites not count new if same location? Could still count operations? Usually final grid. But to be safe, keep total sets <150k. Our methods set many voxels; overlapping boxes set same voxels again but maybe still counted as operations? The cap probably total voxels placed, not final unique? It might track total voxel count in builder, overwrites may not increase but operations still maybe. But if we do hundreds of thousands method calls? Need not. Our operations: water box 2*16641=33k sets, cliff boxes ~43k sets, details maybe 30k, loops maybe 16k (wave random check but not all set), foam band maybe 2k, grass 1k, tower ~1k, cottage ~1k, jetty ~200, columns/spheres maybe 10k. Total set operations maybe ~130k. If overwrites count, overlapping boxes could push >150? Need reduce. Let's estimate set operations including overwrites:
+Water: 33282.
+Cliff boxes: 
+- back: (-24,0,-32)-(6,18,4): dx31, dy19, dz36 = 21036.
+- left high: (-16,0,-22)-(-4,26,-2): 13*27*20=7020.
+- center: (-2,0,-12)-(18,14,10): 21*15*23=7215.
+- front right: (4,0,8)-(28,10,26): 25*11*19=5225.
+- front lower: (-10,0,2)-(8,6,22): 19*7*21=2793.
+- lighthouse rock: (-16,18,-18)-(-6,26,-8): 11*9*11=1089.
+- cottage ledge: (0,10,-8)-(18,14,2): 19*5*11=1045.
+- jetty ledge: (8,0,6)-(20,2,12): 13*3*7=273.
+Sum cliff = 45701. Overlaps: back overlaps left high etc, so final less, but operations 45.7. Water+cliff ops=78983.
+Grass patches boxes: maybe 5*100=500.
+Crag columns: if 60 cols r1-2 h avg8: maybe 60*60=3600. Spheres: 30*100=3000. Foam band: perimeter loops: for each rect perimeter cells step1 maybe 4*(30+30)*4 rects? If density 0.5 sets maybe 1000. Wave random loop 16641 checks but sets maybe 3000; operations include setting only 3000 if condition. But loop itself not set. Good.
+Lighthouse: foundation cylinder r5 h1 ~80, base r5 h2 ~160, stripes 8* r4 h3 ~8*100=800, deck r7 h1 ~154, rails ~300, lantern hollowBox (5x5x5 shell) ~98, frame lines maybe 100, cap ~60, windows 24, door ~30. Total ~1700.
+Cottage: foundation? ledge already. walls box 15*5*11=825, roof layers: y20 17*1*13=221, y21 15*1*11=165, y22 15*1*9=135, y23 15*1*7=105, ridge 15*1*1=15, chimney 3*3*? 30, timber lines maybe 100, windows 10, door 10 => ~1700.
+Jetty deck 7x1x23=161, planks lines 70, pilings 6*4=24, end 20, mooring 4 => 300.
+Total operations ~79k + 5k + 1k + 1.7+1.7+0.3 = 89k. Under 150. Good. If wave sets 3000 and foam 2000, 94k. Safe.
+
+But if `v.cylinder` volume formula maybe for radius r includes r^2*height? r7 h1 =49, not 154. Even less. Fine.
+
+Need maybe use Math.random in loops that may be many (water 16k, grass 1k, crag perimeter 1k). Fine.
+
+Need ensure no undefined variables. Write code carefully.
+
+Let's draft code.
+
+```
+function build(v) {
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (arr) => arr[rand(arr.length)];
+  const stone = ["#b0a48e", "#9b8f7a", "#857968", "#6f6455"];
+  const basalt = ["#1e232b", "#181c22", "#252b34"];
+  const grassC = ["#629143", "#74a84f", "#4f7c35", "#80b559"];
+  const wood = ["#7a5a3c", "#6b4d31", "#866343"];
+  const woodDark = "#4b3521";
+  const roofC = ["#914d33", "#7e432c", "#9d5a3a"];
+  const waterTop = "#1c95a0";
+  const waterDeep = "#0c5c70";
+  const foam = "#eefbfd";
+  const windowGlass = "#a9d8e0";
+
+  // water
+  v.box(-64, -1, -64, 64, -1, 64, waterDeep, "glass");
+  v.box(-64, 0, -64, 64, 0, 64, waterTop, "glass");
+  // subtle wave surface variation
+  for (let x=-64; x<=64; x += 2) {
+    for (let z=-64; z<=64; z += 2) {
+      const r = Math.random();
+      if (r < 0.28) {
+        v.set(x,0,z, r < 0.08 ? "#72d7d8" : "#28abb4", "glass");
+      }
+    }
+  }
+```
+But if x,z step 2 only 8321 checks, enough. Need wave foam global? maybe after cliffs.
+
+Cliff:
+```
+  const rockBox = (x0,y0,z0,x1,y1,z1,col) => v.box(x0,y0,z0,x1,y1,z1,col,"matte");
+  rockBox(-24, 0, -32, 6, 18, 4, "#948a76");
+  rockBox(-16, 0, -22, -4, 26, -2, "#a89d87");
+  rockBox(-2, 0, -12, 18, 14, 10, "#8a806d");
+  rockBox(4, 0, 8, 28, 10, 26, "#6e6557");
+  rockBox(-10, 0, 2, 8, 6, 22, "#7a705f");
+  rockBox(-16,18,-18,-6,26,-8, "#b2a78f");
+  rockBox(0,10,-8,18,14,2, "#a89d87");
+  rockBox(8,0,6,20,2,12, "#62594c");
+```
+Need ensure y heights: lighthouse rock y18..26, but left high has y0..26 x -16..-4 z -22..-2, so lighthouse rock extends z -18..-8, within. top y26. Tower center maybe tx=-11, tz=-13. Lighthouse rock x -16..-6, z -18..-8; center -11? x -11 yes, z -13. Radius 4 x -15..-7, z -17..-9, fits (x min -15 > -16, max -7 >= -6? actually -7 within, z -17 > -18, -9 >= -8? -9 within, yes). Good.
+
+Add basalt columns perimeter. Need helper:
+```
+  const column = (x,z,h,r,col) => { if (h <= 0) return; v.cylinder(x, 0, z, r, h, col, "matte"); };
+  const colRect = (x0,z0,x1,z1, density, minH, maxH, step=2) => {
+    const xstep = Math.max(1, step), zstep = Math.max(1, step);
+    for (let x=x0; x<=x1; x+=xstep) {
+      if (Math.random()<density) column(x, z0, minH+rand(maxH-minH), 1+(Math.random()<0.3?1:0), pick(basalt));
+      if (Math.random()<density && z1!==z0) column(x, z1, minH+rand(maxH-minH), 1+(Math.random()<0.3?1:0), pick(basalt));
+    }
+    for (let z=z0+step; z<=z1-step; z+=zstep) {
+      if (Math.random()<density) column(x0, z, minH+rand(maxH-minH), 1+(Math.random()<0.3?1:0), pick(basalt));
+      if (Math.random()<density && x1!==x0) column(x1, z, minH+rand(maxH-minH), 1+(Math.random()<0.3?1:0), pick(basalt));
+    }
+  };
+  colRect(-28, -36, 10, 8, 0.30, 2, 13, 3);
+  colRect(-20, -26, -2, 2, 0.25, 4, 18, 4);
+  colRect(-8, -16, 22, 14, 0.20, 2, 12, 4);
+  colRect(0, 4, 32, 30, 0.25, 1, 8, 4);
+  colRect(6, 4, 24, 14, 0.25, 1, 5, 3);
+```
+This creates many columns around waterline. But some columns placed in water far from actual rock (rect edges maybe outside mass) but okay as rocky islets? Need asymmetry. Could be fine. But if column at x=-28 z=-36 far outside main box, rising from water maybe sea stacks. Good. But if too many, maybe count okay.
+
+However, columns from y=0 height up to 18 with radius2 can overlap main boxes and add crag. Good.
+
+Add rock blobs / crag on top:
+```
+  const blob = (x,y,z,r,col) => { if(r>0) v.sphere(x,y,z,r,col,"matte"); };
+  // hand + random along top
+  blob(-20,14,-28, 3, pick(stone));
+  blob(-8,20,-16, 3, pick(stone));
+  blob(-2,12,-8, 2, pick(stone));
+  blob(8,8,16, 3, pick(stone));
+  blob(18,6,24, 2, pick(stone));
+  for (let i=0; i<40; i++) { ... }
+```
+Random blobs may float if no base. Use known top rectangles. Could generate on top surfaces by y top and if random<0.25 sphere r1-2 at y=top+1. But need base. For each plateau:
+- back top y18 x -24..6 z -32..4: if random<0.12 set stone blob at y=18? If below exists (box top) for all in rect? yes back box occupies that rect y0..18, so below y17 exists. But overlapping left high/center may have higher top; placing blob at y18 might be side of higher box? Could be attached. fine.
+- left high top y26 x -16..-4 z -22..-2: but lighthouse rock occupies center; random blobs may interfere with tower. Use limited.
+- front etc. Could use loops.
+
+But to avoid floating, place blobs only at known top y with r=1 or 2, center y=top+1 maybe includes below? If sphere centered at y=top+1 radius1 includes y top..top+2, bottom at top, attached. If below at top exists, okay. For r2 centered top+1, bottom top-? radius2 extends y top-1..top+3; may include below. Good.
+
+Maybe simpler: add random stone speckles on cliff sides by setting individual voxels on box faces? Could skip.
+
+Grass patches:
+```
+  const grassPatch = (x0,y,z0,x1,z1,density) => {
+    for (let x=x0; x<=x1; x++) for(let z=z0; z<=z1; z++) if(Math.random()<density) v.set(x,y,z, pick(grassC), "matte");
+  };
+  grassPatch(-15, 26, -17, -7, -9, 0.55);
+  grassPatch(0, 14, -7, 18, -7, 0.5); // line
+  ...
+```
+Need ensure not overwrite lighthouse/cottage? If before lighthouse/cottage, fine. For lighthouse patch, tower overwrites center but grass remains around. For cottage patch, cottage overwrites. For back top, no structures. Good.
+
+Could add grass tufts at y+1:
+```
+  const grassTuft = (x0,y0,z0,x1,z1,density) => { ... if random set y=baseY+1 }
+```
+But if below at baseY not present in all cells, float. Use only on known patches after setting patch? Actually grass patch sets baseY at density, but tuft at baseY+1 could be above cells where no grass/stone below? If base box top exists at baseY for all cells in rectangle, so ok. For lighthouse rock top y26, all cells in x -15..-7 z -17..-9 have rock top y26? The lighthouse rock box covers x -16..-6 z -18..-8, yes all. Good. For back top y18: box covers all rect. Good.
+
+Need maybe patch coastal grass on top of cliff not just lines. Use rectangles:
+- lighthouse: `grassTurf(-15,26,-17,-7,-9,0.7)`; tuft y27 density0.2.
+- back: `grassTurf(-22,18,-30,4,-28,0.5)` maybe line; plus `grassTurf(-10,18,-12,-4,-8,0.6)`.
+- cottage ledge: base y14 rectangle x0..18 z-7..1? but cottage will occupy x2..16 z-6..4. Use around: `grassTurf(0,14,-8,18,-8,0.6)` and z=2? etc.
+- front low top y6: `grassTurf(-8,6,4,6,20,0.5)`? Box front lower top y6 x -10..8 z2..22, yes.
+- right top y10: `grassTurf(6,10,10,26,24,0.3)`.
+But water foam maybe at y0, no conflict.
+
+Foam: after rocks, before/after grass? y0 so no conflict except low rock. Use:
+```
+  const foamBand = (x0,z0,x1,z1, prob=0.65) => {
+    for (let x=x0; x<=x1; x++) {
+      if (Math.random()<prob) v.set(x,0,z0,foam,"matte");
+      if (z1!==z0 && Math.random()<prob) v.set(x,0,z1,foam,"matte");
+    }
+    for (let z=z0+1; z<=z1-1; z++) {
+      if (Math.random()<prob) v.set(x0,0,z,foam,"matte");
+      if (x1!==x0 && Math.random()<prob) v.set(x1,0,z,foam,"matte");
+    }
+  };
+  foamBand(-28, -36, 10, 8);
+  foamBand(-20, -26, -2, 2);
+  foamBand(-8, -16, 22, 14);
+  foamBand(0, 4, 32, 30);
+  foamBand(6, 4, 24, 14);
+```
+This creates white waterline around rough bounding boxes. It may set foam on top of rock at y0, good. But if rectangle includes areas far outside actual land (columns maybe), still foam around those columns? okay.
+
+Could add foam at y=1 near base for cresting:
+```
+  const crest = (x,z) => v.set(x,1,z,foam,"matte");
+  for bands with prob 0.2 but only if random and y=1 maybe floating? If water at y0, y1 foam can float as wave crest. It may be above rock if rock at y1, replacing? Since low rock at y1 may become foam, okay. Add small amount.
+```
+But if high rock at y1, setting y1 foam inside rock; only at perimeter rectangles maybe low waterline. Fine.
+
+Now lighthouse:
+```
+  const tx = -11, tz = -13;
+  v.cylinder(tx, 26, tz, 5, 1, "#5f584c", "matte");
+  v.cylinder(tx, 27, tz, 5, 2, "#b2a78f", "matte");
+  const white = "#f2efe4", red = "#c93a2c";
+  for (let s=0; s<8; s++) {
+    const y0 = 29 + s*3;
+    v.cylinder(tx, y0, tz, 4, 3, s%2===0 ? white : red, "matte");
+  }
+```
+Check y0: s0 y29-31 white, s1 32-34 red, ... s7 50-52? 29+21=50 to 52. Top y52. But earlier planned deck y52. If stripe top y52, deck should be y53? Let's choose stripes 8*3 from 29 to 52 inclusive (24). Top 52. Then deck at 53. Lantern starts 54. Need adjust.
+If deck y53, lantern y54..58, cap 59..62. Fine. Let's set:
+- foundation y26
+- base y27-28
+- stripes y29..52
+- deck y53 radius7
+- posts y54..56, rails y55/56
+- lantern y54..58? But deck at y53, lantern bottom at 54 (above deck). Good.
+- cap y59...
+Total height 64, fine.
+
+Door: lower base y27-28 and first stripe y29-31. door y27..32 maybe. Tower radius4 from y29. base radius5 y27-28. Let's create door from y27 to 31.
+```
+  const doorW=1; // x tx-1..tx+1
+  for (let x=tx-1; x<=tx+1; x++) for(let y=27; y<=31; y++) for(let z=tz+2; z<=tz+4; z++) v.clear(x,y,z);
+  v.box(tx-1,27,tz+2, tx+1,31,tz+2, "#20242a", "matte");
+  v.box(tx-1,27,tz+3, tx+1,30,tz+3, pick(wood), "matte");
+  v.box(tx-1,31,tz+3, tx+1,31,tz+3, windowGlass, "glass");
+  // frame
+  v.set(tx-2,27,tz+3, woodDark,...) etc?
+```
+But if clear z tz+2..tz+4 and set interior at tz+2, door at tz+3. However at x±1 surface may be at tz+3; after clear, door flush. At x0 surface tz+4; door one recess. Good.
+Need if base radius5 y27-28: front surface at z=tz+5? Wait base radius5 y27-28. If door only clears to tz+4, leaves base outer layer at z=tz+5 for y27-28? At x0, base radius5 front surface z=tz+5. Clearing z tz+2..4 leaves z=5 intact, so no doorway for y27-28 at front! Need include z tz+5 for base. But stripes radius4 start y29. Door y27-31. Need clear z range depending: y27-28 radius5, y29-31 radius4. Simpler: clear z tz+2..tz+5 for all y27..31. Then set interior at z=tz+2, door at z=tz+3. That makes door recessed 2 from base? At y29 surface original z=4, door at 3 recess 1; at base surface z=5, door recess 2. Fine. Clear 3x5x4=60.
+But if clear z=5 at x±1, base surface may be at z=4? radius5 at x±1 z offset floor(sqrt(25-1))=4, so no voxel at z=5, clear no effect. Good.
+Set door at z=tz+3, interior at tz+2. Need ensure opening from front: clear z tz+3..5? We set door at tz+3, so outer clear z4..5. For x0, original surface z4 (stripe) / z5 (base). Door at 3, behind surface, visible through cleared z4/5. Good.
+Add steps: `v.box(tx-2,26,tz+4,tx+2,26,tz+5, stone)` maybe. y26 is rock top? Tower foundation y26 radius5 includes that area? If set after tower, okay. But door bottom y27, step y26. Good.
+
+Windows: Need not conflict with door. Levels y33,39,45. For each face set glass at surface offset 4. But if x±1 surface offset maybe 3. For cardinal exact: front at z=tz+4, back tz-4, left x=tx-4, right tx+4. Set a 1x2 glass. Maybe also set dark frame at y-1/y+2? Keep simple. Add 2 high:
+```
+  const win = (x,z,y) => { v.set(x,y,z,windowGlass,"glass"); v.set(x,y+1,z,windowGlass,"glass"); };
+  for (const y of [33,39,45]) { win(tx,tz+4,y); win(tx,tz-4,y); win(tx-4,tz,y); win(tx+4,tz,y); }
+```
+But at y33, stripe red/white. Good.
+
+Gallery deck/rails:
+```
+  v.cylinder(tx, 53, tz, 7, 1, "#444b54", "metal"); // deck
+  const railC = "#2b3139";
+  const rr = 6;
+  const pts = [];
+  for (let i=0;i<16;i++){const a=i/16*Math.PI*2; const x=Math.round(tx+Math.cos(a)*rr); const z=Math.round(tz+Math.sin(a)*rr); pts.push([x,z]);}
+  for(const [x,z] of pts){ v.set(x,54,z,railC,"metal"); v.set(x,55,z,railC,"metal"); v.set(x,56,z,railC,"metal"); }
+  for(let i=0;i<16;i++){ const [x1,z1]=pts[i]; const [x2,z2]=pts[(i+1)%16]; v.line(x1,56,z1,x2,56,z2,railC,"metal"); v.line(x1,55,z1,x2,55,z2,railC,"metal"); }
+```
+Posts 3 high y54-56, deck y53. Rails at 55&56. Good. But lines may cross interior? They are around perimeter at radius ~6, line segments pass near center? For adjacent octagon points, lines stay outside radius ~5? For square chords, midpoints radius rr*cos(pi/16) ~5.9, no cross. Good.
+
+Lantern room:
+```
+  const ly = 54;
+  v.hollowBox(tx-2, ly, tz-2, tx+2, ly+4, tz+2, windowGlass, "glass"); // y54-58
+  // frame
+  const frame = "#222831";
+  const edges = [[tx-2,ty-2],[tx+2,ty-2],... vertical]
+```
+But if deck at y53, lantern bottom y54 leaves a 1 voxel gap? The glass room rests on deck? bottom at y54, deck y53, okay. Could add metal floor ring at y54? hollowBox bottom at y54. Good.
+Frame vertical corners:
+```
+line(tx-2,ly,tz-2, tx-2,ly+4,tz-2)
+line(tx+2,ly,tz-2, tx+2,ly+4,tz-2)
+line(tx-2,ly,tz+2, tx-2,ly+4,tz+2)
+line(tx+2,ly,tz+2, tx+2,ly+4,tz+2)
+// top ring
+line(tx-2,ly+4,tz-2, tx+2,ly+4,tz-2) ...
+// bottom ring
+line(tx-2,ly,tz-2, tx+2,ly,tz-2) ...
+```
+Beacon:
+```
+  v.box(tx-1, ly+1, tz-1, tx+1, ly+3, tz+1, "#ffd26a", "emissive");
+  v.sphere(tx, ly+2, tz, 1, "#fff1b8", "emissive");
+```
+ly=54, beacon y55-57, sphere y56. Room y54-58 interior y55-57. Good.
+Cap:
+```
+  v.cylinder(tx, ly+5, tz, 4, 1, "#20252d", "metal"); // y59? ly+5=59
+  v.cylinder(tx, ly+6, tz, 3, 1, "#20252d", "metal"); //60-60? Actually height1 y60
+  v.cylinder(tx, ly+7, tz, 2, 1, "#20252d", "metal"); //61
+  v.set(tx, ly+8, tz, "#20252d", "metal"); //62
+  v.set(tx, ly+9, tz, "#20252d", "metal"); //63 finial
+```
+But if room top y58, cap bottom y59, 1 gap? Add cap bottom y59, okay maybe roof sits on top ring y58. Could set bottom cap at ly+5=59. Fine. Maybe use ly+5.. ly+9. Height enough.
+
+Need maybe add a dark metal collar under lantern: `v.cylinder(tx, ly-1, tz, 5, 1, metal)`? But deck at 53, ly=54; collar y54? Could use. Not necessary.
+
+Cottage:
+Coordinates: let's choose wall x 2..16, z -6..4, y15..19. But cottage ledge top y14 x0..18 z-8..2. The wall z range -6..4, front z=5 outside ledge? ledge z up to 2, so front wall overhangs water? x2..16 z4 at y14 ledge only to z2, so z3..4 may hang over lower rock or air. Need extend foundation/ledge to z4. We can set cottage foundation: `v.box(0,12,-8,18,14,4, stone)` top y14. That covers z -8..4. Good. We already have ledge (0,10,-8)-(18,14,2), add extra `v.box(0,12,3,18,14,4, "#948a76")` or just expand initial cottage ledge to z=4. Let's modify: cottage ledge `v.box(0,10,-8,18,14,4, stoneLight)` width19*5*13=1235. Good. Then front wall z=4, outside at z=5.
+Need maybe cottage beside tower: tower at x -15..-7, cottage x2..16, gap x -8..1? There is center box top y14 x -2..18 z -12..10, so ground connects. Good.
+
+Cottage walls:
+```
+  const cotX0=2,cotX1=16,cotZ0=-6,cotZ1=4,cotY0=15,cotY1=19;
+  v.box(cotX0,cotY0,cotZ0,cotX1,cotY1,cotZ1, "#bcad94", "matte");
+  // timber corners/posts
+  const timber = "#6a4a2d";
+  for (const x of [cotX0,cotX1, 9]) for (const z of [cotZ0,cotZ1]) v.line(x,cotY0,z,x,cotY1,z,timber,"matte");
+  v.line(cotX0,cotY1,cotZ0,cotX1,cotY1,cotZ0,timber,"matte");
+  v.line(cotX0,cotY1,cotZ1,cotX1,cotY1,cotZ1,timber,"matte");
+  v.line(cotX0,cotY0,cotZ0,cotX0,cotY0,cotZ1,timber,"matte"); ... maybe.
+```
+But filling box with stone then timber lines on faces. Good.
+Roof: gable along x, z narrowing:
+```
+  const roofBase = pick(roofC);
+  v.box(1,20,-7,17,20,5, timber, "matte"); // roof eave timber y20
+  v.box(2,21,-6,16,21,4, roofBase, "matte");
+  v.box(2,22,-5,16,22,3, roofBase, "matte");
+  v.box(2,23,-4,16,23,2, roofBase, "matte");
+  v.box(2,24,-1,16,24,-1, "#5a3b28", "matte"); // ridge
+```
+Check dimensions: y20 full overhang x1..17 z-7..5; y21-23 x2..16 z narrowing; ridge y24 z-1. Good. Pitched roof silhouette from front/back (z view) triangular; from side rectangle. Could add gable ends? Walls under roof at x2/x17; the roof layers at y20..24 leave triangular gaps at sides? Since roof layers have full x length, at y21 z -6..4, side faces at x2 and x16 have vertical wall from y15..20 then roof step; okay. Could add timber trim on gable: lines at x2/z16 from y20 to24 narrowing? Not necessary.
+Chimney:
+```
+  v.box(6,21,-3,8,24,-1, "#60656d", "matte");
+  v.box(5,25,-4,9,25,-0?);
+```
+Need not interfere. Use x6..8 z-3..-1 y21..24. Cap y25.
+
+Cottage windows: front z=5 (outside wall z4). Set emissive at (5,17,5),(6,17,5)? But wall z4, front surface z4. If set at z5, floating outside? It should be on wall; set at z=4 (replace wall) for emissive window. To make protruding? Use z=4. Set 2 wide 2 high: `v.box(5,17,4,6,18,4, "#ffd37a", "emissive")`. But if box depth 1 at z4, inside wall surface; visible. Side window at x=17? wall x16, set at x16: `v.set(16,17,-1,"#ffd37a","emissive")`. Door front x=10..12 z4 y15..17 timber: `v.box(10,15,4,12,17,4, woodDark, "matte")`, add knob. Maybe frame. Need ensure door not overlap window. Good.
+Add door frame: `v.box(9,15,4,13,18,4, timber,"matte")` then door inside? But would cover window? Use small. Maybe not.
+
+Jetty:
+```
+  v.box(10,2,10,16,2,32, pick(wood), "matte");
+  for (let z=10; z<=32; z += 2) v.box(10,2,z,16,2,z, "#5a4029", "matte");
+  v.box(9,2,30,17,2,33, pick(wood), "matte");
+  // pilings
+  for (const x of [10,16]) for (const z of [14,22,30]) v.box(x,-1,z,x,2,z, woodDark, "matte");
+  v.box(9,3,33,9,4,33, woodDark,"matte"); v.box(17,3,33,17,4,33, woodDark,"matte");
+  // ladders/stairs from ledge? ledge top y2 at x8..20 z6..12. Deck y2, okay.
+```
+But deck at y2 over water; pilings x10/16 z14/22/30, end platform z30..33, pilings at z30 support. Good.
+Could add rope? not needed.
+
+Need ensure jetty ledge connects to deck: rock ledge box(8,0,6,20,2,12) top y2, deck starts z10, so overlap z10..12. Good.
+
+Now, potential floating/overlap issues:
+- Grass on lighthouse plateau y26, then tower foundation y26 radius5 overwrites center; ok. But lighthouse rock top y26; foundation cylinder y26 radius5, but if we set grass at y26 before foundation, foundation overwrites. Good.
+- Tower door: after foundation, base, stripes. Door clear may clear grass? Door at front z positive, foundation maybe; ok.
+- Cottage foundation: if we add cottage ledge before grass? We should build cliff masses, columns, grass, then cottage foundation/walls, then lighthouse? Lighthouse before/after cottage independent. If grass under cottage set before foundation/foundation overwrites.
+- Foam at y0 after grass? Foam y0, no conflict.
+
+Order:
+1. water
+2. cliff masses
+3. crag columns/blobs
+4. grass patches
+5. foam bands (y0)
+6. lighthouse (foundation etc)
+7. cottage foundation/walls/roof
+8. jetty
+9. maybe global wave foam after jetty? But foam y0 under jetty? If after jetty, could overwrite jetty pilings at y0? Use before jetty or careful. We can do foam before structures? But need after rocks. Could do after cliffs before lighthouse/cottage/jetty. Jetty deck y2, pilings y-1..2; foam y0 could set on piling at y0 if band overlaps, but piling later overwrites if after. If jetty after, ok. So order: cliffs, grass, foam, lighthouse, cottage, jetty.
+
+Need maybe water wave variation before cliffs; cliffs overwrite water. Good.
+
+Now think about visual: Water full square from -64 to 64. Cliff center. From top angles, water square with foam bands around cliff bounding boxes may look rectangular. But okay. Could make water not full square? Bounds require clip; using full square is fine but top view maybe large flat glass. We can add sand/shallow rings? The foam bands are rectangles maybe unnatural. Could make sea foam more organic by random circular band around each rock mass rather than rectangles. Use distance to approximate ellipses. But no height map. Could use multiple rounded foam patches: circles of foam at y0 around cliff. For each perimeter rectangle, random sets creates rectangle. Maybe use `foamCircle(cx,cz,radius,prob)` to set foam in annulus. But sea foam against rocks: use random rings around known centers. Could produce organic. For each crag column, add foam ring radius 2-4. That may be nicer. Let's implement `foamRing(cx,cz,r,prob)` loop x cx-r..cx+r, z cz-r..cz+r if distance between r-1.5 and r+1 and random<prob set foam y0 or y1. But many columns? Could be many voxels. Simpler: for each crag column position, add small foam ring. But colRect generates columns dynamically, we could also add foam at same positions. We can modify `column` to add foam ring? If called during colRect after water/rocks, we can add foam around base. That creates organic foam around each rock. But colRect called before some rocks? Actually after base boxes. Good. We can in `column` after placing cylinder, add a few foam voxels around at y=0/1: loop dx=-r-2..r+2, dz... if distance < r+2 and random set foam. That might be organic and tied to rocks. But column may be inside main cliff; foam inside not visible? If in water around edge, good. Need avoid too many. Could add only if column near water? Hard. But foam around all crag columns maybe okay, some inside rock not visible. Count small.
+
+Maybe replace foamBand with per-column foam. colRect adds columns; in column helper, after cylinder, add foam ring at y=0 and y=1. But if column is far in water, foam around it. Good. However colRect uses `column` before base boxes? We'll call after base boxes, so ok. But foam y0 might be overwritten by later base boxes? no base boxes already placed. But later lighthouse/cottage/jetty may overwrite local foam; okay.
+
+Let's implement `foamAround(x,z,r)` in column:
+```
+  const foamAround = (cx,cz,r) => {
+    const rr = r + 2;
+    for (let dx=-rr; dx<=rr; dx++) for (let dz=-rr; dz<=rr; dz++) {
+      const d2 = dx*dx+dz*dz;
+      if (d2 < (r+0.8)*(r+0.8) || d2 > (rr*0.9)^2) continue;
+      if (Math.random() < 0.8) v.set(cx+dx,0,cz+dz, foam, "matte");
+      if (Math.random() < 0.25) v.set(cx+dx,1,cz+dz, "#d7f8ff", "matte");
+    }
+  };
+```
+But this could set foam y1 floating above water; wave spray. Good. But if it sets y1 inside high rock? maybe. Count: columns ~100, each rr up to 4 loop 81*100=8100 checks, sets maybe 2k. Fine.
+But `column` might be called in colRect before some cliff boxes? We'll call after base boxes, but before grass? If foam y0 inside main cliff area, it may replace base rock; maybe okay waterline spray. To avoid replacing interior rock, we can only foam if Math.random maybe and y=0? Hmm.
+Maybe better: Use foamBand for reliable waterline and skip per-column. But organic top? Let's combine lightly: foamRing around perimeter rectangles. We can implement `foamRect` but with random holes. Good enough.
+
+Maybe create foam using distance to multiple ellipses to follow asymmetric cliff. For each base mass center and radius? We can define ellipses:
+- main back: center (-9,-12), rx 18, rz 18.
+- left high: center (-10,-12), rx12, rz12.
+- front: center (10,16), rx14, rz12.
+- right: center (20,12), rx10, rz10.
+Then for cells within bounding ellipse expanded, if ellipse distance between 1 and 3 set foam. Loop over x -35..35, z -40..35 maybe. That's ~2400 cells, good. This yields smooth foam rings. Let's do that.
+
+```
+  const ellipses = [[-9,-12,19,19],[-10,-12,12,12],[10,16,15,13],[20,12,11,11]];
+  for (let x=-35; x<=35; x++) for (let z=-40; z<=35; z++) {
+    for (const [cx,cz,rx,rz] of ellipses) {
+      const dx=(x-cx)/rx, dz=(z-cz)/rz; const d=Math.sqrt(dx*dx+dz*dz);
+      if (d > 0.95 && d < 1.25) {
+         if (Math.random()<0.7) v.set(x,0,z,foam,"matte");
+         if (Math.random()<0.18) v.set(x,1,z,foam,"matte");
+         break;
+      }
+    }
+  }
+```
+This may set foam over rock where d in band (land edge) at y0, ok. It may miss irregular columns; okay. Add some random sea stacks foam around columns? not needed.
+
+Need maybe waves: we already have water surface variation. Add moving wave lines? Could set thin white glass? No.
+
+Now, need think about `v.clear` after building tower for door. If we clear voxels that include water? no. Clear works only remove. Good.
+
+Potential issue: If tower cylinder is solid, clearing doorway creates a void with dark interior but no back wall? We set interior dark at z=tz+2, but clear includes z tz+2..5? We planned clear z tz+2..5 and then set interior at z=tz+2, door at z=tz+3. Let's detail:
+```
+for x tx-1..tx+1:
+ for y 27..31:
+  for z tz+2..tz+5: v.clear(x,y,z);
+v.box(tx-1,26,tz+4,tx+2,26,tz+5, "#8b8272", "matte"); // step? y26, but foundation at y26 maybe overwritten? okay.
+v.box(tx-1,27,tz+2,tx+1,31,tz+2, "#22262c", "matte");
+v.box(tx-1,27,tz+3,tx+1,30,tz+3, wood, "matte");
+v.box(tx-1,31,tz+3,tx+1,31,tz+3, windowGlass,"glass");
+```
+But if clear z=tz+2, then set interior at same z, ok. But the void behind interior? z=tz+1 still solid tower interior (since cylinder solid). So dark interior wall at z=tz+2 sits inside solid, visible. The door at z=tz+3 sits in front of interior, one voxel recess. Good. The region z=tz+4/5 cleared, so front opening. Good.
+
+But if we set step at y26 z+4..5 after foundation, it may be in front of tower base, on rock top. Rock top y26 across x -16..-6 z -18..-8; step x tx-2..tx+2 (-13..-9) z -8? tz=-13, tz+4=-9, tz+5=-8, within rock top, good. It overwrites foundation front? foundation radius5 at y26 includes center; step in front at z -9/-8 maybe radius? fine.
+
+Need maybe stairs from rock top to door? step enough.
+
+Potential issue: `v.clear` on tower may remove voxels including interior but if we later set interior/door, ok. But if clear includes y27-31, and foundation/base radius5, it creates a hole through the tower from front to interior. Since interior behind is solid stone, but we set dark at z=tz+2, leaving z=tz+1 solid. The opening is 3 wide, 5 tall, 3-4 deep. Good.
+
+Now, cottage windows/door: If we set emissive windows at wall surface, they protrude? okay. Need maybe cottage warm lit window from all angles: front and side. Good.
+
+Roof: Maybe use `v.box(1,20,-7,17,20,5, timber)` then roof layers. But y20 roof eave timber extends over walls; walls top y19, so gap? It sits on top. Good. Need maybe support: line from roof to walls? okay.
+
+Potential issue: Roof layers at x2..16 but eave x1..17, ridge y24 x2..16. The roof has vertical thickness? It's flat horizontal layers, from side view looks stepped pyramid. Good.
+
+Need maybe cottage chimney smoke? not required.
+
+Now, materials: Use "metal" for lighthouse deck/rails/cap. Could use matte for some metal? Requirement dark metal cap; use metal. Rail metal. Deck maybe metal. Cottage timber matte. Jetty wood matte.
+
+Need colors: Emissive beacon bright warm. Cottage window warm. Maybe lighthouse beacon core plus some emissive light in glass. We can add `v.box(tx-1,ly+1,tz-1,tx+1,ly+3,tz+1, "#ffb654", "emissive")` and top `#fff3c4`. Good.
+
+Now, final code should be one fenced js. Need no comments? Comments okay but code only. Could include comments? It's still code. But user says exactly one fenced js code block defining function build(v) { ... } and nothing else outside. Comments inside okay. But to be safe, minimal comments? Could include none. But code readability not necessary. We can include no comments or few. Final should be fenced with ```js.
+
+Need ensure syntax no errors. Let's write code carefully.
+
+Potential syntax issues with default parameters in helper? Use ES6 okay. But to be safe, avoid default? okay.
+
+Let's craft final function:
+
+```
+function build(v) {
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (a) => a[rand(a.length)];
+  const line = (x0,y0,z0,x1,y1,z1,c,m) => v.line(x0,y0,z0,x1,y1,z1,c,m || "matte");
+
+  const stoneC = ["#b1a68f", "#9d917b", "#877b67", "#716658"];
+  const basaltC = ["#20242c", "#191d24", "#282e38"];
+  const grassC = ["#629b47", "#75ad52", "#52843a", "#84bd5f"];
+  const woodC = ["#7b5a3b", "#6c4f33", "#876445"];
+  const roofC = ["#934d34", "#7f452d", "#a15a3a"];
+  const foam = "#effcff";
+  const foamLight = "#cfeedf"; // maybe typo? Use #cfeee9?
+...
+}
+```
+Need avoid invalid hex? #cfeee9 okay. But not needed.
+
+Water:
+```
+  v.box(-64,-1,-64,64,-1,64,"#0b5d73","glass");
+  v.box(-64,0,-64,64,0,64,"#1a99a4","glass");
+  for (let x=-63; x<=63; x+=2) {
+    for (let z=-63; z<=63; z+=2) {
+      if (Math.random() < 0.22) {
+        v.set(x,0,z, Math.random() < 0.12 ? "#6fd6d7" : "#2bb4bd", "glass");
+      }
+    }
+  }
+```
+Could set water variation before cliffs. Good.
+
+Cliff helper:
+```
+  const box = (x0,y0,z0,x1,y1,z1,c) => v.box(x0,y0,z0,x1,y1,z1,c,"matte");
+  box(-24,0,-32,6,18,4,"#948a76");
+...
+```
+Need ensure x0<=x1 etc. yes.
+
+Crag columns:
+```
+  const column = (x,z,h,r,c) => { if (h > 0) v.cylinder(x,0,z,r,h,c,"matte"); };
+  const colRect = (x0,z0,x1,z1,density,minH,maxH,step) => {
+    step = step || 2;
+    for (let x=x0; x<=x1; x+=step) {
+      if (Math.random() < density) column(x,z0,minH+rand(maxH-minH+1),1+(Math.random()<0.35?1:0),pick(basaltC));
+      if (z1 !== z0 && Math.random() < density) column(x,z1,minH+rand(maxH-minH+1),1+(Math.random()<0.35?1:0),pick(basaltC));
+    }
+    for (let z=z0+step; z<=z1-step; z+=step) {
+      if (Math.random() < density && x0 !== x1) column(x0,z,minH+rand(maxH-minH+1),1+(Math.random()<0.35?1:0),pick(basaltC));
+      if (Math.random() < density && x0 !== x1) column(x1,z,minH+rand(maxH-minH+1),1+(Math.random()<0.35?1:0),pick(basaltC));
+    }
+  };
+  colRect(-30,-36,12,10,0.28,2,12,3);
+  colRect(-20,-26,-4,2,0.22,4,18,4);
+  colRect(-8,-16,22,14,0.18,2,11,4);
+  colRect(2,4,32,30,0.22,1,8,4);
+  colRect(6,4,24,14,0.22,1,5,3);
+```
+But if x0 > x1? no. If step maybe x0 to x1 inclusive. Good.
+`rand(maxH-minH+1)` if maxH<minH? no.
+
+Rock blobs:
+```
+  const blob = (x,y,z,r,c) => { if (r > 0) v.sphere(x,y,z,r,c,"matte"); };
+  blob(-22,14,-28,3,pick(stoneC));
+  blob(-14,22,-18,3,pick(stoneC));
+  blob(-6,20,-10,2,pick(stoneC));
+  blob(6,10,-4,3,pick(stoneC));
+  blob(16,8,18,3,pick(stoneC));
+  blob(24,6,24,2,pick(stoneC));
+  // random top blobs
+  const topBlobRect = (x0,y,z0,x1,z1,prob,minR,maxR) => {
+    for (let x=x0; x<=x1; x+=2) for (let z=z0; z<=z1; z+=2) if (Math.random()<prob) blob(x,y+1,z,minR+rand(maxR-minR+1),pick(stoneC));
+  };
+  topBlobRect(-22,18,-30,4,0.18,1,2);
+  topBlobRect(-18,26,-20,-15,0.2,1,2); // maybe side of lighthouse rock
+  topBlobRect(-4,26,-20,-15,0.2,1,2);
+  topBlobRect(0,14,-8,18,0.12,1,2);
+  topBlobRect(4,10,10,28,0.12,1,2);
+```
+But blob at y+1 with r2 may float? If top surface at y, center y+1 bottom y, attached. Good. But some top rects may not be top (e.g. lighthouse rock x -18..-15 y26? lighthouse rock x -16..-6, x -18 outside, but left high x -16..-4 top 26? yes, x -18 outside? left high x -16..-4, x -18 maybe back box top 18? Then blob at y27 might float. Use only known: back y18, lighthouse rock x -16..-6 z -18..-8. So topBlobRect(-16,26,-17,-7,0.2,1,2) but tower will occupy center; okay. Maybe avoid too many.
+
+Could skip random top blobs to reduce risk. But craggy need. Use hand blobs attached to known boxes. The base boxes already have vertical sides; columns crag. Enough.
+
+Grass:
+```
+  const grassTurf = (x0,y,z0,x1,z1,prob) => {
+    for (let x=x0; x<=x1; x++) for (let z=z0; z<=z1; z++) if (Math.random() < prob) v.set(x,y,z,pick(grassC),"matte");
+  };
+  const grassTuft = (x0,y,z0,x1,z1,prob) => {
+    for (let x=x0; x<=x1; x++) for (let z=z0; z<=z1; z++) if (Math.random() < prob) v.set(x,y+1,z,pick(grassC),"matte");
+  };
+  grassTurf(-15,26,-17,-7,-9,0.65); grassTuft(-15,26,-17,-7,-9,0.25);
+  grassTurf(-22,18,-30,4,-28,0.5); grassTuft(-22,18,-30,4,-28,0.2);
+  grassTurf(-12,18,-14,-6,-10,0.55); grassTuft(-12,18,-14,-6,-10,0.25);
+  grassTurf(0,14,-8,18,4,0.5); grassTuft(0,14,-8,18,4,0.2);
+  grassTurf(-8,6,4,6,20,0.5); grassTuft(-8,6,4,6,20,0.25);
+  grassTurf(6,10,12,26,24,0.35); grassTuft(6,10,12,26,24,0.15);
+```
+But cottage foundation covers x0..18 z-8..4; grass before cottage will be overwritten inside, but edges remain. Good. Lighthouse turf before foundation; overwritten center. Good.
+Need if y+1 tufts above foundation/tower? Lighthouse tuft y27 around center may be overwritten by tower foundation? Foundation radius5 at y26 only, not y27? Base radius5 y27-28; grass tuft y27 at x -15..-7 z-17..-9, some inside base radius? tower base at y27 radius5 centered -11,-13: x -16..-6, z -18..-8, so all grass tufts inside base? Actually lighthouse rock top 11x11; base radius5 covers most, so grass tuft y27 will be overwritten by base cylinder at y27. Turf y26 overwritten by foundation. So grass on lighthouse plateau may vanish. Need have grass around tower: foundation radius5, rock rock radius? lighthouse rock x -16..-6 (width 11) center -11; edges at x -16,-6; base radius5 extends x -16..-6, so covers entire width? For x -16, offset -5, z offset must 0 to be within; base covers only z -13 at that edge. There is some corner area outside circle: e.g. x=-16,z=-18: offset(-5,-5) distance7 >5, outside foundation, but x -16 is within rock, z -18 within rock. Turf there remains. Good. Use patch full, tower covers center. Fine.
+Cottage foundation covers almost all grass? Cottage walls x2..16 z-6..4, foundation x0..18 z-8..4. Grass on foundation edges x0,1,z-8 etc remain. Good.
+
+Foam ellipses:
+```
+  const ellipses = [[-9,-12,20,20],[-10,-12,14,14],[10,16,16,14],[20,12,12,12]];
+  for (let x=-38; x<=38; x++) for (let z=-42; z<=38; z++) {
+    for (const e of ellipses) {
+      const dx=(x-e[0])/e[2], dz=(z-e[1])/e[3]; const d=Math.sqrt(dx*dx+dz*dz);
+      if (d > 0.96 && d < 1.22) {
+        if (Math.random()<0.68) v.set(x,0,z,foam,"matte");
+        if (Math.random()<0.16) v.set(x,1,z,foamLight,"matte");
+        break;
+      }
+    }
+  }
+```
+Need `foamLight` valid: "#cfeee9" maybe. Use foam for both maybe. If y=1 foam over high rock? Ellipse band around land, y1 may be high if cliff high? It will set y1 even if rock at y1 (low) or air; if cliff high beyond y1, y1 inside rock if x,z within land ellipse but d band near edge maybe rock height could be >1, so setting y1 replaces stone with foam, creating white patches on cliff base. That's okay maybe spray. But if ellipse band overlaps high cliff interior? d 0.96-1.22 means near edge, maybe height lower? Some high boxes extend beyond ellipse? If high rock at edge, y1 within rock; but white spray on rock plausible. Fine.
+
+Need maybe add sea foam against jetty: ellipse front right covers. Good.
+
+Lighthouse code:
+```
+  const tx=-11, tz=-13;
+  v.cylinder(tx,26,tz,5,1,"#5d564b","matte");
+  v.cylinder(tx,27,tz,5,2,"#b4a991","matte");
+  const stripes=["#f2efe4","#c83a2c"];
+  for (let s=0;s<8;s++) v.cylinder(tx,29+s*3,tz,4,3,stripes[s%2],"matte");
+```
+Wait stripes y29..52. Good.
+Door:
+```
+  for (let x=tx-1; x<=tx+1; x++) for (let y=27; y<=31; y++) for (let z=tz+2; z<=tz+5; z++) v.clear(x,y,z);
+  v.box(tx-2,26,tz+4,tx+2,26,tz+5,"#807763","matte");
+  v.box(tx-1,27,tz+2,tx+1,31,tz+2,"#1f242b","matte");
+  v.box(tx-1,27,tz+3,tx+1,30,tz+3,pick(woodC),"matte");
+  v.box(tx-1,31,tz+3,tx+1,31,tz+3,"#a8d8e0","glass");
+  v.set(tx,29,tz+4,"#2a2f36","matte");? maybe door frame front? But z+4 cleared; if set at z+4 could block opening. Don't.
+```
+Need step y26 z+4..5 maybe overlaps water? y26 rock. Good.
+Windows:
+```
+  const wglass="#a8d8e0";
+  const win=(x,z,y)=>{ v.set(x,y,z,wglass,"glass"); v.set(x,y+1,z,wglass,"glass"); };
+  for (const y of [33,39,45]) { win(tx,tz+4,y); win(tx,tz-4,y); win(tx-4,tz,y); win(tx+4,tz,y); }
+```
+But if x=tx, z=tz+4, at y33 stripe surface. Good.
+Deck/rails:
+```
+  v.cylinder(tx,53,tz,7,1,"#4a515a","metal");
+  const rail="#2c323a";
+  const pts=[];
+  for(let i=0;i<16;i++){const a=(i/16)*Math.PI*2; const px=Math.round(tx+Math.cos(a)*6); const pz=Math.round(tz+Math.sin(a)*6); pts.push([px,pz]);}
+  for(const p of pts){ v.set(p[0],54,p[1],rail,"metal"); v.set(p[0],55,p[1],rail,"metal"); v.set(p[0],56,p[1],rail,"metal"); }
+  for(let i=0;i<16;i++){ const a=pts[i], b=pts[(i+1)%16]; line(a[0],56,a[1],b[0],56,b[1],rail,"metal"); line(a[0],55,a[1],b[0],55,b[1],rail,"metal"); }
+```
+Note line helper parameters: line(x0,y0,z0,x1,y1,z1,c,m). I wrote line(a[0],56,a[1],b[0],56,b[1]) => x0=a0, y0=56, z0=a1, x1=b0, y1=56, z1=b1. Good.
+Lantern:
+```
+  const ly=54;
+  v.hollowBox(tx-2,ly,tz-2,tx+2,ly+4,tz+2,wglass,"glass");
+  const frame="#20262e";
+  line(tx-2,ly,tz-2,tx-2,ly+4,tz-2,frame,"metal");
+  line(tx+2,ly,tz-2,tx+2,ly+4,tz-2,frame,"metal");
+  line(tx-2,ly,tz+2,tx-2,ly+4,tz+2,frame,"metal");
+  line(tx+2,ly,tz+2,tx+2,ly+4,tz+2,frame,"metal");
+  line(tx-2,ly+4,tz-2,tx+2,ly+4,tz-2,frame,"metal");
+  line(tx+2,ly+4,tz-2,tx+2,ly+4,tz+2,frame,"metal");
+  line(tx-2,ly+4,tz+2,tx+2,ly+4,tz+2,frame,"metal");
+  line(tx-2,ly+4,tz+2? wait top ring front line should tx-2 to tx+2 at z+2. We did back z-2, front z+2. Need bottom ring too.
+  line(tx-2,ly,tz-2,tx+2,ly,tz-2,frame,"metal");
+  line(tx-2,ly,tz+2,tx+2,ly,tz+2,frame,"metal");
+```
+Check line syntax: `line(tx-2,ly+4,tz+2,tx+2,ly+4,tz+2,...)`: y is `ly+4`, z `tz+2`. Good.
+Beacon:
+```
+  v.box(tx-1,ly+1,tz-1,tx+1,ly+3,tz+1,"#ffbd55","emissive");
+  v.sphere(tx,ly+2,tz,1,"#fff0b5","emissive");
+  v.set(tx,ly+4,tz, "#fff0b5", "emissive");? maybe top glow? But cap at ly+5, leave.
+```
+Cap:
+```
+  v.cylinder(tx,ly+5,tz,4,1,"#1f252d","metal");
+  v.cylinder(tx,ly+6,tz,3,1,"#1f252d","metal");
+  v.cylinder(tx,ly+7,tz,2,1,"#1f252d","metal");
+  v.set(tx,ly+8,tz,"#1f252d","metal");
+  v.set(tx,ly+9,tz,"#1f252d","metal");
+```
+ly=54: room top y58, cap y59-62, finial 63. Good.
+Maybe add collar: `v.cylinder(tx,ly-1,tz,5,1,"#3a424c","metal")` but y53 deck. It would sit on deck under lantern. Use `v.cylinder(tx,ly-1,tz,5,1,"#3a424c","metal")` y53, overlaps deck. Good. Could make lantern base. But deck already. Add before hollowBox:
+```
+  v.cylinder(tx,ly-1,tz,5,1,"#39414b","metal");
+```
+This is at y53 (same as deck) radius5; deck radius7. It raises lantern base? okay. Could add.
+
+Cottage: Need foundation maybe after grass.
+```
+  const cx0=2,cx1=16,cz0=-6,cz1=4;
+  v.box(0,12,-8,18,14,4,"#a79c86","matte"); // foundation/ledge
+  v.box(cx0,15,cz0,cx1,19,cz1,"#c0b198","matte");
+  const timber="#6d4c2f";
+  line(cx0,15,cz0,cx0,19,cz0,timber,"matte");
+  line(cx1,15,cz0,cx1,19,cz0,timber,"matte");
+  line(cx0,15,cz1,cx0,19,cz1,timber,"matte");
+  line(cx1,15,cz1,cx1,19,cz1,timber,"matte");
+  line(cx0,19,cz0,cx1,19,cz0,timber,"matte");
+  line(cx0,19,cz1,cx1,19,cz1,timber,"matte");
+  line(cx0,15,cz0,cx0,15,cz1,timber,"matte");
+  line(cx1,15,cz0,cx1,15,cz1,timber,"matte");
+  v.box(1,20,-7,17,20,5,timber,"matte");
+  const roof=pick(roofC);
+  v.box(2,21,-6,16,21,4,roof,"matte");
+  v.box(2,22,-5,16,22,3,roof,"matte");
+  v.box(2,23,-4,16,23,2,roof,"matte");
+  v.box(2,24,-1,16,24,-1,"#5b3b28","matte");
+  v.box(7,21,-3,9,24,-1,"#6c7076","matte");
+  v.box(6,25,-4,10,25,0,"#5b5f66","matte");
+```
+But chimney box z -4..0, x6..10, y21..25; roof layers at z -6..4 etc; chimney inside roof? It will protrude above y24. Good. Need ensure chimney not intersect windows? fine.
+Cottage door/window:
+```
+  v.box(9,15,4,13,18,4,timber,"matte");
+  v.box(10,15,4,12,17,4,pick(woodC),"matte");
+  v.set(11,17,4,"#d9c98f","matte"); // knob? maybe
+  v.box(5,17,4,6,18,4,"#ffd37c","emissive");
+  v.set(16,17,-1,"#ffd37c","emissive");
+  v.set(2,17,0,"#ffd37c","emissive");
+```
+But wall front z=4, box depth 1 at z4. Window at x5..6 y17..18, within wall. Door x9..13 y15..18; if door height 4 (15-18), wall top 19, okay. The door frame maybe covers x9..13 z4 y15..18, then door inside same z, so frame not visible because same depth? Set frame box before door, door smaller? Use:
+```
+  v.box(9,15,4,13,18,4,timber,"matte");
+  v.box(10,15,4,12,17,4,pick(woodC),"matte");
+```
+Frame around door visible at x9,13 y18? yes one voxel border. But door front same z as wall, frame same z; still visible colors. Good.
+Need maybe window frame dark around emissive: set timber at y16,y19? not necessary.
+
+Jetty:
+```
+  const woodPick = pick(woodC);
+  v.box(10,2,10,16,2,32,woodPick,"matte");
+  for (let z=10; z<=32; z+=2) v.box(10,2,z,16,2,z,"#5a402a","matte");
+  v.box(9,2,30,17,2,33,woodPick,"matte");
+  for (const x of [10,16]) for (const z of [14,22,30]) v.box(x,-1,z,x,2,z,"#4b3522","matte");
+  v.box(9,3,33,9,4,33,"#4b3522","matte");
+  v.box(17,3,33,17,4,33,"#4b3522","matte");
+  // small rope/ladder? maybe
+  line(10,2,12,10,3,10,"#4b3522","matte"); ... not needed.
+```
+Deck y2, pilings to y2. Need deck at y2 above water y0; pilings occupy -1,0,1,2. Good. But piling at z30 under end platform; end platform y2 x9..17 z30..33. Good.
+Add ladder from cliff to jetty? Ledge top y2 at x8..20 z6..12, deck y2 starts z10, so walkable. Good.
+Maybe add stairs from lower cliff to jetty ledge? Not required.
+
+Potential issue: Jetty at y2, water foam ellipse may set foam y0/y1 near jetty, then jetty set after, pilings override y0/1. Good.
+
+Need maybe add ocean depth layer y=-1 under jetty; water box. Good.
+
+Now, think about top view: water surface glass with random lighter patches. Foam ellipses white at y0/1. Cliff boxes from top show stone/grass. Lighthouse tower cylindrical, gallery. Cottage roof. Jetty. Good.
+
+Need maybe add "layered translucent glass blue/teal water around the base (y=0)" — we have y=-1 and y=0, both glass. Good.
+
+Need maybe "white matte sea foam cresting against the rocks" — foam at y0 and y1 around ellipses. Good.
+
+Need "asymmetric, craggy stone and dark basalt cliff rising sharply from the water" — base boxes with varying heights, basalt columns, blobs. Good.
+
+Need "patches of coastal grass on top" — grass turf. Good.
+
+Need "Striped lighthouse tower: cylindrical ... bold red-white horizontal stripes, recessed doorway, small glass windows, railed observation gallery near top" — yes.
+
+Need "Lantern room & beacon: glass lantern housing with dark metal cap and bright warm emissive beacon core inside" — yes.
+
+Need "Keeper's cottage & jetty: small stone-and-timber cottage beside tower with pitched roof and warm lit window, plus weathered wooden dock/jetty down by water" — yes.
+
+Potential code bugs:
+- `Math.random()` seeded but no issue.
+- `rand(maxH-minH+1)` if maxH-minH+1 negative? no.
+- In colRect, if x0 > x1? no. If step large and z1-step < z0+step, loop skipped. Good.
+- In foam ellipses, `e[2]`, `e[3]` nonzero. Good.
+- In `line` helper, if m undefined, use matte. But many calls pass m. Good.
+- Use of `const cx0` etc shadows? no.
+- In cottage roof, `v.box(6,25,-4,10,25,0,...)` z1=0, z0=-4, okay. But chimney cap x6..10, y25; roof ridge y24, chimney cap y25 above. Good.
+- In lighthouse, door clear uses v.clear, but if a voxel doesn't exist, clear likely no-op. Good.
+- In lighthouse, after clearing, setting interior box at z=tz+2 might set voxels that were not cleared? It overwrites. Good.
+- In lighthouse, door transom `v.box(tx-1,31,tz+3,tx+1,31,tz+3, wglass,"glass")` but door box y27..30, transom y31. The clear includes y31; interior dark at y31, transom glass at z+3. Good.
+- In lighthouse, windows at y45: tower stripes top y52, ok. Gallery deck y53. Good.
+- In lantern, hollowBox bottom at ly=54, but frame bottom ring at y54. Good. The beacon box ly+1..ly+3 (55..57) inside; sphere ly+2 (56). Good.
+- In cap, `v.cylinder(tx,ly+5,tz,4,1,...)` y59, room top y58, 1 voxel gap? Actually room top at y58 (ly+4). Cap bottom y59, so there is a 1 voxel gap (air) y? no, y58 top glass, y59 cap, adjacent, no gap. Good.
+- In deck, v.cylinder radius7 at y53; tower stripes top y52; deck sits directly on top, no gap. Good. Rails posts y54..56; lantern starts y54. If rails around radius6, lantern x ±2, no overlap. But front/back rail points may have x tx, z tz±6; lantern z tz±2, no overlap. Good.
+
+Need consider cylinder radius formula: If v.cylinder radius 7 at y53, it fills a disk. But if it is solid, it will fill center where lantern sits. Lantern bottom at y54 sits on deck, okay. But deck solid under lantern. Good.
+
+Need consider tower solid: Windows set glass at surface, but since tower solid, glass voxel has solid behind; it's like a window pane not recessed. Acceptable. Could clear around window for recess? Not necessary. But maybe small glass windows look like glass cubes protruding? They are set on surface, replacing stone, maybe flush. Good.
+
+Potential issue: The lighthouse tower cylinder is solid, so interior void for door has no back wall; we set dark interior wall, good. But the cleared doorway may expose interior of tower at the back? No, only front. Good.
+
+Potential issue: Using `v.hollowBox` for lantern room: If material glass, it is semi-transparent shell. But if beacon inside is emissive, visible. Good. However hollowBox creates walls 1 voxel thick; from top view maybe glass ceiling. Good.
+
+Potential issue: Max bounds: water x/z -64..64 inclusive okay. y -1 okay. Cap y63 okay.
+
+Potential issue: Voxel count with foam ellipses: loop x -38..38 (77), z -42..38 (81) = 6237, for each 4 ellipses, sets maybe 1000. fine. Wave water loop step2 63..63? x -63 to 63 step2 count 64? Actually -63 + 2k to 63: (126/2)+1=64, same z, 4096 checks, sets ~900. fine.
+
+Potential issue: The scene may be too small? Bounds big, but okay. Could use more extent? Water full. Cliff around center. Good.
+
+Need maybe make cliff "rising sharply" by adding taller basalt columns and overhangs. Our tallest box y26, tower y63. Cliff height 26. Water at 0. Good. Could add a high crag peak: `v.box(-20,12,-28,-14,22,-22, stoneDark)` to add spike. But not necessary. Maybe add one dramatic basalt column height 24 near left: `v.cylinder(-22,0,-24,2,22,basalt)` and `v.cylinder(-24,0,-20,1,18,basalt)`. This improves. But count small. Add hand basalt stacks:
+```
+  column(-24,0? no column helper x,z,h,r) => cylinder at y0.
+  column(-24,-26,22,2,basaltC[1]);
+  column(-26,-20,16,1,basaltC[0]);
+  column(30,-2,10,2,basaltC[2]);
+  column(32,18,8,1,...);
+```
+But colRect already. Could add few dramatic after colRect.
+Need ensure not too high near tower? left edge okay.
+
+Add overhanging crags? Use boxes at y high protruding:
+```
+  box(-22,14,-30,-18,18,-26,"#64594b"); // left overhang?
+  box(-6,22,-14,-2,25,-10,"#7b7161");
+```
+But may float if not connected? They overlap main box. Good. Add to crag.
+
+Let's integrate hand crags:
+After base boxes:
+```
+  box(-24,12,-30,-20,18,-24,"#6c6254");
+  box(-18,20,-22,-14,26,-18,"#7c7262");
+  box(0,12,-10,4,16,-6,"#7b7161");
+  box(22,4,18,26,8,24,"#5d5447");
+  column(-26,-24,20,2,"#20242c");
+  column(-27,-18,14,1,"#191d24");
+  column(30,-4,12,2,"#282e38");
+  column(31,20,9,1,"#1e232b");
+```
+These add asym. Need `column` defined before? We can define helper before use. Place after helper. Good.
+
+But if `column` uses `v.cylinder` from y0, a column at x=-26 z=-24 height20 is outside main box (back box x -24..6 z -32..4), just left edge, rising from water. Good.
+
+Need maybe add sea stacks with foam? foam ellipses may not cover far stacks; okay.
+
+Potential issue: If we use `box` helper with "matte" only, all rocks matte. Good.
+
+Now, maybe the water full square plus foam ellipses at y0 may hide underwater cliffs? The glass at y0 semi-transparent; rocks at y0 opaque. Good.
+
+Need maybe add shallow glass at y=1? No, water around y=0. If we set y=-1 and y=0, enough layers. The phrase layered translucent glass blue/teal water around base (y=0) could mean y=0 water, and layers below. Good.
+
+Now, final code. Need ensure no stray non-code outside. Final only fenced js.
+
+Before final, let's do a mental syntax check.
+
+Full code draft:
+
+```
+function build(v) {
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (a) => a[rand(a.length)];
+  const line = (x0, y0, z0, x1, y1, z1, c, m) => v.line(x0, y0, z0, x1, y1, z1, c, m || "matte");
+
+  const stoneC = ["#b1a68f", "#9d917b", "#877b67", "#716658"];
+  const basaltC = ["#20242c", "#191d24", "#282e38"];
+  const grassC = ["#629b47", "#75ad52", "#52843a", "#84bd5f"];
+  const woodC = ["#7b5a3b", "#6c4f33", "#876445"];
+  const roofC = ["#934d34", "#7f452d", "#a15a3a"];
+  const foam = "#effcff";
+  const foamLight = "#d8f8f5";
+  const wglass = "#a8d8e0";
+
+  v.box(-64, -1, -64, 64, -1, 64, "#0b5d73", "glass");
+  v.box(-64, 0, -64, 64, 0, 64, "#1a99a4", "glass");
+  for (let x = -63; x <= 63; x += 2) {
+    for (let z = -63; z <= 63; z += 2) {
+      if (Math.random() < 0.22) {
+        v.set(x, 0, z, Math.random() < 0.12 ? "#6fd6d7" : "#2bb4bd", "glass");
+      }
+    }
+  }
+
+  const box = (x0, y0, z0, x1, y1, z1, c) => v.box(x0, y0, z0, x1, y1, z1, c, "matte");
+  box(-24, 0, -32, 6, 18, 4, "#948a76");
+  box(-16, 0, -22, -4, 26, -2, "#a89d87");
+  box(-2, 0, -12, 18, 14, 10, "#8a806d");
+  box(4, 0, 8, 28, 10, 26, "#6e6557");
+  box(-10, 0, 2, 8, 6, 22, "#7a705f");
+  box(-16, 18, -18, -6, 26, -8, "#b2a78f");
+  box(0, 10, -8, 18, 14, 4, "#a89d85");
+  box(8, 0, 6, 20, 2, 12, "#62594c");
+  box(-24, 12, -30, -20, 18, -24, "#6c6254");
+  box(-18, 20, -22, -14, 26, -18, "#7c7262");
+  box(0, 12, -10, 4, 16, -6, "#7b7161");
+  box(22, 4, 18, 26, 8, 24, "#5d5447");
+
+  const column = (x, z, h, r, c) => { if (h > 0) v.cylinder(x, 0, z, r, h, c, "matte"); };
+  column(-26, -24, 20, 2, "#20242c");
+  column(-27, -18, 14, 1, "#191d24");
+  column(30, -4, 12, 2, "#282e38");
+  column(31, 20, 9, 1, "#1e232b");
+
+  const colRect = (x0, z0, x1, z1, density, minH, maxH, step) => {
+    step = step || 2;
+    for (let x = x0; x <= x1; x += step) {
+      if (Math.random() < density) column(x, z0, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+      if (z1 !== z0 && Math.random() < density) column(x, z1, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+    }
+    for (let z = z0 + step; z <= z1 - step; z += step) {
+      if (x0 !== x1 && Math.random() < density) column(x0, z, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+      if (x0 !== x1 && Math.random() < density) column(x1, z, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+    }
+  };
+  colRect(-30, -36, 12, 10, 0.28, 2, 12, 3);
+  colRect(-20, -26, -4, 2, 0.22, 4, 18, 4);
+  colRect(-8, -16, 22, 14, 0.18, 2, 11, 4);
+  colRect(2, 4, 32, 30, 0.22, 1, 8, 4);
+  colRect(6, 4, 24, 14, 0.22, 1, 5, 3);
+
+  const blob = (x, y, z, r, c) => { if (r > 0) v.sphere(x, y, z, r, c, "matte"); };
+  blob(-22, 14, -28, 3, pick(stoneC));
+  blob(-14, 23, -19, 3, pick(stoneC));
+  blob(-5, 21, -9, 2, pick(stoneC));
+  blob(6, 11, -5, 3, pick(stoneC));
+  blob(16, 9, 18, 3, pick(stoneC));
+  blob(25, 7, 24, 2, pick(stoneC));
+
+  const grassTurf = (x0, y, z0, x1, z1, prob) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (Math.random() < prob) v.set(x, y, z, pick(grassC), "matte");
+  };
+  const grassTuft = (x0, y, z0, x1, z1, prob) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (Math.random() < prob) v.set(x, y + 1, z, pick(grassC), "matte");
+  };
+  grassTurf(-15, 26, -17, -7, -9, 0.7); grassTuft(-15, 26, -17, -7, -9, 0.25);
+  grassTurf(-22, 18, -30, 4, -28, 0.5); grassTuft(-22, 18, -30, 4, -28, 0.2);
+  grassTurf(-12, 18, -14, -6, -10, 0.6); grassTuft(-12, 18, -14, -6, -10, 0.25);
+  grassTurf(0, 14, -8, 18, 4, 0.45); grassTuft(0, 14, -8, 18, 4, 0.18);
+  grassTurf(-8, 6, 4, 6, 20, 0.5); grassTuft(-8, 6, 4, 6, 20, 0.25);
+  grassTurf(6, 10, 12, 26, 24, 0.35); grassTuft(6, 10, 12, 26, 24, 0.15);
+
+  const ellipses = [[-9, -12, 20, 20], [-10, -12, 14, 14], [10, 16, 16, 14], [20, 12, 12, 12]];
+  for (let x = -38; x <= 38; x++) {
+    for (let z = -42; z <= 38; z++) {
+      for (const e of ellipses) {
+        const dx = (x - e[0]) / e[2];
+        const dz = (z - e[1]) / e[3];
+        const d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 0.96 && d < 1.22) {
+          if (Math.random() < 0.68) v.set(x, 0, z, foam, "matte");
+          if (Math.random() < 0.16) v.set(x, 1, z, foamLight, "matte");
+          break;
+        }
+      }
+    }
+  }
+
+  const tx = -11, tz = -13;
+  v.cylinder(tx, 26, tz, 5, 1, "#5d564b", "matte");
+  v.cylinder(tx, 27, tz, 5, 2, "#b4a991", "matte");
+  const stripes = ["#f2efe4", "#c83a2c"];
+  for (let s = 0; s < 8; s++) v.cylinder(tx, 29 + s * 3, tz, 4, 3, stripes[s % 2], "matte");
+
+  for (let x = tx - 1; x <= tx + 1; x++) for (let y = 27; y <= 31; y++) for (let z = tz + 2; z <= tz + 5; z++) v.clear(x, y, z);
+  v.box(tx - 2, 26, tz + 4, tx + 2, 26, tz + 5, "#807763", "matte");
+  v.box(tx - 1, 27, tz + 2, tx + 1, 31, tz + 2, "#1f242b", "matte");
+  v.box(tx - 1, 27, tz + 3, tx + 1, 30, tz + 3, pick(woodC), "matte");
+  v.box(tx - 1, 31, tz + 3, tx + 1, 31, tz + 3, wglass, "glass");
+
+  const win = (x, z, y) => { v.set(x, y, z, wglass, "glass"); v.set(x, y + 1, z, wglass, "glass"); };
+  for (const y of [33, 39, 45]) {
+    win(tx, tz + 4, y);
+    win(tx, tz - 4, y);
+    win(tx - 4, tz, y);
+    win(tx + 4, tz, y);
+  }
+
+  v.cylinder(tx, 53, tz, 7, 1, "#4a515a", "metal");
+  v.cylinder(tx, 53, tz, 5, 1, "#39414b", "metal");
+  const rail = "#2c323a";
+  const pts = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const px = Math.round(tx + Math.cos(a) * 6);
+    const pz = Math.round(tz + Math.sin(a) * 6);
+    pts.push([px, pz]);
+  }
+  for (const p of pts) {
+    v.set(p[0], 54, p[1], rail, "metal");
+    v.set(p[0], 55, p[1], rail, "metal");
+    v.set(p[0], 56, p[1], rail, "metal");
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = pts[i], b = pts[(i + 1) % 16];
+    line(a[0], 56, a[1], b[0], 56, b[1], rail, "metal");
+    line(a[0], 55, a[1], b[0], 55, b[1], rail, "metal");
+  }
+
+  const ly = 54;
+  v.hollowBox(tx - 2, ly, tz - 2, tx + 2, ly + 4, tz + 2, wglass, "glass");
+  const frame = "#20262e";
+  line(tx - 2, ly, tz - 2, tx - 2, ly + 4, tz - 2, frame, "metal");
+  line(tx + 2, ly, tz - 2, tx + 2, ly + 4, tz - 2, frame, "metal");
+  line(tx - 2, ly, tz + 2, tx - 2, ly + 4, tz + 2, frame, "metal");
+  line(tx + 2, ly, tz + 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly + 4, tz - 2, tx + 2, ly + 4, tz - 2, frame, "metal");
+  line(tx - 2, ly + 4, tz + 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly, tz - 2, tx + 2, ly, tz - 2, frame, "metal");
+  line(tx - 2, ly, tz + 2, tx + 2, ly, tz + 2, frame, "metal");
+
+  v.box(tx - 1, ly + 1, tz - 1, tx + 1, ly + 3, tz + 1, "#ffbd55", "emissive");
+  v.sphere(tx, ly + 2, tz, 1, "#fff0b5", "emissive");
+  v.cylinder(tx, ly + 5, tz, 4, 1, "#1f252d", "metal");
+  v.cylinder(tx, ly + 6, tz, 3, 1, "#1f252d", "metal");
+  v.cylinder(tx, ly + 7, tz, 2, 1, "#1f252d", "metal");
+  v.set(tx, ly + 8, tz, "#1f252d", "metal");
+  v.set(tx, ly + 9, tz, "#1f252d", "metal");
+
+  const cx0 = 2, cx1 = 16, cz0 = -6, cz1 = 4;
+  v.box(0, 12, -8, 18, 14, 4, "#a79c86", "matte");
+  v.box(cx0, 15, cz0, cx1, 19, cz1, "#c0b198", "matte");
+  const timber = "#6d4c2f";
+  line(cx0, 15, cz0, cx0, 19, cz0, timber, "matte");
+  line(cx1, 15, cz0, cx1, 19, cz0, timber, "matte");
+  line(cx0, 15, cz1, cx0, 19, cz1, timber, "matte");
+  line(cx1, 15, cz1, cx1, 19, cz1, timber, "matte");
+  line(cx0, 19, cz0, cx1, 19, cz0, timber, "matte");
+  line(cx0, 19, cz1, cx1, 19, cz1, timber, "matte");
+  v.box(1, 20, -7, 17, 20, 5, timber, "matte");
+  const roof = pick(roofC);
+  v.box(2, 21, -6, 16, 21, 4, roof, "matte");
+  v.box(2, 22, -5, 16, 22, 3, roof, "matte");
+  v.box(2, 23, -4, 16, 23, 2, roof, "matte");
+  v.box(2, 24, -1, 16, 24, -1, "#5b3b28", "matte");
+  v.box(7, 21, -3, 9, 24, -1, "#6c7076", "matte");
+  v.box(6, 25, -4, 10, 25, 0, "#5b5f66", "matte");
+
+  v.box(9, 15, 4, 13, 18, 4, timber, "matte");
+  v.box(10, 15, 4, 12, 17, 4, pick(woodC), "matte");
+  v.box(5, 17, 4, 6, 18, 4, "#ffd37c", "emissive");
+  v.set(16, 17, -1, "#ffd37c", "emissive");
+  v.set(2, 17, 0, "#ffd37c", "emissive");
+
+  const woodPick = pick(woodC);
+  v.box(10, 2, 10, 16, 2, 32, woodPick, "matte");
+  for (let z = 10; z <= 32; z += 2) v.box(10, 2, z, 16, 2, z, "#5a402a", "matte");
+  v.box(9, 2, 30, 17, 2, 33, woodPick, "matte");
+  for (const x of [10, 16]) for (const z of [14, 22, 30]) v.box(x, -1, z, x, 2, z, "#4b3522", "matte");
+  v.box(9, 3, 33, 9, 4, 33, "#4b3522", "matte");
+  v.box(17, 3, 33, 17, 4, 33, "#4b3522", "matte");
+}
+```
+
+Need check `line` helper usage: In cottage lines, `line(cx0, 15, cz0, cx0, 19, cz0, timber, "matte");` okay. In rails, line args okay.
+
+Potential issue: `v.line` might not be suitable for horizontal lines along z with same y? It says 3D voxel line between endpoints. Good.
+
+Potential issue: Some lines are along negative direction? e.g. `line(tx - 2, ly + 4, tz - 2, tx + 2, ly + 4, tz - 2)` okay. Top ring front/back only two lines? Wait a square ring has 4 sides: back z-2 from x-2 to x+2; front z+2 from x-2 to x+2; left x-2 from z-2 to z+2; right x+2 from z-2 to z+2. In code I did vertical four, top ring back and front only, bottom ring back and front only. Missing vertical? Wait ring sides: I did vertical corners, not side rails. For top ring, side rails left/right missing? Let's inspect:
+```
+line(tx - 2, ly + 4, tz - 2, tx + 2, ly + 4, tz - 2) // back top
+line(tx - 2, ly + 4, tz + 2, tx + 2, ly + 4, tz + 2) // front top
+line(tx - 2, ly, tz - 2, tx + 2, ly, tz - 2) // back bottom
+line(tx - 2, ly, tz + 2, tx + 2, ly, tz + 2) // front bottom
+```
+Missing left/top? But vertical corner lines provide left/right edges at x-2/x+2. For a square frame, need top side rails left/right? The top perimeter consists four lines: back, right, front, left. Vertical corner lines from bottom to top at four corners serve right/left edges if they are at x-2 and x+2 along z? Actually vertical lines are at x=-2,z=-2; x=+2,z=-2; x=-2,z=+2; x=+2,z=+2. They are vertical edges, not horizontal side rails. Need horizontal top side rails from back to front at x-2 and x+2:
+```
+line(tx-2, ly+4, tz-2, tx-2, ly+4, tz+2)
+line(tx+2, ly+4, tz-2, tx+2, ly+4, tz+2)
+```
+And bottom side rails. I missed. Without them, frame incomplete but maybe okay visually? Better add all 8 ring lines (4 top,4 bottom). Let's modify:
+Top:
+back: x -2..2 z -2
+front: x -2..2 z +2
+left: x -2 z -2..2 (same line as vertical? No vertical y varies; top left horizontal y fixed)
+right: x +2 z -2..2
+Bottom similarly.
+So add:
+```
+line(tx-2,ly+4,tz-2, tx-2,ly+4,tz+2, frame, metal);
+line(tx+2,ly+4,tz-2, tx+2,ly+4,tz+2, frame, metal);
+line(tx-2,ly,tz-2, tx-2,ly,tz+2, frame, metal);
+line(tx+2,ly,tz-2, tx+2,ly,tz+2, frame, metal);
+```
+Total 8 plus vertical 4. Good.
+
+Need also lantern glass hollowBox has walls; frame lines just decorative. Good.
+
+Potential issue: The `v.hollowBox` might create top/bottom glass, and frame lines on top at y+4 will sit on glass, okay.
+
+Potential issue: The tower door interior dark box at z=tz+2, but after clearing z=tz+2..5, the interior at z+2 is set, but what about z+1? Solid. Good. But door box at z+3 is in front of interior; if the opening cleared z+4/5, you see door. Good.
+
+Potential issue: The door step box at y26 z+4..5 might be in front of tower, but water? y26 high. Good.
+
+Potential issue: Cottage foundation box (0,12,-8,18,14,4) overlaps grass and center box. It may create a flat top that replaces crag near cottage. Good. It also extends front z4, but center box top y14, so okay.
+
+Potential issue: Cottage roof y20..24 may intersect tower? Tower at x -15..-7, cottage roof x1..17, gap. Good.
+
+Potential issue: Cottage chimney at x6..10 z-4..0 y21..25, roof layers x2..16, so chimney inside roof? It will be embedded; top y25 protrudes. But roof layer y24 is ridge at z=-1 only, chimney at z -4..0; at y24, roof maybe not present at z-4? roof y23 z -4..2, so chimney y21..24 inside roof volume? It overwrites roof with chimney gray, creating chimney stack. Top y25 visible. Good.
+
+Potential issue: Cottage front z=4, foundation z=4, front wall z=4. Door/window at z=4 are within wall, not protruding. The front exterior face is z=5? Actually wall box z0=-6,z1=4 inclusive, so front face is at z=4 (voxel). There is no air at z=5 until outside. Setting door/window at z=4 replaces front face voxels, visible from front. Good.
+
+Potential issue: The jetty deck at y=2, but water surface y=0. If water glass is semi-transparent, deck above. Good. Pilings at x10,16 z14,22,30. At z14, deck starts z10; piling under deck. Good. End platform z30..33, but deck main z10..32 overlaps. Pilings at z30 under both. Good. Mooring posts at x9,17 z33 y3..4. Good.
+
+Potential issue: The water box extends to z=64, jetty to z33, fine.
+
+Potential issue: `v.set` for grass on y+1 could be adjacent to water? For low cliff front top y6, tuft y7. fine.
+
+Potential issue: Sea foam ellipse at y=1 may set foam above water but if there is no water at y0 because rock? It becomes foam on rock or floating if no water? The area is around land, water at y0 unless rock. If rock at y0 but not y1, foam at y1 sits on rock base; okay. If no rock/water at y0? water full. Good. If high rock at y1, foam replaces stone; okay.
+
+Potential issue: The water variation loop runs before cliffs; it may set some water voxels lighter, then cliffs overwrite. Good. But after cliffs, the water surface around cliff may have uniform deep color except foam. That's okay. Could apply water variation after cliffs to not lose? Not necessary. But if we want waves around base, maybe after cliffs set a few water colors. We can add after foam:
+```
+  for (let x=-38; x<=38; x+=2) for (let z=-42; z<=38; z+=2) if(Math.random()<0.12) v.set(x,0,z, "#2bb4bd","glass");
+```
+But this may set glass over foam/rock? It could overwrite foam at y0 in water area, okay; if over rock base, makes rock water color? Bad. Since after cliffs, setting water at y0 in all area could replace rock/water. Avoid. Our earlier water variation before cliffs only affects water not later rock. That's fine.
+
+Potential issue: The ocean may appear flat because water variation before cliffs hidden? It still visible outside. Good.
+
+Potential issue: Using full water box y=-1 and y=0, then cliff boxes y0..; the cliff sides at y0 are opaque, water at y0 adjacent. From front camera, water y0 glass in front of cliff base may obscure base? Semi-transparent, okay. Sea foam y0/1 breaks.
+
+Potential issue: The lighthouse beacon emissive inside glass may not be very visible due to glass walls, but semi-transparent. Good.
+
+Potential issue: `v.sphere` for beacon radius1 center integer may be a 3x3x3 blob? Actually sphere radius1 includes offsets with dx^2+dy^2+dz^2 <=1? Some APIs use <= r^2, so only 7 voxels (center plus face centers). Good. It fits. If radius1 sphere includes only x^2+y^2+z^2 <=1, yes. Good. Rock blobs radius2/3 okay.
+
+Potential issue: `v.cylinder` radius 4 tower: if discrete, maybe diameter 8. Good.
+
+Potential issue: The lighthouse gallery deck radius7 at y53, but tower top radius4 y52. The deck overhangs; rail posts radius6. Good.
+
+Potential issue: The observation gallery railing lines at y56 and y55 around radius6. The lantern room at x±2,z±2 y54-58, so from front, rail points at z tz+6 maybe in front of lantern; does not block entire view, just perimeter. Good.
+
+Potential issue: The cap cylinders radius4 at y59 may overhang lantern glass width5 (x±2). Good.
+
+Potential issue: Need maybe add door frame on lighthouse front around cleared area? The door box and interior dark enough. Could add stone arch? Not required. But maybe recessed doorway with frame looks better. Add around door opening at z=tz+4? But that would block. Add frame on tower surface around: set timber/stone at x tx-2/tx+2, y26..32, z=tz+4? But surface may be at z4; setting frame there protrudes? Could be okay. But cleared opening x -1..1; frame at x -2 and +2, y26..32, z=tz+4 (for front). For y27-28 base radius5 surface z5, frame at z4 may be inside base, not visible? Hmm. Skip.
+
+Potential issue: The lighthouse stripes start at y29; door y27-31 includes first stripe. The door cut into stripe. Good.
+
+Potential issue: The cottage roof eave `v.box(1,20,-7,17,20,5,timber)` at y20, walls y15-19. It creates a horizontal slab. The roof layers above y21-24. From front, the pitched roof appears as horizontal steps from z -7 to 5 at y20, then -6..4 etc. Good. But because layers have same x width, from side (x view) it is a rectangle, not pitched; but gable roof along x means pitch visible from front/back. That's okay; photographed from side too, but side shows rectangle roof, still okay. Could make roof pitch in both directions? A pyramidal roof? Maybe better for top/side. But pitched roof usually one direction. Side view will see gable end? Actually if gable along x, side views at x0/x1 see rectangular wall and roof edge; okay.
+
+Could improve cottage roof by making it a hipped/pyramid roof narrowing in x as well for all views:
+- y20: x1..17 z-7..5
+- y21: x2..16 z-6..4
+- y22: x3..15 z-5..3
+- y23: x4..14 z-4..2
+- y24: x5..13 z-3..1
+- y25: x6..12 z-2..0
+This gives pyramidal roof, pitched from all sides. But requirement pitched roof, not necessarily pyramid. It might look better. Current gable has flat side profile. Maybe use hipped roof for silhouette. But then chimney placement? Can adjust.
+
+Let's consider changing roof to hipped:
+```
+  v.box(1,20,-7,17,20,5,timber,"matte");
+  v.box(2,21,-6,16,21,4,roof,"matte");
+  v.box(3,22,-5,15,22,3,roof,"matte");
+  v.box(4,23,-4,14,23,2,roof,"matte");
+  v.box(5,24,-3,13,24,1,roof,"matte");
+  v.box(6,25,-2,12,25,0,"#5b3b28","matte");
+```
+This is a pyramid, all sides sloped. Cottage walls x2..16 z-6..4, eave x1..17 z-7..5. Peak line x6..12 y25. Chimney could be at x7..9 z-3..-1 y21..26, cap y27. But roof at y25 peak y25, chimney top y26/27. Good. This may be nicer. But "pitched roof" could be hipped. Let's adopt hipped roof to improve side/top. Need adjust chimney and roof colors.
+
+Cottage roof hipped:
+- y20 timber eave x1..17 z-7..5
+- y21 roof x2..16 z-6..4
+- y22 roof x3..15 z-5..3
+- y23 roof x4..14 z-4..2
+- y24 roof x5..13 z-3..1
+- y25 ridge/peak x6..12 z-2..0 dark roof.
+Chimney: box(7,22,-3,9,26,-1, gray), cap box(6,27,-4,10,27,0). But roof at y26? The peak y25, chimney rises to 26, cap 27. Good. However chimney inside roof? It overwrites roof voxels from y22..26, creating stack. Good.
+Need ensure chimney not intersect peak? peak x6..12 z-2..0 y25; chimney x7..9 z-3..1, overlaps, okay.
+Windows/door remain y15-19, roof eave y20. Good.
+Let's replace roof code with hipped.
+
+Cottage foundation top y14, walls y15-19, eave y20. Good.
+
+Potential issue: Hipped roof peak y25, chimney cap y27, within bounds. Good.
+
+Let's update code mentally:
+```
+  v.box(1, 20, -7, 17, 20, 5, timber, "matte");
+  const roof = pick(roofC);
+  v.box(2, 21, -6, 16, 21, 4, roof, "matte");
+  v.box(3, 22, -5, 15, 22, 3, roof, "matte");
+  v.box(4, 23, -4, 14, 23, 2, roof, "matte");
+  v.box(5, 24, -3, 13, 24, 1, roof, "matte");
+  v.box(6, 25, -2, 12, 25, 0, "#5b3b28", "matte");
+  v.box(7, 22, -3, 9, 26, -1, "#6c7076", "matte");
+  v.box(6, 27, -4, 10, 27, 0, "#5b5f66", "matte");
+```
+Need if y27 cap over peak y25, chimney y22..26, cap y27. Good.
+
+Potential issue: The roof layers at x3..15, etc, may leave gaps at corners? They are filled boxes; each layer smaller, so overhang below. Good.
+
+Now, maybe cottage side windows: x16 front? We set side window at x16,y17,z-1. But wall x16 is side; okay. Another at x2,z0. Good.
+
+Potential issue: The lighthouse tower cylinder may overlap cottage roof? Tower x -16..-6, cottage x2..16, no.
+
+Potential issue: The cliff top lighthouse rock y26; tower cap y63. Cottage roof y27. Good vertical contrast.
+
+Potential issue: The water box y=-1,0 but y=0 ground level. If there are no voxels at y=0 in areas covered by land, land replaces. Good.
+
+Potential issue: Max 150k with added hipped roof no big.
+
+Now, maybe need add "layered translucent glass blue/teal water" more explicitly: Could add a third shallow layer at y=1 glass in a shallow ring? But y=1 used for foam. If water y=1 in some areas, it would be above y0, layered. But rocks start y0; water y1 would cover low rocks. Could add shallow glass at y=1 around cliff with holes? Not necessary. Two layers y0/-1 are layered.
+
+Could add underwater rocks: dark basalt spheres below y0 to show through glass. Nice! Since water is glass, add submerged basalt patches below ground: v.sphere at y=-2 maybe. But y=-1 water already; y=-2 allowed. Add a few dark rocks under water: `v.sphere(-30,-2,-5,4,basalt)`, etc. This improves layered translucent water. But if we add below y=-1, need water at y=-1 over them. We currently water y=-1 only one deep layer. If rock at y=-2, water at y=-1 above, visible through y0. But y=-2 within bounds. Add a few submerged ledges:
+After water, before cliff? `v.box(-30,-2,-20,-20,-2,0, "#20242c")` etc. But if under water, glass y=-1 above. Could be nice. Need not too many. Add:
+```
+  v.box(-32,-2,-16,-24,-2,-4,"#1d222a","matte");
+  v.box(20,-2,4,32,-2,16,"#1d222a","matte");
+  v.sphere(-30,-2,10,3,"#1d222a","matte");
+  v.sphere(26,-2,-6,3,"#20242c","matte");
+```
+But these are below water y=-1, but y=0 water surface? Actually water layers y=-1 and y=0; if rock at y=-2, there is water y=-1 above, and y=0 above? y0 may be water or rock. It will be under two glass layers. Good. But if y=-1 water is one voxel thick, rock at y=-2 below. Good.
+Need make sure not exceed voxels small. Good.
+Add after water before surface variation? If after water, it replaces deep water at y=-2? We only have water at y=-1; y=-2 air. Add rock at y=-2 creates underwater rock. Good.
+Maybe add shallow reef at y=-1 (replacing deep water) with basalt: `v.box(-34,-1,-10,-28,-1,-2,"#2b3340")` etc. But then water surface y0 glass above. This creates dark patches seen through. Good. Add a few.
+This enhances ocean & waves. Let's incorporate after initial water boxes:
+```
+  v.box(-34, -1, -14, -28, -1, -6, "#222a35", "matte");
+  v.box(24, -1, 2, 32, -1, 12, "#1f2630", "matte");
+  v.box(-18, -1, 18, -10, -1, 26, "#262f3c", "matte");
+  v.sphere(-31, -1, 12, 3, "#222a35", "matte");
+  v.sphere(27, -1, -10, 2, "#1f2630", "matte");
+```
+But if these are at y=-1, they replace deep water; y0 surface water above. Good. Need material matte not glass. Underwater rocks. Good.
+Add after water, before wave variation? Wave variation at y0 unaffected. Good.
+
+Potential issue: The water should be translucent glass; replacing parts of deep layer with matte rocks is fine.
+
+Potential issue: Some rock base boxes start y0, so underwater rocks below connect? Not necessary.
+
+Now, maybe add white sea foam wave crests at y=1 in open water (not just around cliff) as random lines. Already ellipses. Good.
+
+Potential issue: The final code may be long but okay.
+
+Need maybe avoid using `for (const e of ellipses)` if environment old? pi likely modern. Could use indexed for to be safe. But ES6 for-of fine. If not, maybe safer use `for (let i=0;i<ellipses.length;i++)`. Similarly `for (const p of pts)`, `for (const x of ...)`. To maximize compatibility, use indexed loops? The API likely Node modern. But no harm using indexed. However final code can use const/let arrows. I'll keep for-of? Could be okay. But if runtime is minimal? It says deterministic Math.random, likely JS. Keep ES6.
+
+Need ensure no `undefined` material default in v.box? We pass material always via helper box or direct. Direct water passes glass. Good.
+
+Potential issue: The helper `box` uses v.box with material matte. If we call `box` before defined? no. `column` uses v.cylinder directly. Good.
+
+Potential issue: In colRect, if `maxH - minH + 1` is 0? maxH>=minH. Good.
+
+Potential issue: Some basalt columns at y0 height up to 20 may overlap water variation? fine.
+
+Potential issue: The scene may be too dark? Colors okay.
+
+Potential issue: The lighthouse beacon core is inside glass but glass room walls are glass; the beacon emissive box 3x3x3 may touch walls? Room interior x -1..1, beacon x -1..1 exactly touches side walls? Room box tx-2..tx+2, interior -1..1. Beacon box -1..1, so it occupies interior cells, not walls? It touches adjacent walls but same coordinates; no overlap with walls because walls at ±2. Good. Sphere center also. Good.
+
+Potential issue: `v.hollowBox` with 1-voxel shell: If it fills all faces, interior cells are empty. The beacon box at interior y55..57, x -1..1,z -1..1. Good. But if hollowBox bottom at y54 and top at y58, interior y55..57. Good.
+
+Potential issue: The lantern frame lines may overwrite glass and beacon? Frame at corners/edges, not beacon. Good.
+
+Potential issue: The tower windows on left/right at x=tx±4, z=tz. If cylinder radius formula includes only voxels with dx^2+dz^2 <= r^2; at z=0, x offset 4 included. Good. If it uses radius as diameter? Unlikely. If radius 4 means radius 4. Good.
+
+Potential issue: If `v.cylinder` radius 5 base at y27-28, door clear z tz+5. At x±1, front surface maybe z+4, clear includes. Good.
+
+Potential issue: The lighthouse foundation `v.cylinder(tx,26,tz,5,1)` and grass y26 around. It may replace grass. Good.
+
+Potential issue: The observation deck `v.cylinder(tx,53,tz,7,1)` and collar radius5 same y53; collar overwrites deck center. Good.
+
+Potential issue: The rails use rounded points radius6. Some points may duplicate due to rounding (e.g. adjacent same). Lines between same points no issue. Posts duplicate sets. Fine.
+
+Potential issue: The lighthouse lantern bottom at ly=54, but deck at y53 and collar y53; no gap. Good.
+
+Potential issue: The cap cylinders at ly+5..ly+9: ly+5=59, but room top y58. There is no metal floor ring between y58 and cap? The top glass ceiling at y58, cap at y59. okay.
+
+Potential issue: Need maybe add a beacon light on top cap? Not required.
+
+Potential issue: The water at y=0 full glass may obscure underwater rocks? It is semi-transparent, okay.
+
+Potential issue: The sea foam y=1 at y=1 might be above water, but if photographed from top, white speckles. Good.
+
+Potential issue: The code uses `Math.random()` many times; deterministic seed. Good.
+
+Potential issue: If the builder counts total voxel placement including repeated `v.set` in loops, our operations maybe under 150k. Let's estimate with final additions:
+Water 33,282.
+Underwater rocks boxes/spheres: 5 boxes maybe 500 + spheres 500 = 1000.
+Cliff base boxes 45,701 + hand boxes 4* small ~1000 = 46700.
+Hand columns 4 ~1000.
+colRect: estimate columns: rect perimeters:
+1 x -30..12 step3: 15 x positions, z edges 2 + z loop -33..7 step3 14*2 => 15*2+28=58 trials *0.28=16 columns.
+2 x -20..-4 step4: 5*2 + z -22..-2 step4 6*2=10 =>20*0.22=4.
+3 x -8..22 step4: 8*2 + z -12..10 step4 6*2=12 =>28*0.18=5.
+4 x 2..32 step4: 8*2 + z 8..26 step4 5*2=10 =>26*0.22=6.
+5 x 6..24 step3: 7*2 + z 7..11 step3 2*2=4 =>18*0.22=4.
+Total ~35 columns, not 100. Volume small ~1500. Good.
+Blobs 6 spheres maybe 600.
+Grass loops: lighthouse 9x9=81*2, back line 27x3? grassTurf(-22,18,-30,4,-28): x 27 z3=81; second 7x5=35; cottage 19x13=247; front 15x17=255; right 21x13=273; total 970 cells loop, sets ~500; tufts similar 500. Good.
+Foam ellipses: 77*81=6237 loops, sets maybe 1500.
+Lighthouse: cylinders: foundation r5 h1 ~25? base r5 h2 ~50, stripes 8*r4h3 ~8*48=384, deck r7h1 ~49, collar r5h1 ~25, cap r4/3/2 h1 ~20, total ~600. Rails 16*3 posts=48, lines maybe 16*2*? ~200. Lantern hollow shell ~ (5x5x5 surface) 98, frame lines ~80, windows 24, door ~100. total ~1100.
+Cottage: foundation 19*3*13=741, walls 15*5*11=825, roof layers 17*13=221,15*11=165,13*9=117,11*7=77,9*3=27, chimney 3*5*3=45, cap 5*3=15, lines ~50, windows/door ~30. total ~2300.
+Jetty: deck 7*1*23=161, end 9*1*4=36, planks lines 12*7=84, pilings 6*4=24, mooring 8. total ~300.
+Sum operations: 33k+1k+47k+2.5k+1k+3k+1.1+2.3+0.3 = 89.2k. Under 150. Good.
+
+Potential issue: If v.box counts final voxels and overlapping boxes reduce, even lower. Good.
+
+Now, maybe need add more "rich silhouettes, color contrast, layered architectural or organic detail". Current good. Could add some seagulls? Not required and maybe floating. Add small white birds in sky? y > 70, but not required. Avoid.
+
+Could add a small boat tied to jetty? Not required, maybe nice but extra. Skip.
+
+Could add path stones from cottage to tower: small stone boxes on top y? Could improve. But not required. Maybe add a few stepping stones: `v.box(-8,26,-12,-7,26,-11)`, `v.box(-6,25? )` but tower base/cottage. Not necessary.
+
+Could add lighthouse door stairs: step done.
+
+Could add windows on cottage front with frame: We set emissive box, but no dark frame. Maybe add frame around:
+```
+v.box(4,16,4,7,19,4,timber,"matte"); v.box(5,17,4,6,18,4,emissive);
+```
+But current window 2x2 no frame. Could do:
+```
+v.box(4,16,4,7,19,4,timber,"matte"); // frame 4x4 at front
+v.box(5,17,4,6,18,4,emissive);
+```
+But y16..19, x4..7, within wall. This adds frame. Need adjust. Door frame already. Let's add window frame:
+- front window: `v.box(4,16,4,7,19,4,timber,"matte"); v.box(5,17,4,6,18,4,emissive);`
+This is on front wall z4. Good. Add side window frames? not necessary.
+
+Cottage door: frame box x9..13 y15..18, door x10..12 y15..17. Could add top transom? no.
+
+Potential issue: The cottage front wall z=4; window frame box depth 1 at z4, covers wall surface; okay.
+
+Add to code after wall/roof? Door/window can be after roof. Good.
+
+Potential issue: The cottage side window at x16, y17,z-1 no frame; okay.
+
+Potential issue: The lighthouse windows could have frames; not necessary.
+
+Potential issue: The foam ellipse may set y=1 foam on top of lighthouse foundation? lighthouse at x -11,-13, elliptical center -9,-12 rx20 includes far; d maybe <0.96? center distance small, not foam. Edges around. Good.
+
+Potential issue: The base boxes and columns create a cliff that may not be "rising sharply" due to flat box sides. Columns/blobs help. Could add vertical striations by random dark lines on cliff faces? Maybe add `for` along front faces? Not necessary.
+
+Potential issue: The top view might show water square with cliff boxes and foam ellipses. Good.
+
+Now, think about coordinate orientation: +z faces front camera. Our lighthouse door and cottage front at +z, jetty extends +z. Good. Side views show jetty/cliff. Back shows back cliff. Top shows all.
+
+Potential issue: The lighthouse tower center tx=-11,tz=-13, front door at z=-9? tz+4=-9. Cottage front at z=5. Water front extends z positive. From front camera, tower left, cottage right, jetty right front. Good.
+
+Potential issue: The observation gallery rails at y55/56; the lantern cap at y59-63. Good.
+
+Potential issue: If `v.line` with endpoints at integer grid may produce a line that includes voxels not exactly at intended height due to interpolation; for horizontal y same, yes. For vertical x/z same, yes. Good.
+
+Potential issue: If `v.line` for rail between points with dx/dz maybe produces diagonal at 45, at y same. Good.
+
+Potential issue: If `Math.PI` not available? It is. Good.
+
+Potential issue: If `Math.cos`/`sin` not allowed? It's standard. Good.
+
+Potential issue: The final answer must be exactly one fenced js code block. No extra text. We'll output code fence.
+
+Before final, let's consider if using `v.clear` in loops could be problematic if not enough voxels? It's okay. But if `v.clear` is used on water? no.
+
+Potential issue: The doorway clear might remove voxels inside the tower solid including the interior, but then interior dark wall at z=tz+2. However the clear loop x tx-1..tx+1, z tz+2..tz+5 includes z=tz+2 for all y, then box sets back wall at z=tz+2 for x tx-1..tx+1 y27..31. It leaves a 1-voxel thick wall. Behind it z=tz+1 remains solid original color. The dark wall may not be visible if door at z+3 blocks? Looking from front: opening at z+4/5, door at z+3, interior dark at z+2 behind door? Wait if door is at z+3, it occupies the cell in front of interior dark. The viewer sees door, not interior. The recess is because door is one voxel behind original surface (z+4/5). The interior dark is behind door, not visible unless door has gaps. The transom glass at z+3 allows seeing interior dark. Good. If we want recessed doorway with door set back, it's okay. If we want opening, not fully; door covers. Could make door narrower (x tx only) with side jambs? But current door 3 wide flush. The recess is only 1 voxel at center; at sides door flush. Could improve by clearing wider and setting door narrower? Door recess maybe visible as opening outline. Let's modify: clear x tx-1..tx+1 z tz+3..5, interior dark at z+2, door at x tx only? But a 1-wide door too narrow. Could make door 2 wide? The tower width 8, door 3 wide. To create recess, set inner back wall and door set one back, with side jambs protruding? We can leave as is; "recessed doorway" satisfied by carved indentation.
+
+Maybe add a stone arch above door: set timber/stone at x tx-2/tx+2, y31..32, z=tz+4? But surface. Not necessary.
+
+Potential issue: The lighthouse tower is solid, so windows are not transparent into interior; just glass pixels. Acceptable.
+
+Potential issue: The lantern room bottom ring at y=54 on deck; but there is no floor? hollowBox bottom at y54, so glass floor? It may be odd but glass housing. We added collar y53. Good.
+
+Potential issue: The beacon core may be too small; add more emissive glow: set emissive on some inner glass walls? Could change some glass wall voxels to emissive? Not needed. Maybe add four emissive slits inside room at y55? The box is bright. Good.
+
+Potential issue: The dark metal cap uses cylinder radius4, but lantern room width 5 (x -2..2), cap radius4 overhangs. Good.
+
+Potential issue: The water glass material may render as opaque if alpha? It's API, okay.
+
+Potential issue: The final code uses `const` inside function; okay.
+
+Let's maybe run through final code syntax line by line to catch typos.
+
+- `foamLight = "#d8f8f5";` valid.
+- `v.box(-64, -1, -64, 64, -1, 64, "#0b5d73", "glass");` all ints.
+- Underwater rocks after water:
+```
+  v.box(-34, -1, -14, -28, -1, -6, "#222a35", "matte");
+  v.box(24, -1, 2, 32, -1, 12, "#1f2630", "matte");
+  v.box(-18, -1, 18, -10, -1, 26, "#262f3c", "matte");
+  v.sphere(-31, -1, 12, 3, "#222a35", "matte");
+  v.sphere(27, -1, -10, 2, "#1f2630", "matte");
+```
+These are at y=-1, replacing deep water. But if water surface y=0, okay. However if we add matte rocks at y=-1, they are not translucent; but under surface glass, okay. Need maybe they should be glass? Underwater rocks matte fine.
+- base boxes.
+- hand columns.
+- colRect: In z loop, condition `if (x0 !== x1 && Math.random() < density)` repeated; for both x0 and x1. Good.
+- blob: `blob(-14, 23, -19, 3, pick(stoneC));` Is there rock below? left high box x -16..-4 z -22..-2 top y26, so at y23 inside, sphere center y23 r3 extends y20..26, attached. Good.
+- `blob(-5,21,-9,2)`: left high/lighthouse rock region, attached.
+- `blob(6,11,-5,3)`: center box x -2..18 top14, z -12..10, attached. Good.
+- `blob(16,9,18,3)`: front right box x4..28 z8..26 top10, attached.
+- `blob(25,7,24,2)`: front right, attached.
+- grassTurf: `grassTurf(-15,26,-17,-7,-9,0.7)` lighthouse rock top y26, yes.
+`grassTurf(-22,18,-30,4,-28,0.5)` back box top y18, yes; but x -22..4 within back box x -24..6, z -30..-28 within -32..4, yes.
+`grassTurf(-12,18,-14,-6,-10,0.6)` back box top y18, but left high box x -16..-4 z -22..-2 top26 overlaps this region? At x -12..-6 z -14..-10, left high extends y0..26, so top y26, not y18. Setting grass at y18 would be inside left high (solid), hidden, not on top. But no float; it's inside rock. It may be invisible. Could skip or change to y26? The left high top is 26. But lighthouse rock occupies x -16..-6 z -18..-8 top26; x -12..-6 z -14..-10 is inside lighthouse rock? yes top26. So grass at y18 hidden. Not harmful but wasted. Could change to `grassTurf(-12,26,-14,-6,-10,0.6)` but tower/cottage? That area x -12..-6, z -14..-10, lighthouse rock top; but tower center -11,-13, so may be under tower. Some grass remains. Maybe better remove this line or make it on left high top outside lighthouse: `grassTurf(-15,26,-20,-7,-17,0.5)`? Lighthouse rock z -18..-8, left high top 26 x -16..-4 z -22..-2. A strip north of lighthouse rock z -20..-17 maybe. Let's adjust for visible grass:
+- `grassTurf(-15,26,-17,-7,-9,0.7)` already covers lighthouse rock top including around tower. Good.
+- For back top y18 line okay.
+- For left high top, use `grassTurf(-15,26,-20,-8,-17,0.55)` (z -20..-17) attached to left high/lighthouse rock? Lighthouse rock z -18..-8, left high z -22..-2 top26; this strip z -20..-17 x -15..-8 top26, outside lighthouse rock? lighthouse rock z -18..-8, overlap z -18..-17 but tower foundation radius? tower center -13, foundation radius5, at z -17 offset -4, x -11 radius includes; some under tower, okay. Good.
+- For right/back maybe.
+Let's modify grass lines in final:
+```
+grassTurf(-15, 26, -17, -7, -9, 0.7); grassTuft(... same,0.25);
+grassTurf(-15, 26, -20, -8, -17, 0.55); grassTuft(-15,26,-20,-8,-17,0.2);
+grassTurf(-22, 18, -30, 4, -28, 0.5); grassTuft...
+grassTurf(0,14,-8,18,4,0.45); ...
+grassTurf(-8,6,4,6,20,0.5); ...
+grassTurf(6,10,12,26,24,0.35); ...
+```
+Need if x -15..-8 z -20..-17 top26? left high top26 and lighthouse rock top26 for z -18..-17, yes. Good.
+
+- Foam ellipses: `e[2]` and `e[3]`. Good.
+- Lighthouse: after tower stripes, door clear. Clear loop z tz+2..tz+5 inclusive. tz=-13 => z -11..-8. At y27-28 base radius5, x±1 maybe surface z -9? It clears. Good.
+- Step box `v.box(tx - 2, 26, tz + 4, tx + 2, 26, tz + 5, "#807763", "matte");` x -13..-9, z -9..-8. Rock top y26, good. But tower foundation at y26 radius5 centered -13,-13: at x-11 offset1, z -9 offset4, distance sqrt17~4.12 <=5, so step under foundation? Wait foundation at y26 fills that cell, step overwrites at y26. It extends in front of tower base. Good.
+- Interior dark box at z tz+2 = -11, x -12..-10? tx-1=-12, tx+1=-10. y27..31. This is just behind door. Good.
+- Door box at z tz+3=-10. Good.
+- Transom at z -10. Good.
+- Windows: front at z tz+4=-9, but door step at y26 z -9/-8; windows y33, no conflict. However door clear removed z -11..-8 at y27..31; windows y33 at z -9, still tower surface? first stripe? y33 is second stripe? Tower radius4 front z -9, yes. Good.
+- Deck y53, collar y53 radius5; tower top radius4 y52, no gap. Good.
+- Rail pts radius6; deck radius7, ok.
+- Lantern frame: Need add missing side rings. We'll include.
+- Beacon: `v.sphere(tx, ly + 2, tz, 1, "#fff0b5", "emissive");` ly+2=56. Good.
+- Cap: y59-62, finial 63. Good.
+- Cottage: foundation box (0,12,-8,18,14,4) top y14. But earlier cliff box `box(0,10,-8,18,14,4,"#a89d85")` is exactly same? We have in base boxes: `box(0, 10, -8, 18, 14, 4, "#a89d85");` yes same coordinates. Then cottage foundation repeats same box with color #a79c86, overwrites. Fine but redundant. Could remove base box cottage ledge to save operations? It's only 1235. But we can keep or remove. Maybe remove base box `box(0,10,-8,18,14,4,"#a89d85")` because cottage foundation handles. But the cottage foundation is at y12..14, while base box y10..14; if remove, there is gap y10..11? Cottage foundation y12..14, but below at y10..11 may be missing, but center box `box(-2,0,-12,18,14,10,"#8a806d")` covers y0..14 x -2..18 z -12..10, so below exists. So cottage ledge can be just foundation y12..14. Remove base box to reduce. But base box also extends z -8..4, same as foundation. The center box covers y0..14, z -12..10, so no gap. Let's remove the redundant base box `box(0, 10, -8, 18, 14, 4, "#a89d85");` from cliff masses. But grass patch under cottage at y14 will set on center box top y14, then cottage foundation/walls. Good. Remove to save. In final code, base boxes list should not include that. But earlier we included `box(0, 10, -8, 18, 14, 4, "#a89d85");`. We can omit.
+- Cottage foundation `v.box(0,12,-8,18,14,4,"#a79c86")` sits on center top y14? It sets y12..14, overwrites y14 top and adds 12..13? It replaces stone with lighter stone. Good.
+- Cottage walls y15..19, so foundation y12..14, no gap.
+- Roof hipped as above.
+- Door/window with frames.
+- Jetty ledge base box `box(8,0,6,20,2,12,"#62594c")` still. Jetty deck y2 starts z10, overlaps ledge. Good.
+
+Potential issue: The cottage foundation y12..14 might be inside center box (top y14) but extends z -8..4, x0..18; center box x -2..18 z -12..10 top14, so okay. It doesn't extend beyond center except z? center z up to10, so within. Good.
+
+Potential issue: The jetty ledge x8..20 z6..12 top y2, but front right cliff box x4..28 z8..26 top10, so jetty ledge is lower in front of it? It overlaps z8..12 with front right box y0..10, top10, so ledge top y2 under a higher rock? The jetty deck starts z10, but at z10..12 it overlaps front right box which extends up to y10, so deck at y2 would be embedded under rock! That's bad: front right box `box(4,0,8,28,10,26)` occupies x4..28 z8..26 y0..10. Jetty deck y2 z10..32 x10..16 would be under that rock for z10..26? Actually front right box top y10, so deck y2 is below its top, inside rock from z10 to 26 if x10..16 is within x4..28. That means jetty is buried! Need fix. We need jetty down by water outside front right cliff, not under it. The front right low box is too large and covers the jetty path. Need adjust cliff geometry so jetty extends from a lower ledge at a notch, not under a big top y10 box.
+
+Current front right box: x4..28, y0..10, z8..26. It's a high ridge covering where jetty deck at y2. The jetty ledge box x8..20 z6..12 top2 is inside it, invisible. Deck z10..32 under ridge up to z26. Not good.
+
+Need redesign cliff so jetty is in front of lower rock, with a lower promontory. We can shrink front right box to be higher/further back, and add a low ledge that protrudes. For example:
+- front mid ridge: `box(4,0,8,28,10,18)` (z 8..18) top10.
+- low jetty ledge: `box(8,0,18,20,2,30)` top2 protrudes in front (z18..30) not under ridge if ridge stops z18. But deck should start at z18? Need water beyond. Then jetty from ledge z20 to 34. But cottage front at z4, water at z>26; okay.
+- front lower box maybe x -10..8 z2..22 y0..6, which we have; it covers x up to8, jetty deck x10..16, so not under. Good.
+So adjust base boxes:
+Original:
+```
+box(4, 0, 8, 28, 10, 26, "#6e6557"); // front right high
+box(8, 0, 6, 20, 2, 12, "#62594c"); // jetty ledge
+```
+Replace with:
+```
+box(4, 0, 8, 28, 10, 18, "#6e6557"); // front right ridge
+box(8, 0, 18, 20, 2, 30, "#62594c"); // low jetty ledge protruding
+box(16, 0, 16, 28, 6, 24, "#7a705f"); // maybe side rock to right of jetty
+```
+But front right ridge z8..18, jetty ledge z18..30 adjacent. Deck can start z20. Need path from ledge to cottage? Ledge at z18, x8..20 top2, but ridge top10 at z8..18; there is a high edge, not walkable to jetty? It doesn't need to be accessible? "down by water" could start from cliff. Maybe add a lower path/stairs from ridge to jetty: a stone ramp? Voxel can't slope, but box path at y2 from ridge side? Ridge top y10; we can create a cut or walkway:
+- Add a wooden/stone ramp from ridge to jetty: box(10,2,16,16,2,20) extends in front of ridge, at z16..18 under ridge? Ridge z8..18 top10, so box y2 z16..18 inside ridge for x10..16? x within, yes buried. Instead make a notch in ridge: set ridge box x4..28 z8..18 but carve a slot at x10..16 z16..18 down to y2? We can use v.clear? Or build ridge with two blocks leaving a gap:
+  - left ridge: box(4,0,8,9,10,18)
+  - right ridge: box(17,0,8,28,10,18)
+  - front wall of ridge: box(4,0,16,28,10,18)? That fills gap. Need gap for jetty.
+Maybe place jetty in front of a lower promontory not connected at top; it's a dock down by water, doesn't need walkway? But usually jetty from land. Could start from the low front lower box x -10..8 z2..22 top6, extend to right at x8..16 z20..32 y2? It can connect to that box via a short walkway at y2 x8..16 z20..22? But low front box top6, not y2. We can add a lower ledge at x8..16 z20..24 top2 from water. Maybe accessible by stairs from front low cliff (top6) down to jetty (y2): add stone steps: boxes at y5,4,3,2 along z. Not required but nice.
+
+Simpler: Move jetty to right side where there is no high ridge. Change front right ridge to be behind/right: `box(14,0,8,28,10,20)`, leaving x8..14 lower? Jetty deck x8..14 z14..32. But cottage at x2..16, jetty under cottage? no.
+Let's re-evaluate cliff layout for jetty.
+
+We need a jetty down by water, can extend from a low rocky outcrop not necessarily connected by visible path. It's okay if it starts at a low ledge at water level. We can place a low ledge entirely outside higher cliff boxes. For example:
+- Keep front right high ridge at x14..28, z8..26 (right side).
+- Add a low ledge at x8..14, z16..28 top2, protruding in front of left part of ridge? If ridge starts x14, no overlap at x8..13. But deck could be x8..14 z20..34. To connect to land, add a small stone jetty foundation from the front lower cliff (x -10..8 z2..22 top6) across x8..14 at y2? It would be adjacent at x8, z20..22, but top6 vs jetty y2; need stairs. Could add a wooden ramp: boxes descending from x6,z20 top6 to x14,z24 y2. But maybe not necessary.
+
+The scene doesn't require accessible jetty, but a dock down by water should look attached. Let's design a clear notch:
+Base cliffs:
+- main back (left): x -24..6, z -32..4, top18.
+- left high: x -16..-4, z -22..-2, top26.
+- center: x -2..18, z -12..10, top14.
+- front lower: x -10..8, z 2..22, top6.
+- right high: x 14..28, z 4..20, top10. (not covering x8..14)
+- low jetty ledge: x 8..16, z 14..26, top2. It sits in front of center? center z up to10, so no overlap; front lower x up to8 z2..22 top6, overlaps x8 only; right high x14..28 z4..20 top10, overlaps x14..16 z14..20 top10, so low ledge under right high for x14..16 z14..20. Need avoid overlap by making right high start x18, or low ledge x8..16 and right high x18..28. Then a gap x16..18? water. Add small rock x16..18 z14..20 top2? Could be ledge extension.
+Let's set:
+- right high: `box(18,0,4,30,10,20)` (x18..30, z4..20, top10)
+- low jetty ledge: `box(8,0,14,18,2,26)` (x8..18, z14..26, top2)
+This low ledge is in front of center/front lower and left of right high. It connects to front lower at x8? front lower x -10..8 z2..22 top6, so adjacent at x8, z14..22; low ledge top2, front lower top6. Need a step/ramp. Add a stone path from front lower to low ledge: boxes descending:
+  * path at y5: box(8,5,18,12,5,22) maybe adjacent to front lower top6? It extends to low ledge? Need connect y2. Could make a wooden jetty walkway:
+  * platform A: box(8,4,20,12,4,24, stone)
+  * platform B: box(8,3,22,12,3,26, stone)
+  * platform C: box(8,2,24,12,2,28? but jetty ledge at z14..26 top2, so C overlaps? Actually low ledge y2 z14..26; path can just be same y2. Maybe no need; a dock can start at a small rocky shelf. Add a low rock outcrop connecting: `box(8,0,10,12,4,14, stone)`? But center top14 at z10, so from z10 to14 there is a gap. We can add a lower rock bridge: `box(8,4,10,12,6,14, stone)` from center? center top14 at x -2..18 z -12..10, so at z10 top14. A box x8..12 z10..14 y0..4 would attach to center side and rise to low ledge z14 y2. Good: `box(8,0,10,12,4,14, "#6e6557")`. This creates a rock spur from center to low ledge. Then low ledge x8..18 z14..26 top2. Good. No high cliff over it except right high at x18..30, adjacent.
+- Jetty deck should start beyond low ledge at z26, not under any rock. Use deck x10..16, z26..38? Water extends to 64. But low ledge z14..26, deck start z26 overlaps ledge end. Make deck z26..40. Pilings at z30,35,40. End platform z38..41. Good. But original front right high z4..20, right high, not over deck z26. Good.
+- Need update foam ellipses to cover new right low? Add ellipse around jetty ledge maybe center (13,20) rx8 rz8.
+- Need update grass patches: right top y10 now x18..30 z4..20; use grassTurf(18,10,6,28,18,0.35). Low jetty maybe grass y2? coastal grass not at water, maybe no.
+- Need update base boxes list.
+
+Let's revise cliff base boxes:
+1. back/left high: `box(-24,0,-32,6,18,4,"#948a76")`
+2. left high/lighthouse: `box(-16,0,-22,-4,26,-2,"#a89d87")`
+3. center: `box(-2,0,-12,18,14,10,"#8a806d")`
+4. front lower: `box(-10,0,2,8,6,22,"#7a705f")`
+5. right high: `box(18,0,4,30,10,20,"#6e6557")`
+6. low jetty ledge: `box(8,0,14,18,2,26,"#62594c")`
+7. rock spur to jetty: `box(8,0,10,12,4,14,"#736a5b")`
+8. lighthouse rock: `box(-16,18,-18,-6,26,-8,"#b2a78f")`
+9. overhangs/hand crags maybe adjust: `box(22,4,18,26,8,24)` originally overlaps right high? right high x18..30 z4..20, this box extends z18..24, x22..26, attached. Good.
+Need maybe add front right lower to fill gap between front lower (x up to8) and right high (x18..30): a mid box `box(8,0,8,18,4,14,"#6b6254")`? But this could cover jetty spur? It may overlap low ledge? Let's see: gap x8..18 z8..14 between center (z up to10 y14), front lower (x up to8 y6), right high (x18..30 y10). We can add a mid low rock: `box(8,0,8,18,5,14,"#736a5b")` top5, but it might cover rock spur and low ledge start. Low ledge y2 z14..26, adjacent. This mid rock creates connection. But if it extends z8..14 x8..18 top5, jetty deck not under it (deck starts z26). Good. Add it instead of spur? The spur box x8..12 z10..14 y0..4 is smaller. A mid rock x8..18 z8..14 top5 is more solid. It may overlap center at z8..10 (top14) and right high at x18 z8..14 (top10). Good. Then low ledge z14..26 attaches. Good.
+So base boxes:
+- mid lower: `box(8,0,8,18,5,14,"#736a5b")`
+- jetty ledge: `box(8,0,14,18,2,26,"#62594c")`
+This makes a stepped cliff to water. Good. Remove separate spur.
+Need ensure mid lower doesn't block cottage? Cottage x2..16 z-6..4, mid lower z8..14, in front, no.
+Jetty can start from mid lower top5? We can make deck at y2, low ledge y2 from z14. Access from mid lower top5 to low ledge y2 via 3-step drop; maybe not visible. Could add wooden steps: box(10,4,12,14,4,14?), but not necessary. Maybe add a small wooden walkway from mid lower to low ledge: `v.box(10,4,12,14,4,14, wood)` at y4 and `v.box(10,3,13,14,3,15, wood)`, connecting. But jetty deck y2 at z14..? Low ledge top y2. Could add. Not required.
+
+Let's adjust jetty coordinates:
+- low ledge x8..18, z14..26 top2.
+- deck: x10..16, z26..40 (start overlapping ledge at z26) y2. Planks z26..40 step2. End platform x9..17 z38..41 y2. Pilings at x10,16; z30,34,40. Mooring at x9,17 z41 y3..4.
+- To connect visually, low ledge and deck same y2. Add a couple wood planks from low ledge to deck? The deck starts at z26, low ledge ends z26, so continuous. Good.
+- Add steps from mid lower top5 to low ledge y2: maybe stone boxes: `v.box(10,4,13,14,4,13,"#6b6254")`, `v.box(10,3,14,14,3,14,"#6b6254")`? These are over ledge? Low ledge y2 z14..26, mid top5 z8..14. A step at y4 z13, y3 z14. Could do:
+```
+  box(10,4,12,14,4,13, "#6b6254");
+  box(10,3,13,14,3,14, "#6b6254");
+```
+But low ledge starts z14 y0..2, so step y3 z14 above it. Okay. Not essential but nice.
+
+Need update foam ellipses:
+- right high center (24,10) rx? Use ellipses:
+```
+[[-9,-12,20,20], [-10,-12,14,14], [5,12,18,16], [24,10,10,10], [13,20,9,8]]
+```
+This covers main, left, center/front, right high, jetty. Loop range maybe x -40..40, z -42..44. Jetty extends z40, but foam only against rocks, not along jetty length. Add ellipse near low ledge (13,20) rx9 rz8 will cover z12..28. Good. No foam far at jetty end; okay.
+Need loop range include z up to 42 maybe. Current -42..38. Change to -42..42.
+
+Need update colRect to match new cliff extents:
+- main back: colRect(-30,-36,12,10)
+- left high: (-20,-26,-4,2)
+- center/front: (-8,-16,20,16) maybe (x -8..20, z -16..16)
+- right high: (14,2,34,22)
+- jetty ledge: (6,12,22,28)
+Densities. Good.
+
+Need update grass patches:
+- right high top y10 x18..30 z4..20: `grassTurf(18,10,6,28,18,0.35)`, tuft.
+- mid lower top y5 x8..18 z8..14: maybe sparse grass `grassTurf(9,5,9,17,13,0.3)`.
+- low jetty ledge top y2 maybe no grass (water spray). Could add small dry tuft `grassTurf(9,2,15,17,25,0.2)`, but at water level, maybe okay.
+- front lower top y6 unchanged.
+- main back and left as before.
+
+Need update underwater rocks maybe around new jetty: add box (16,-1,26,24,-1,36) under water near jetty. Good.
+
+Potential issue: The right high box x18..30 z4..20 top10; cottage at x2..16, no overlap. Tower at left. Good. Cliff asymmetric: left high tall, right moderate, front low, jetty low. Good.
+
+Let's adjust code accordingly. Re-draft relevant sections.
+
+Base boxes final:
+```
+  box(-24, 0, -32, 6, 18, 4, "#948a76");
+  box(-16, 0, -22, -4, 26, -2, "#a89d87");
+  box(-2, 0, -12, 18, 14, 10, "#8a806d");
+  box(-10, 0, 2, 8, 6, 22, "#7a705f");
+  box(18, 0, 4, 30, 10, 20, "#6e6557");
+  box(8, 0, 8, 18, 5, 14, "#736a5b");
+  box(8, 0, 14, 18, 2, 26, "#62594c");
+  box(-16, 18, -18, -6, 26, -8, "#b2a78f");
+  box(-24, 12, -30, -20, 18, -24, "#6c6254");
+  box(-18, 20, -22, -14, 26, -18, "#7c7262");
+  box(0, 12, -10, 4, 16, -6, "#7b7161");
+  box(22, 4, 18, 26, 8, 24, "#5d5447");
+```
+But `box(0,12,-10,4,16,-6)` overlaps center top14, ok. `box(22,4,18,26,8,24)` overlaps right high z4..20, extends z18..24, ok.
+
+Hand columns: right high far x32 z? maybe.
+```
+  column(-26,-24,20,2,...); column(-27,-18,14,1,...); column(32,-2,12,2,...); column(33,16,9,1,...);
+```
+x32 within bounds.
+
+colRect:
+```
+  colRect(-30, -36, 12, 10, 0.28, 2, 12, 3);
+  colRect(-20, -26, -4, 2, 0.22, 4, 18, 4);
+  colRect(-8, -16, 20, 16, 0.18, 2, 11, 4);
+  colRect(14, 2, 34, 22, 0.22, 2, 10, 4);
+  colRect(6, 12, 22, 28, 0.24, 1, 5, 3);
+```
+Good.
+
+Blobs: adjust right blob: `blob(24,8,22,3)`, `blob(14,6,16,2)`.
+```
+  blob(-22,14,-28,3)
+  blob(-14,23,-19,3)
+  blob(-5,21,-9,2)
+  blob(6,11,-5,3)
+  blob(24,8,22,3)
+  blob(14,6,16,2)
+```
+Good.
+
+Grass final:
+```
+  grassTurf(-15,26,-17,-7,-9,0.7); grassTuft(...,0.25)
+  grassTurf(-15,26,-20,-8,-17,0.55); grassTuft(...,0.2)
+  grassTurf(-22,18,-30,4,-28,0.5); grassTuft(...,0.2)
+  grassTurf(0,14,-8,18,4,0.45); grassTuft(...,0.18) // cottage ground, but center top y14. Good.
+  grassTurf(-8,6,4,6,20,0.5); grassTuft(...,0.25)
+  grassTurf(18,10,6,28,18,0.35); grassTuft(18,10,6,28,18,0.15)
+  grassTurf(9,5,9,17,13,0.3); grassTuft(9,5,9,17,13,0.15)
+```
+Need `grassTuft(9,5,9,17,13,0.15)` sets y6 above mid top5, okay.
+
+Foam ellipses and loop:
+```
+  const ellipses = [[-9, -12, 20, 20], [-10, -12, 14, 14], [5, 10, 18, 15], [24, 10, 10, 10], [13, 20, 9, 8]];
+  for (let x=-40; x<=40; x++) for (let z=-42; z<=42; z++) ...
+```
+This may set foam at y1 around jetty, okay. Need include x up to 40 to cover right high x30. z up to 42 to cover jetty ledge z26. Good.
+Loop cells 81*85=6885, fine.
+
+Jetty steps and deck:
+After cottage:
+```
+  const woodPick = pick(woodC);
+  v.box(10,4,12,14,4,13, "#6b6254", "matte");
+  v.box(10,3,13,14,3,14, "#6b6254", "matte");
+  v.box(10,2,26,16,2,40, woodPick, "matte");
+  for (let z=26; z<=40; z+=2) v.box(10,2,z,16,2,z,"#5a402a","matte");
+  v.box(9,2,38,17,2,41, woodPick, "matte");
+  for (const x of [10,16]) for (const z of [30,34,40]) v.box(x,-1,z,x,2,z,"#4b3522","matte");
+  v.box(9,3,41,9,4,41,"#4b3522","matte");
+  v.box(17,3,41,17,4,41,"#4b3522","matte");
+```
+Need deck starts at z26, low ledge box x8..18 z14..26 top2. The deck overlaps at z26, good. Steps at z12..14 connect mid lower y5 to low ledge y2. But low ledge top y2 at z14; step y3 z14 sits on low ledge? Low ledge y0..2, so y3 is above, okay. Step y4 z12..13, mid lower top y5 at z8..14, so adjacent. Good.
+But the step boxes x10..14 y4 z12..13 and y3 z13..14 may be buried in mid lower for z12..13? Mid lower y0..5 z8..14, so y4 z12..13 is inside rock, hidden. The step doesn't appear until z14? y3 z14 above low ledge. Maybe make steps outside rock: mid lower front face at z14. A step at y4 z14 (in front of rock) and y3 z15? But low ledge starts z14 y0..2. To step down from rock top y5 at z14 to ledge y2 at z14? They are adjacent at same z; a vertical drop. Could add a small stone ramp protruding:
+- `v.box(10,4,14,14,4,14, "stone")` above low ledge (y4) but no support? It sits over low ledge y2, air between y3? Actually low ledge y0..2, stone at y4 floats with gap y3. Add y3 too:
+```
+v.box(10,4,14,14,4,14, "#6b6254");
+v.box(10,3,14,14,3,15, "#6b6254");
+```
+This creates a 2-step block in front of mid rock, descending to ledge. At y4 z14, above ledge y2, gap y3 filled by second box z14..15. Good. It is supported by ledge and adjacent rock. Fine.
+Use:
+```
+  v.box(10,4,14,14,4,14, "#6b6254", "matte");
+  v.box(10,3,15,14,3,16, "#6b6254", "matte");
+```
+Low ledge extends z14..26, so these sit on it. Good. Then deck z26. Nice.
+
+Need maybe deck planks start z26; steps z14..16; low ledge grass maybe under steps. okay.
+
+Potential issue: The low ledge x8..18 z14..26 top y2; foam ellipse around it may set y1/y0; steps after? We build foam before jetty, so jetty/steps overwrite. Good.
+
+Potential issue: The right high box x18..30 z4..20 top10, and foam ellipse [24,10,10,10] covers. Good.
+
+Potential issue: The mid lower box x8..18 z8..14 top5; right high x18..30 z4..20 top10, adjacent at x18. Good.
+
+Potential issue: The center box x-2..18 z-12..10 top14; mid lower x8..18 z8..14 top5 overlaps center at z8..10, x8..18, top5 below center top14; hidden under center? It attaches to center front face. Good.
+
+Potential issue: The cottage foundation/walls x2..16 z-6..4 top19/roof25, center top14, ok. The cottage sits behind mid lower (z8..14) and front lower (z2..22 x -10..8). There is a gap z4..8 between cottage front (z4) and mid lower front? Center box extends z -12..10 top14, so ground between z4..8 at y14 connects. Good.
+
+Now, final code updated.
+
+Need also maybe add sea foam along jetty pilings? Not necessary.
+
+Potential issue: The water surface variation loop at y0 step2 occurs before underwater rocks at y=-1; no issue. It may set y0 above rocks. Good.
+
+Potential issue: If we add underwater matte rocks at y=-1, they might be visible as opaque patches under glass. Good.
+
+Potential issue: The `v.box` for underwater rocks at y=-1 maybe overlaps main cliff base? Some at x -34..-28, not. x24..32 y=-1 under right high? right high y0, so okay. x -18..-10 z18..26 under front lower? front lower y0, okay. Good.
+
+Now, final code with updated cliff/jetty.
+
+Let's rewrite final code fully with all changes. Ensure no syntax errors.
+
+Full final code:
+
+```
+function build(v) {
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (a) => a[rand(a.length)];
+  const line = (x0, y0, z0, x1, y1, z1, c, m) => v.line(x0, y0, z0, x1, y1, z1, c, m || "matte");
+
+  const stoneC = ["#b1a68f", "#9d917b", "#877b67", "#716658"];
+  const basaltC = ["#20242c", "#191d24", "#282e38"];
+  const grassC = ["#629b47", "#75ad52", "#52843a", "#84bd5f"];
+  const woodC = ["#7b5a3b", "#6c4f33", "#876445"];
+  const roofC = ["#934d34", "#7f452d", "#a15a3a"];
+  const foam = "#effcff";
+  const foamLight = "#d8f8f5";
+  const wglass = "#a8d8e0";
+
+  v.box(-64, -1, -64, 64, -1, 64, "#0b5d73", "glass");
+  v.box(-64, 0, -64, 64, 0, 64, "#1a99a4", "glass");
+  v.box(-34, -1, -14, -28, -1, -6, "#222a35", "matte");
+  v.box(24, -1, 2, 32, -1, 12, "#1f2630", "matte");
+  v.box(-18, -1, 18, -10, -1, 26, "#262f3c", "matte");
+  v.sphere(-31, -1, 12, 3, "#222a35", "matte");
+  v.sphere(27, -1, -10, 2, "#1f2630", "matte");
+  for (let x = -63; x <= 63; x += 2) {
+    for (let z = -63; z <= 63; z += 2) {
+      if (Math.random() < 0.22) {
+        v.set(x, 0, z, Math.random() < 0.12 ? "#6fd6d7" : "#2bb4bd", "glass");
+      }
+    }
+  }
+
+  const box = (x0, y0, z0, x1, y1, z1, c) => v.box(x0, y0, z0, x1, y1, z1, c, "matte");
+  box(-24, 0, -32, 6, 18, 4, "#948a76");
+  box(-16, 0, -22, -4, 26, -2, "#a89d87");
+  box(-2, 0, -12, 18, 14, 10, "#8a806d");
+  box(-10, 0, 2, 8, 6, 22, "#7a705f");
+  box(18, 0, 4, 30, 10, 20, "#6e6557");
+  box(8, 0, 8, 18, 5, 14, "#736a5b");
+  box(8, 0, 14, 18, 2, 26, "#62594c");
+  box(-16, 18, -18, -6, 26, -8, "#b2a78f");
+  box(-24, 12, -30, -20, 18, -24, "#6c6254");
+  box(-18, 20, -22, -14, 26, -18, "#7c7262");
+  box(0, 12, -10, 4, 16, -6, "#7b7161");
+  box(22, 4, 18, 26, 8, 24, "#5d5447");
+
+  const column = (x, z, h, r, c) => { if (h > 0) v.cylinder(x, 0, z, r, h, c, "matte"); };
+  column(-26, -24, 20, 2, "#20242c");
+  column(-27, -18, 14, 1, "#191d24");
+  column(32, -2, 12, 2, "#282e38");
+  column(33, 16, 9, 1, "#1e232b");
+
+  const colRect = (x0, z0, x1, z1, density, minH, maxH, step) => {
+    step = step || 2;
+    for (let x = x0; x <= x1; x += step) {
+      if (Math.random() < density) column(x, z0, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+      if (z1 !== z0 && Math.random() < density) column(x, z1, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+    }
+    for (let z = z0 + step; z <= z1 - step; z += step) {
+      if (x0 !== x1 && Math.random() < density) column(x0, z, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+      if (x0 !== x1 && Math.random() < density) column(x1, z, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+    }
+  };
+  colRect(-30, -36, 12, 10, 0.28, 2, 12, 3);
+  colRect(-20, -26, -4, 2, 0.22, 4, 18, 4);
+  colRect(-8, -16, 20, 16, 0.18, 2, 11, 4);
+  colRect(14, 2, 34, 22, 0.22, 2, 10, 4);
+  colRect(6, 12, 22, 28, 0.24, 1, 5, 3);
+
+  const blob = (x, y, z, r, c) => { if (r > 0) v.sphere(x, y, z, r, c, "matte"); };
+  blob(-22, 14, -28, 3, pick(stoneC));
+  blob(-14, 23, -19, 3, pick(stoneC));
+  blob(-5, 21, -9, 2, pick(stoneC));
+  blob(6, 11, -5, 3, pick(stoneC));
+  blob(24, 8, 22, 3, pick(stoneC));
+  blob(14, 6, 16, 2, pick(stoneC));
+
+  const grassTurf = (x0, y, z0, x1, z1, prob) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (Math.random() < prob) v.set(x, y, z, pick(grassC), "matte");
+  };
+  const grassTuft = (x0, y, z0, x1, z1, prob) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (Math.random() < prob) v.set(x, y + 1, z, pick(grassC), "matte");
+  };
+  grassTurf(-15, 26, -17, -7, -9, 0.7); grassTuft(-15, 26, -17, -7, -9, 0.25);
+  grassTurf(-15, 26, -20, -8, -17, 0.55); grassTuft(-15, 26, -20, -8, -17, 0.2);
+  grassTurf(-22, 18, -30, 4, -28, 0.5); grassTuft(-22, 18, -30, 4, -28, 0.2);
+  grassTurf(0, 14, -8, 18, 4, 0.45); grassTuft(0, 14, -8, 18, 4, 0.18);
+  grassTurf(-8, 6, 4, 6, 20, 0.5); grassTuft(-8, 6, 4, 6, 20, 0.25);
+  grassTurf(18, 10, 6, 28, 18, 0.35); grassTuft(18, 10, 6, 28, 18, 0.15);
+  grassTurf(9, 5, 9, 17, 13, 0.3); grassTuft(9, 5, 9, 17, 13, 0.15);
+
+  const ellipses = [[-9, -12, 20, 20], [-10, -12, 14, 14], [5, 10, 18, 15], [24, 10, 10, 10], [13, 20, 9, 8]];
+  for (let x = -40; x <= 40; x++) {
+    for (let z = -42; z <= 42; z++) {
+      for (let i = 0; i < ellipses.length; i++) {
+        const e = ellipses[i];
+        const dx = (x - e[0]) / e[2];
+        const dz = (z - e[1]) / e[3];
+        const d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 0.96 && d < 1.22) {
+          if (Math.random() < 0.68) v.set(x, 0, z, foam, "matte");
+          if (Math.random() < 0.16) v.set(x, 1, z, foamLight, "matte");
+          break;
+        }
+      }
+    }
+  }
+
+  const tx = -11, tz = -13;
+  v.cylinder(tx, 26, tz, 5, 1, "#5d564b", "matte");
+  v.cylinder(tx, 27, tz, 5, 2, "#b4a991", "matte");
+  const stripes = ["#f2efe4", "#c83a2c"];
+  for (let s = 0; s < 8; s++) v.cylinder(tx, 29 + s * 3, tz, 4, 3, stripes[s % 2], "matte");
+
+  for (let x = tx - 1; x <= tx + 1; x++) for (let y = 27; y <= 31; y++) for (let z = tz + 2; z <= tz + 5; z++) v.clear(x, y, z);
+  v.box(tx - 2, 26, tz + 4, tx + 2, 26, tz + 5, "#807763", "matte");
+  v.box(tx - 1, 27, tz + 2, tx + 1, 31, tz + 2, "#1f242b", "matte");
+  v.box(tx - 1, 27, tz + 3, tx + 1, 30, tz + 3, pick(woodC), "matte");
+  v.box(tx - 1, 31, tz + 3, tx + 1, 31, tz + 3, wglass, "glass");
+
+  const win = (x, z, y) => { v.set(x, y, z, wglass, "glass"); v.set(x, y + 1, z, wglass, "glass"); };
+  for (let i = 0; i < 3; i++) {
+    const y = 33 + i * 6;
+    win(tx, tz + 4, y);
+    win(tx, tz - 4, y);
+    win(tx - 4, tz, y);
+    win(tx + 4, tz, y);
+  }
+
+  v.cylinder(tx, 53, tz, 7, 1, "#4a515a", "metal");
+  v.cylinder(tx, 53, tz, 5, 1, "#39414b", "metal");
+  const rail = "#2c323a";
+  const pts = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const px = Math.round(tx + Math.cos(a) * 6);
+    const pz = Math.round(tz + Math.sin(a) * 6);
+    pts.push([px, pz]);
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    v.set(p[0], 54, p[1], rail, "metal");
+    v.set(p[0], 55, p[1], rail, "metal");
+    v.set(p[0], 56, p[1], rail, "metal");
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = pts[i], b = pts[(i + 1) % 16];
+    line(a[0], 56, a[1], b[0], 56, b[1], rail, "metal");
+    line(a[0], 55, a[1], b[0], 55, b[1], rail, "metal");
+  }
+
+  const ly = 54;
+  v.hollowBox(tx - 2, ly, tz - 2, tx + 2, ly + 4, tz + 2, wglass, "glass");
+  const frame = "#20262e";
+  line(tx - 2, ly, tz - 2, tx - 2, ly + 4, tz - 2, frame, "metal");
+  line(tx + 2, ly, tz - 2, tx + 2, ly + 4, tz - 2, frame, "metal");
+  line(tx - 2, ly, tz + 2, tx - 2, ly + 4, tz + 2, frame, "metal");
+  line(tx + 2, ly, tz + 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly + 4, tz - 2, tx + 2, ly + 4, tz - 2, frame, "metal");
+  line(tx - 2, ly + 4, tz + 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly + 4, tz - 2, tx - 2, ly + 4, tz + 2, frame, "metal");
+  line(tx + 2, ly + 4, tz - 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly, tz - 2, tx + 2, ly, tz - 2, frame, "metal");
+  line(tx - 2, ly, tz + 2, tx + 2, ly, tz + 2, frame, "metal");
+  line(tx - 2, ly, tz - 2, tx - 2, ly, tz + 2, frame, "metal");
+  line(tx + 2, ly, tz - 2, tx + 2, ly, tz + 2, frame, "metal");
+
+  v.box(tx - 1, ly + 1, tz - 1, tx + 1, ly + 3, tz + 1, "#ffbd55", "emissive");
+  v.sphere(tx, ly + 2, tz, 1, "#fff0b5", "emissive");
+  v.cylinder(tx, ly + 5, tz, 4, 1, "#1f252d", "metal");
+  v.cylinder(tx, ly + 6, tz, 3, 1, "#1f252d", "metal");
+  v.cylinder(tx, ly + 7, tz, 2, 1, "#1f252d", "metal");
+  v.set(tx, ly + 8, tz, "#1f252d", "metal");
+  v.set(tx, ly + 9, tz, "#1f252d", "metal");
+
+  const cx0 = 2, cx1 = 16, cz0 = -6, cz1 = 4;
+  v.box(0, 12, -8, 18, 14, 4, "#a79c86", "matte");
+  v.box(cx0, 15, cz0, cx1, 19, cz1, "#c0b198", "matte");
+  const timber = "#6d4c2f";
+  line(cx0, 15, cz0, cx0, 19, cz0, timber, "matte");
+  line(cx1, 15, cz0, cx1, 19, cz0, timber, "matte");
+  line(cx0, 15, cz1, cx0, 19, cz1, timber, "matte");
+  line(cx1, 15, cz1, cx1, 19, cz1, timber, "matte");
+  line(cx0, 19, cz0, cx1, 19, cz0, timber, "matte");
+  line(cx0, 19, cz1, cx1, 19, cz1, timber, "matte");
+  v.box(1, 20, -7, 17, 20, 5, timber, "matte");
+  const roof = pick(roofC);
+  v.box(2, 21, -6, 16, 21, 4, roof, "matte");
+  v.box(3, 22, -5, 15, 22, 3, roof, "matte");
+  v.box(4, 23, -4, 14, 23, 2, roof, "matte");
+  v.box(5, 24, -3, 13, 24, 1, roof, "matte");
+  v.box(6, 25, -2, 12, 25, 0, "#5b3b28", "matte");
+  v.box(7, 22, -3, 9, 26, -1, "#6c7076", "matte");
+  v.box(6, 27, -4, 10, 27, 0, "#5b5f66", "matte");
+
+  v.box(9, 15, 4, 13, 18, 4, timber, "matte");
+  v.box(10, 15, 4, 12, 17, 4, pick(woodC), "matte");
+  v.box(4, 16, 4, 7, 19, 4, timber, "matte");
+  v.box(5, 17, 4, 6, 18, 4, "#ffd37c", "emissive");
+  v.set(16, 17, -1, "#ffd37c", "emissive");
+  v.set(2, 17, 0, "#ffd37c", "emissive");
+
+  const woodPick = pick(woodC);
+  v.box(10, 4, 14, 14, 4, 14, "#6b6254", "matte");
+  v.box(10, 3, 15, 14, 3, 16, "#6b6254", "matte");
+  v.box(10, 2, 26, 16, 2, 40, woodPick, "matte");
+  for (let z = 26; z <= 40; z += 2) v.box(10, 2, z, 16, 2, z, "#5a402a", "matte");
+  v.box(9, 2, 38, 17, 2, 41, woodPick, "matte");
+  for (let i = 0; i < 2; i++) {
+    const x = 10 + i * 6;
+    for (let j = 0; j < 3; j++) {
+      const z = 30 + j * 5;
+      v.box(x, -1, z, x, 2, z, "#4b3522", "matte");
+    }
+  }
+  v.box(9, 3, 41, 9, 4, 41, "#4b3522", "matte");
+  v.box(17, 3, 41, 17, 4, 41, "#4b3522", "matte");
+}
+```
+
+Check cottage window frame: We set door frame then window frame after. The window frame box x4..7 y16..19 z4; but door frame x9..13, no overlap. The wall front z4; okay. The side emissive at x16,y17,z-1, x2,y17,z0. Good.
+
+Potential issue: The cottage roof eave y20 timber, but walls top y19. The window frame extends y16..19, okay. The roof layers y21+, no overlap.
+
+Potential issue: The chimney box x7..9 z-3..-1 y22..26; roof hipped layers: at y22 roof x3..15 z-5..3, so chimney inside; at y25 peak x6..12 z-2..0, chimney overlaps; cap y27. Good.
+
+Potential issue: The jetty steps: `v.box(10,4,14,14,4,14)` y4 z14, low ledge y0..2 z14..26; gap at y3? Next box y3 z15..16, but z14 y3 not filled. The step at y4 z14 has no support directly below at y3 z14; but it's adjacent to mid lower box at z14? Mid lower box z8..14 y0..5 includes z14 y3? Yes, mid lower includes z14 y0..5, so at z14 y3 there is stone from mid lower. Wait low ledge also y0..2 at z14. The step y4 z14 is above mid lower/ledge stone at z14 y3? Mid lower top y5 at z14, so it fills y3 too. So step is within/attached to mid lower front face? Actually mid lower x8..18 z8..14 y0..5, so the box x10..14 y4 z14 is inside mid lower (same z), not visible. The second box y3 z15..16 is in front of mid lower, supported by low ledge? low ledge z15..16 y0..2, gap y? y3 directly above low ledge y2, okay. So visible step is y3 z15..16 maybe. The y4 box hidden. Could make y4 box at z15: `v.box(10,4,15,14,4,15)` and y3 z16..16. But not important. Maybe change to:
+```
+  v.box(10,4,15,14,4,15, "#6b6254");
+  v.box(10,3,16,14,3,16, "#6b6254");
+```
+This creates two visible steps in front of ledge? Low ledge top y2, step y3 at z16, step y4 at z15. It connects from mid lower top y5 at z14 to ledge y2 at z16. Good. Let's use that. The low ledge z14..26, so steps at z15/16 on ledge. Good.
+Update jetty steps in final:
+```
+  v.box(10, 4, 15, 14, 4, 15, "#6b6254", "matte");
+  v.box(10, 3, 16, 14, 3, 16, "#6b6254", "matte");
+```
+Then deck z26. Good.
+
+Potential issue: Deck z26..40, but low ledge z14..26, so there is a 10-voxel gap z16..25 where low ledge is stone, not wood. That's okay: rocky jetty base then wooden dock. Could extend wooden deck from z16 to 40 to make weathered dock. But low ledge stone top y2; we can put wooden planks over part of it: deck z16..40. It will sit on low ledge. Let's make deck start z16 to look like dock across ledge:
+```
+  v.box(10,2,16,16,2,40, woodPick)
+  planks z16..40 step2
+```
+Then steps z15/16? Deck at z16 y2 overlaps low ledge and step y3? fine. The dock starts right after steps. Good. Use z16.
+End platform z38..41. Pilings at z22,30,38? Choose along deck: z22,30,38. End z41. Use z22,30,38.
+Update final jetty:
+```
+  v.box(10, 2, 16, 16, 2, 40, woodPick, "matte");
+  for (let z = 16; z <= 40; z += 2) v.box(10,2,z,16,2,z,"#5a402a");
+  v.box(9,2,38,17,2,41,woodPick);
+  pilings x10,16 z22,30,38
+```
+Good.
+
+Potential issue: Deck overlaps fog? no.
+
+Potential issue: The jetty deck y2, water y0, 2 voxels above; pilings y-1..2. Good.
+
+Potential issue: The foam ellipse around jetty center (13,20) rx9 rz8: It may set foam y0/y1 over deck area at z16..24? But foam before jetty, deck overwrites y0? Deck y2, piling y0; foam y1 may remain above piling? Fine. Foam y0 under deck hidden. The dock later overwrites deck y2 and pilings y-1..2, but foam y1 around may remain, looks like water splash. Good.
+
+Potential issue: The right high box x18..30 z4..20 top10; jetty deck x10..16 z16..40, no overlap. Good.
+
+Potential issue: The low ledge box x8..18 z14..26 top2; mid lower x8..18 z8..14 top5; right high x18..30 z4..20 top10; at x18 boundary, low ledge/right high share face. Good.
+
+Potential issue: The colRect for jetty (6,12,22,28) may place columns at x6,10,14,18,22 z12/15/18/21/24/27? Some inside low ledge/mid lower, some in water. Good. It may place columns at z28 x22 near water, sea stack. Good.
+
+Potential issue: The foam ellipses loop may set y=1 foam on right high rock at y1? It could replace stone at base, okay.
+
+Potential issue: The lighthouse tower front z=-9, window/door. The cliff behind extends z -32, so from back camera, tower back visible against back cliff. Good.
+
+Potential issue: The beacon emissive box and sphere inside glass: If glass material is semi-transparent, good. If not, maybe still visible from top. Good.
+
+Potential issue: The code uses `v.clear` but not import. Good.
+
+Now, final answer should be code only. Ensure no trailing explanation. Use ```js.
+
+Double-check no variable name conflict: `const line` shadows? no. `const box` helper, then later `box(...)`; okay. `const roof` variable, no conflict.
+
+Potential issue: In `colRect`, if x0 > x1? no. If step is 3 and x0 negative, loop works. If minH+rand(maxH-minH+1) maybe maxH-minH+1 for 1,5 =>5, rand 0..4, minH1 =>1..5. Good.
+
+Potential issue: The grassTurf on lighthouse x -15..-7 z -17..-9, y26. The lighthouse rock box x -16..-6 z -18..-8 top26, yes. But left high box x -16..-4 z -22..-2 top26 also, so top26. Good.
+
+Potential issue: The grassTurf(-15,26,-20,-8,-17) x -15..-8, z -20..-17. Lighthouse rock z -18..-8, so z -20..-18 top26 from left high, z -17..-17? lighthouse rock and left high. Good.
+
+Potential issue: The tower foundation and base may cover much of lighthouse grass but leaves edges. Good.
+
+Potential issue: The cottage foundation box (0,12,-8,18,14,4) top y14, grassTurf(0,14,-8,18,4) before foundation? Actually base boxes built, grass before cottage, so grass at y14 on center top; then foundation sets y12..14 over same area, potentially covering all grass because foundation covers x0..18 z-8..4 exactly. It will remove grass. Then cottage walls cover most. To have grass around cottage, we need add grass after foundation or extend beyond foundation. Current grassTurf(0,14,-8,18,4) entirely overwritten by foundation (same x/z, y14). So no grass around cottage. We can add grass after foundation before walls: `grassTurf(0,14,-8,18,4,0.45); grassTuft(...)` after foundation. Or extend foundation smaller and grass outside. Let's move cottage grass to after foundation. In final code, cottage section:
+```
+  v.box(0,12,-8,18,14,4,"#a79c86");
+  grassTurf(0,14,-8,18,4,0.45); grassTuft(0,14,-8,18,4,0.18);
+  v.box(walls)
+```
+But walls cover x2..16 z-6..4; foundation edges x0,1,17,18 and z-8,-7,5? Foundation z-8..4, walls z-6..4, so foundation edge z-8,-7 and x0,1,17,18 remains. Grass set after foundation will remain around edges. Good. Remove earlier cottage grass from cliff grass? It's okay to keep but overwritten; remove to save. In final grass section, remove `grassTurf(0,14,-8,18,4,...)`. Or keep and also add after? Wastes. We'll remove from early grass and add after foundation.
+
+Similarly lighthouse grass before tower is fine; tower only covers center.
+
+Update final grass early:
+```
+  grassTurf(-15,26,-17,-7,-9,0.7); grassTuft...
+  grassTurf(-15,26,-20,-8,-17,0.55); grassTuft...
+  grassTurf(-22,18,-30,4,-28,0.5); grassTuft...
+  grassTurf(-8,6,4,6,20,0.5); grassTuft...
+  grassTurf(18,10,6,28,18,0.35); grassTuft...
+  grassTurf(9,5,9,17,13,0.3); grassTuft...
+```
+No `0,14,...`.
+
+Cottage section add grass after foundation:
+```
+  v.box(0,12,-8,18,14,4,"#a79c86","matte");
+  grassTurf(0,14,-8,18,4,0.45); grassTuft(0,14,-8,18,4,0.18);
+  v.box(walls)
+```
+But grassTuft y15 above foundation may be overwritten by walls where walls exist; edges remain. Good.
+
+Potential issue: The foundation y12..14 may be above center top y14? It replaces y12..13 as well; okay. The grass at y14 on foundation top. Good.
+
+Potential issue: The cottage walls y15..19 sit directly on foundation/grass y14, no gap. Good.
+
+Potential issue: The early grass on center top y14 under cottage foundation removed; foundation overwrites. Good.
+
+Potential issue: The cottage door/window at front z4; foundation front z4, grass may be at z4 y14; walls start y15. Good.
+
+Now, final code adjust accordingly.
+
+Let's ensure no missing braces.
+
+One more thought: The lighthouse door clear and step may clear/overwrite grass? It is after grass. Step at y26 z-9/-8, x-13..-9, may overwrite grass around foundation; okay.
+
+Potential issue: The tower foundation cylinder at y26 radius5 may not cover the lighthouse rock corners; grass remains. Good.
+
+Potential issue: The tower base cylinder y27-28 radius5 may cover grassTuft y27 in its area; okay.
+
+Potential issue: The observation gallery deck radius7 at y53 may overlap tower cap? no.
+
+Potential issue: The lighthouse cap radius4 at y59 may overhang lantern glass, but glass width 5 (x -2..2) radius4 disk x -4..4, okay.
+
+Potential issue: The beacon core box y55..57, but glass room bottom y54, top y58. The cap starts y59. Good.
+
+Potential issue: The lantern frame side rings: we added 4 horizontal top/bottom plus 4 vertical. The top side rings at y+4: left and right lines from z-2 to z+2 at x±2. Good. Bottom side rings too. Good.
+
+Potential issue: The `line` helper for rail uses metal material. Good.
+
+Potential issue: The `v.line` may not draw a line if endpoints same? Some rail points may duplicate? With 16 points radius6, likely no adjacent same, but even if same, line may set one voxel or no-op. fine.
+
+Potential issue: The scene may have floating rails? Posts and lines at y54-56, deck y53, so attached. Good.
+
+Potential issue: The lighthouse tower stripes: 8 stripes of 3 height from 29 to 52 inclusive. 29+7*3=50, height3 => 50,51,52. Yes. Top stripe white? s=7 odd? stripes[s%2], s7=1 red? Wait stripes array [white, red]. s0 white, s1 red, s7 (7%2=1) red. Top stripe red. Could end white for contrast with gallery? Not required. If want bold, maybe start red at base? It starts white. Fine. Could make 9 stripes for top white? Height 27, top 53 conflicts deck. Keep 8.
+
+Potential issue: The door y27..31 cuts into first two stripes (y29-31 red? s1 red y32-34? Actually first stripe y29-31 white, second y32-34 red. Door y27-31 includes base and first white stripe). Good.
+
+Potential issue: The windows at y33 (red stripe), y39 (white? s4 white? 29-31 white,32-34 red,35-37 white,38-40 red? Wait y39 in red? s5? Let's list: s0 29-31 white, s1 32-34 red, s2 35-37 white, s3 38-40 red, s4 41-43 white, s5 44-46 red, s6 47-49 white, s7 50-52 red. Windows y33 (red), y39 (red), y45 (red). All on red stripes; glass windows stand out. Good.
+
+Potential issue: The cottage door frame y15..18, wall top19, window frame y16..19; door top y17, transom? Door frame top y18, okay. The door box y15..17, so frame top y18 visible above door. Good.
+
+Potential issue: The cottage side windows at x16 and x2 y17; walls x2 and x16. Good.
+
+Potential issue: The jetty pilings loop uses `const x = 10 + i * 6` gives 10,16. Good. `const z = 30 + j * 5` gives 30,35,40. But I planned z22,30,38. If deck z16..40, pilings at 30,35,40 all near end; front part z16..29 unsupported except low ledge at z14..26, but deck over low ledge until z26, so no piling needed until beyond ledge. Good. End platform z38..41, piling at 40. Piling at 30,35. Good.
+Maybe add piling at 22 under deck over water? Low ledge covers to z26, so deck z16..26 on stone; piling not needed. z30 first over water. Good.
+
+Potential issue: The end platform z38..41, deck z16..40 overlaps at 38-40, piling at 40 under overlap. Good.
+
+Potential issue: The deck planks loop z16 step2: 16,18,...40. Good.
+
+Potential issue: The jetty steps x10..14 y4 z15 and y3 z16; low ledge top y2 z15..16; deck y2 z16..16 overlaps step? At z16, deck y2, step y3, ok. Step y4 z15, deck not there. Good.
+
+Potential issue: The low ledge box x8..18 z14..26 top2; steps x10..14 at z15/16 sit on it. Good.
+
+Potential issue: The mid lower top y5 at z14; step y4 z15 is one down and one in front, plausible.
+
+Potential issue: The water surface at y0 under jetty deck y2; pilings y-1..2. Good.
+
+Potential issue: The underwater rocks at y=-1 near x24..32 z2..12, right high base y0; okay.
+
+Potential issue: The foam ellipses loop includes x up to 40, z up to 42. It may set foam at y1 above jetty deck? Deck built after, y2; y1 foam may remain around pilings, okay. At x10..16 z16..40, if within ellipse [13,20,9,8], d maybe near center for z18..22, foam y1 before deck? Deck y2, piling y0; foam y1 between water and deck, looks spray. fine.
+
+Potential issue: The foam at y0 may set over low ledge y0, then ledge built? Ledge built before foam (cliff before foam). So foam y0 on low ledge base, white edge. Good.
+
+Potential issue: The grassTurf(9,5,9,17,13) on mid lower top y5; mid lower box x8..18 z8..14 top5. Good. Tuft y6. Good.
+
+Potential issue: The right high top grass y10 x18..30 z6..18; right high box x18..30 z4..20 top10. Good.
+
+Potential issue: The front lower top grass y6 x-8..6 z4..20; front lower box x-10..8 z2..22 top6. Good.
+
+Potential issue: The back top grass y18 line x-22..4 z-30..-28; back box top18. Good.
+
+Potential issue: The left high top grass y26 strips; left high box top26. Good.
+
+Potential issue: The lighthouse rock top grass y26; good.
+
+Now, maybe add some coastal grass on top of right high and front lower, done.
+
+One more improvement: Add a small path from cottage to tower on center top y14: stones. Not required. Could add a few stone stones to connect: `v.box(0,14,2,2,14,6,...)` but cottage foundation/front. Not needed.
+
+Potential issue: The base boxes create a center plateau top y14 under cottage and around. The tower on left high y26, there is a big step down to center. Could add a stone stair/path from lighthouse rock to center: maybe `v.box(-8,22,-12,-6,24,-10)` etc. Not required. But for architectural detail, maybe add a small tower base platform? no.
+
+Potential issue: The lighthouse rock top y26 and center top y14; the side of lighthouse rock is vertical 12 high, but left high box extends to y26 around it, so cliff tall. Good.
+
+Potential issue: The tower base y26 on lighthouse rock; door step y26. Good.
+
+Potential issue: The scene scale: lighthouse height from water 1..63, cliff 26. Cottage 14..27, jetty 2. Looks proportional.
+
+Potential issue: The max y of cottage chimney cap y27, tower cap y63. Good.
+
+Potential issue: The water at y=-1 and y=0, and underwater rocks at y=-1. If `v.box` with y=-1 and then cliff boxes from y0, no gap. Good.
+
+Potential issue: The builder may clip voxels at y=-32, but we use -1. Good.
+
+Potential issue: The code may use too many string allocations? fine.
+
+Now, final output. Ensure exactly one fenced block. No text outside. Use ```js and closing.
+
+Let's produce final code.
+```js
+function build(v) {
+  const rand = (n) => Math.floor(Math.random() * n);
+  const pick = (a) => a[rand(a.length)];
+  const line = (x0, y0, z0, x1, y1, z1, c, m) => v.line(x0, y0, z0, x1, y1, z1, c, m || "matte");
+
+  const stoneC = ["#b1a68f", "#9d917b", "#877b67", "#716658"];
+  const basaltC = ["#20242c", "#191d24", "#282e38"];
+  const grassC = ["#629b47", "#75ad52", "#52843a", "#84bd5f"];
+  const woodC = ["#7b5a3b", "#6c4f33", "#876445"];
+  const roofC = ["#934d34", "#7f452d", "#a15a3a"];
+  const foam = "#effcff";
+  const foamLight = "#d8f8f5";
+  const wglass = "#a8d8e0";
+
+  v.box(-64, -1, -64, 64, -1, 64, "#0b5d73", "glass");
+  v.box(-64, 0, -64, 64, 0, 64, "#1a99a4", "glass");
+  v.box(-34, -1, -14, -28, -1, -6, "#222a35", "matte");
+  v.box(24, -1, 2, 32, -1, 12, "#1f2630", "matte");
+  v.box(-18, -1, 18, -10, -1, 26, "#262f3c", "matte");
+  v.sphere(-31, -1, 12, 3, "#222a35", "matte");
+  v.sphere(27, -1, -10, 2, "#1f2630", "matte");
+
+  for (let x = -63; x <= 63; x += 2) {
+    for (let z = -63; z <= 63; z += 2) {
+      if (Math.random() < 0.22) {
+        v.set(x, 0, z, Math.random() < 0.12 ? "#6fd6d7" : "#2bb4bd", "glass");
+      }
+    }
+  }
+
+  const box = (x0, y0, z0, x1, y1, z1, c) => v.box(x0, y0, z0, x1, y1, z1, c, "matte");
+  box(-24, 0, -32, 6, 18, 4, "#948a76");
+  box(-16, 0, -22, -4, 26, -2, "#a89d87");
+  box(-2, 0, -12, 18, 14, 10, "#8a806d");
+  box(-10, 0, 2, 8, 6, 22, "#7a705f");
+  box(18, 0, 4, 30, 10, 20, "#6e6557");
+  box(8, 0, 8, 18, 5, 14, "#736a5b");
+  box(8, 0, 14, 18, 2, 26, "#62594c");
+  box(-16, 18, -18, -6, 26, -8, "#b2a78f");
+  box(-24, 12, -30, -20, 18, -24, "#6c6254");
+  box(-18, 20, -22, -14, 26, -18, "#7c7262");
+  box(0, 12, -10, 4, 16, -6, "#7b7161");
+  box(22, 4, 18, 26, 8, 24, "#5d5447");
+
+  const column = (x, z, h, r, c) => { if (h > 0) v.cylinder(x, 0, z, r, h, c, "matte"); };
+  column(-26, -24, 20, 2, "#20242c");
+  column(-27, -18, 14, 1, "#191d24");
+  column(32, -2, 12, 2, "#282e38");
+  column(33, 16, 9, 1, "#1e232b");
+
+  const colRect = (x0, z0, x1, z1, density, minH, maxH, step) => {
+    step = step || 2;
+    for (let x = x0; x <= x1; x += step) {
+      if (Math.random() < density) column(x, z0, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+      if (z1 !== z0 && Math.random() < density) column(x, z1, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+    }
+    for (let z = z0 + step; z <= z1 - step; z += step) {
+      if (x0 !== x1 && Math.random() < density) column(x0, z, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+      if (x0 !== x1 && Math.random() < density) column(x1, z, minH + rand(maxH - minH + 1), 1 + (Math.random() < 0.35 ? 1 : 0), pick(basaltC));
+    }
+  };
+  colRect(-30, -36, 12, 10, 0.28, 2, 12, 3);
+  colRect(-20, -26, -4, 2, 0.22, 4, 18, 4);
+  colRect(-8, -16, 20, 16, 0.18, 2, 11, 4);
+  colRect(14, 2, 34, 22, 0.22, 2, 10, 4);
+  colRect(6, 12, 22, 28, 0.24, 1, 5, 3);
+
+  const blob = (x, y, z, r, c) => { if (r > 0) v.sphere(x, y, z, r, c, "matte"); };
+  blob(-22, 14, -28, 3, pick(stoneC));
+  blob(-14, 23, -19, 3, pick(stoneC));
+  blob(-5, 21, -9, 2, pick(stoneC));
+  blob(6, 11, -5, 3, pick(stoneC));
+  blob(24, 8, 22, 3, pick(stoneC));
+  blob(14, 6, 16, 2, pick(stoneC));
+
+  const grassTurf = (x0, y, z0, x1, z1, prob) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (Math.random() < prob) v.set(x, y, z, pick(grassC), "matte");
+  };
+  const grassTuft = (x0, y, z0, x1, z1, prob) => {
+    for (let x = x0; x <= x1; x++) for (let z = z0; z <= z1; z++) if (Math.random() < prob) v.set(x, y + 1, z, pick(grassC), "matte");
+  };
+
+  grassTurf(-15, 26, -17, -7, -9, 0.7); grassTuft(-15, 26, -17, -7, -9, 0.25);
+  grassTurf(-15, 26, -20, -8, -17, 0.55); grassTuft(-15, 26, -20, -8, -17, 0.2);
+  grassTurf(-22, 18, -30, 4, -28, 0.5); grassTuft(-22, 18, -30, 4, -28, 0.2);
+  grassTurf(-8, 6, 4, 6, 20, 0.5); grassTuft(-8, 6, 4, 6, 20, 0.25);
+  grassTurf(18, 10, 6, 28, 18, 0.35); grassTuft(18, 10, 6, 28, 18, 0.15);
+  grassTurf(9, 5, 9, 17, 13, 0.3); grassTuft(9, 5, 9, 17, 13, 0.15);
+
+  const ellipses = [[-9, -12, 20, 20], [-10, -12, 14, 14], [5, 10, 18, 15], [24, 10, 10, 10], [13, 20, 9, 8]];
+  for (let x = -40; x <= 40; x++) {
+    for (let z = -42; z <= 42; z++) {
+      for (let i = 0; i < ellipses.length; i++) {
+        const e = ellipses[i];
+        const dx = (x - e[0]) / e[2];
+        const dz = (z - e[1]) / e[3];
+        const d = Math.sqrt(dx * dx + dz * dz);
+        if (d > 0.96 && d < 1.22) {
+          if (Math.random() < 0.68) v.set(x, 0, z, foam, "matte");
+          if (Math.random() < 0.16) v.set(x, 1, z, foamLight, "matte");
+          break;
+        }
+      }
+    }
+  }
+
+  const tx = -11, tz = -13;
+  v.cylinder(tx, 26, tz, 5, 1, "#5d564b", "matte");
+  v.cylinder(tx, 27, tz, 5, 2, "#b4a991", "matte");
+  const stripes = ["#f2efe4", "#c83a2c"];
+  for (let s = 0; s < 8; s++) v.cylinder(tx, 29 + s * 3, tz, 4, 3, stripes[s % 2], "matte");
+
+  for (let x = tx - 1; x <= tx + 1; x++) for (let y = 27; y <= 31; y++) for (let z = tz + 2; z <= tz + 5; z++) v.clear(x, y, z);
+  v.box(tx - 2, 26, tz + 4, tx + 2, 26, tz + 5, "#807763", "matte");
+  v.box(tx - 1, 27, tz + 2, tx + 1, 31, tz + 2, "#1f242b", "matte");
+  v.box(tx - 1, 27, tz + 3, tx + 1, 30, tz + 3, pick(woodC), "matte");
+  v.box(tx - 1, 31, tz + 3, tx + 1, 31, tz + 3, wglass, "glass");
+
+  const win = (x, z, y) => { v.set(x, y, z, wglass, "glass"); v.set(x, y + 1, z, wglass, "glass"); };
+  for (let i = 0; i < 3; i++) {
+    const y = 33 + i * 6;
+    win(tx, tz + 4, y);
+    win(tx, tz - 4, y);
+    win(tx - 4, tz, y);
+    win(tx + 4, tz, y);
+  }
+
+  v.cylinder(tx, 53, tz, 7, 1, "#4a515a", "metal");
+  v.cylinder(tx, 53, tz, 5, 1, "#39414b", "metal");
+  const rail = "#2c323a";
+  const pts = [];
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const px = Math.round(tx + Math.cos(a) * 6);
+    const pz = Math.round(tz + Math.sin(a) * 6);
+    pts.push([px, pz]);
+  }
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    v.set(p[0], 54, p[1], rail, "metal");
+    v.set(p[0], 55, p[1], rail, "metal");
+    v.set(p[0], 56, p[1], rail, "metal");
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = pts[i], b = pts[(i + 1) % 16];
+    line(a[0], 56, a[1], b[0], 56, b[1], rail, "metal");
+    line(a[0], 55, a[1], b[0], 55, b[1], rail, "metal");
+  }
+
+  const ly = 54;
+  v.hollowBox(tx - 2, ly, tz - 2, tx + 2, ly + 4, tz + 2, wglass, "glass");
+  const frame = "#20262e";
+  line(tx - 2, ly, tz - 2, tx - 2, ly + 4, tz - 2, frame, "metal");
+  line(tx + 2, ly, tz - 2, tx + 2, ly + 4, tz - 2, frame, "metal");
+  line(tx - 2, ly, tz + 2, tx - 2, ly + 4, tz + 2, frame, "metal");
+  line(tx + 2, ly, tz + 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly + 4, tz - 2, tx + 2, ly + 4, tz - 2, frame, "metal");
+  line(tx - 2, ly + 4, tz + 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly + 4, tz - 2, tx - 2, ly + 4, tz + 2, frame, "metal");
+  line(tx + 2, ly + 4, tz - 2, tx + 2, ly + 4, tz + 2, frame, "metal");
+  line(tx - 2, ly, tz - 2, tx + 2, ly, tz - 2, frame, "metal");
+  line(tx - 2, ly, tz + 2, tx + 2, ly, tz + 2, frame, "metal");
+  line(tx - 2, ly, tz - 2, tx - 2, ly, tz + 2, frame, "metal");
+  line(tx + 2, ly, tz - 2, tx + 2, ly, tz + 2, frame, "metal");
+
+  v.box(tx - 1, ly + 1, tz - 1, tx + 1, ly + 3, tz + 1, "#ffbd55", "emissive");
+  v.sphere(tx, ly + 2, tz, 1, "#fff0b5", "emissive");
+  v.cylinder(tx, ly + 5, tz, 4, 1, "#1f252d", "metal");
+  v.cylinder(tx, ly + 6, tz, 3, 1, "#1f252d", "metal");
+  v.cylinder(tx, ly + 7, tz, 2, 1, "#1f252d", "metal");
+  v.set(tx, ly + 8, tz, "#1f252d", "metal");
+  v.set(tx, ly + 9, tz, "#1f252d", "metal");
+
+  const cx0 = 2, cx1 = 16, cz0 = -6, cz1 = 4;
+  v.box(0, 12, -8, 18, 14, 4, "#a79c86", "matte");
+  grassTurf(0, 14, -8, 18, 4, 0.45); grassTuft(0, 14, -8, 18, 4, 0.18);
+  v.box(cx0, 15, cz0, cx1, 19, cz1, "#c0b198", "matte");
+  const timber = "#6d4c2f";
+  line(cx0, 15, cz0, cx0, 19, cz0, timber, "matte");
+  line(cx1, 15, cz0, cx1, 19, cz0, timber, "matte");
+  line(cx0, 15, cz1, cx0, 19, cz1, timber, "matte");
+  line(cx1, 15, cz1, cx1, 19, cz1, timber, "matte");
+  line(cx0, 19, cz0, cx1, 19, cz0, timber, "matte");
+  line(cx0, 19, cz1, cx1, 19, cz1, timber, "matte");
+  v.box(1, 20, -7, 17, 20, 5, timber, "matte");
+  const roof = pick(roofC);
+  v.box(2, 21, -6, 16, 21, 4, roof, "matte");
+  v.box(3, 22, -5, 15, 22, 3, roof, "matte");
+  v.box(4, 23, -4, 14, 23, 2, roof, "matte");
+  v.box(5, 24, -3, 13, 24, 1, roof, "matte");
+  v.box(6, 25, -2, 12, 25, 0, "#5b3b28", "matte");
+  v.box(7, 22, -3, 9, 26, -1, "#6c7076", "matte");
+  v.box(6, 27, -4, 10, 27, 0, "#5b5f66", "matte");
+
+  v.box(9, 15, 4, 13, 18, 4, timber, "matte");
+  v.box(10, 15, 4, 12, 17, 4, pick(woodC), "matte");
+  v.box(4, 16, 4, 7, 19, 4, timber, "matte");
+  v.box(5, 17, 4, 6, 18, 4, "#ffd37c", "emissive");
+  v.set(16, 17, -1, "#ffd37c", "emissive");
+  v.set(2, 17, 0, "#ffd37c", "emissive");
+
+  const woodPick = pick(woodC);
+  v.box(10, 4, 15, 14, 4, 15, "#6b6254", "matte");
+  v.box(10, 3, 16, 14, 3, 16, "#6b6254", "matte");
+  v.box(10, 2, 16, 16, 2, 40, woodPick, "matte");
+  for (let z = 16; z <= 40; z += 2) v.box(10, 2, z, 16, 2, z, "#5a402a", "matte");
+  v.box(9, 2, 38, 17, 2, 41, woodPick, "matte");
+  for (let i = 0; i < 2; i++) {
+    const x = 10 + i * 6;
+    for (let j = 0; j < 3; j++) {
+      const z = 30 + j * 5;
+      v.box(x, -1, z, x, 2, z, "#4b3522", "matte");
+    }
+  }
+  v.box(9, 3, 41, 9, 4, 41, "#4b3522", "matte");
+  v.box(17, 3, 41, 17, 4, 41, "#4b3522", "matte");
+}
+```

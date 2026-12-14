@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { qualityData, sourceHost } from '../../lib/quality';
+import { galleryData } from '../../lib/gallery';
 
 const { benchmarks, groups } = qualityData();
 
@@ -18,7 +19,15 @@ const listed = [...benchmarks.values()]
 // One chip per category, the biggest first.
 const categoryCount = new Map<string, number>();
 for (const b of listed) categoryCount.set(b.category, (categoryCount.get(b.category) ?? 0) + 1);
+
+// The one benchmark measured here: the capability gallery's voxel builds.
+const gallery = galleryData();
+const galleryCategory = 'Capability gallery';
+const galleryDesc = `one-shot 3d voxel scenes: ${gallery.suite.tasks.map((t) => t.title).join(', ')}`;
+if (gallery.cells.length > 0) categoryCount.set(galleryCategory, 1);
+
 const categories = [...categoryCount].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
+const total = listed.length + (gallery.cells.length > 0 ? 1 : 0);
 ---
 
 <Base
@@ -33,10 +42,12 @@ const categories = [...categoryCount].sort(([a, n], [b, m]) => m - n || a.locale
       <p>
         Every benchmark a publisher reported a score for. Open one to read what it measures, follow its
         source, and see every model's score on it.
+        {gallery.cells.length > 0 && ' One is measured here: the 3D voxel builds of the capability gallery.'}
       </p>
       <ul class="qstats">
-        <li>{listed.length} benchmarks</li>
+        <li>{total} benchmarks</li>
         <li>{categories.length} categories</li>
+        {gallery.cells.length > 0 && <li>1 measured here</li>}
       </ul>
     </header>
 
@@ -86,6 +97,26 @@ const categories = [...categoryCount].sort(([a, n], [b, m]) => m - n || a.locale
         </thead>
         <tbody>
           {
+            gallery.cells.length > 0 && (
+              <tr
+                data-name="3d voxel builds"
+                data-category={galleryCategory}
+                data-models={gallery.models.length}
+                data-search="3D voxel builds capability gallery measured here"
+                data-desc={galleryDesc.toLowerCase()}
+              >
+                <th scope="row">
+                  <a href="/gallery/">3D voxel builds</a> <span class="tag-measured">measured here</span>
+                </th>
+                <td class="bench-category">{galleryCategory}</td>
+                <td class="num">{gallery.models.length}</td>
+                <td class="mono">
+                  <a href="/gallery/">this site</a>
+                </td>
+              </tr>
+            )
+          }
+          {
             listed.map((b) => (
               <tr
                 data-name={b.name.toLowerCase()}
@@ -110,8 +141,8 @@ const categories = [...categoryCount].sort(([a, n], [b, m]) => m - n || a.locale
     </div>
     <p class="qtable-empty" id="bench-empty" hidden>No benchmark matches these filters.</p>
     <p class="qtable-note">
-      Models: how many models and quantized builds have a published score for it. Search also looks in
-      each benchmark's description.
+      Models: how many models and quantized builds have a published score for it (for the voxel builds:
+      how many were run). Search also looks in each benchmark's description.
     </p>
   </div>
 </Base>

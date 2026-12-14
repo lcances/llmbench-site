@@ -50,6 +50,17 @@ export function sameModel(a: string | undefined, b: string | undefined): boolean
   return !!a && !!b && a.toLowerCase() === b.toLowerCase();
 }
 
+/** Articles by the model they measure, keyed in lower case. */
+export function byModel(list: Article[]): Map<string, Article[]> {
+  const out = new Map<string, Article[]>();
+  for (const a of list) {
+    if (!a.data.model) continue;
+    const key = a.data.model.toLowerCase();
+    out.set(key, [...(out.get(key) ?? []), a]);
+  }
+  return out;
+}
+
 export function readingMinutes(body: string | undefined): number {
   const words = (body ?? '').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 230));

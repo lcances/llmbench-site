@@ -1,9 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { formatScore, qualityData, quantLabel, variantRows } from '../../lib/quality';
+import { galleryRowsByRepo, quantName } from '../../lib/gallery';
+import { modelGroups } from '../../lib/models';
 
-const { benchmarks, top, groups } = qualityData();
+const { benchmarks, top } = qualityData();
+// Models with published scores, plus the ones only the gallery ran.
+const groups = modelGroups();
 const topIds = top.map((b) => b.id);
+// Voxel builds from the capability gallery, by the base model's id.
+const gallery = galleryRowsByRepo();
 
 // Search and filter data. A group (a model and its quants) is the unit that
 // shows or hides: its author, the benchmarks any of its models has a score
@@ -58,6 +64,9 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
       <p>
         Scores as the publishers report them, in model cards, papers and blog posts. They are not
         measured here. Click a row to show its quantized builds. Open a model for every score we have.
+        The last column is ours: voxel scenes each model built on our machine for the{' '}
+        <a href="/gallery/">capability gallery</a>. Models we ran there are listed even when we hold no
+        published score for them.
       </p>
       <ul class="qstats">
         {stats.map((s) => <li>{s}</li>)}
@@ -103,6 +112,10 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
         <input type="checkbox" name="quants" />
         <span>Has quantized builds</span>
       </label>
+      <label class="qfilter qfilter-check">
+        <input type="checkbox" name="gallery" />
+        <span>Has voxel builds</span>
+      </label>
       <div class="qfilter-status">
         <span id="models-count" aria-live="polite"></span>
         <button type="reset" class="qfilter-clear" hidden>Clear</button>
@@ -124,15 +137,22 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
                 </th>
               ))
             }
+            <th scope="col">
+              Voxel builds
+              <br />
+              <span class="tag-measured">measured here</span>
+            </th>
           </tr>
         </thead>
         {
           groups.map((g, gi) => {
             const baseRows = variantRows(g.model, topIds);
+            const galleryRows = gallery.get(g.model.id) ?? [];
             return (
               <tbody
                 class="group"
                 data-quants={g.quants.length > 0 ? '' : undefined}
+                data-gallery={galleryRows.length > 0 ? '' : undefined}
                 data-name={g.model.name.toLowerCase()}
                 data-author={g.model.author ?? ''}
                 data-benchmarks={[...groupBenchmarks[gi]].join(' ')}
@@ -168,6 +188,21 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
                       const s = row.cells.get(b.id);
                       return <td class="num">{s ? formatScore(s.score) : <span class="none">—</span>}</td>;
                     })}
+                    <td class="mono">
+                      {i === 0 &&
+                        (galleryRows.length === 0 ? (
+                          <span class="none">—</span>
+                        ) : (
+                          <a
+                            href={`/models/${g.slug}/#gallery`}
+                            title={galleryRows
+                              .map((r) => `${quantName(r.model)}: ${r.delivered} of ${r.builds.length} ran clean`)
+                              .join(', ')}
+                          >
+                            {galleryRows.map((r) => `${r.delivered}/${r.builds.length}`).join(' · ')}
+                          </a>
+                        ))}
+                    </td>
                   </tr>
                 ))}
                 {g.quants.flatMap((q) =>
@@ -183,6 +218,7 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
                         const s = row.cells.get(b.id);
                         return <td class="num">{s ? formatScore(s.score) : <span class="none">—</span>}</td>;
                       })}
+                      <td />
                     </tr>
                   )),
                 )}
@@ -196,7 +232,9 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
     <p class="qtable-note">
       Columns: the {top.length} benchmarks with scores for the most models. A model with scores under
       several settings (reasoning on/off, effort level, shots) gets one row per setting; sorting by a
-      benchmark uses its best one. Models without a score for that benchmark go last.
+      benchmark uses its best one. Models without a score for that benchmark go last. Voxel builds: scenes
+      that ran clean out of scenes attempted, one attempt each, so not a score; a model run at two quants
+      shows both.
       <a href="/benchmarks/">What each benchmark measures</a>.
     </p>
   </div>
@@ -269,6 +307,7 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
     author: body.dataset.author ?? '',
     benchmarks: new Set((body.dataset.benchmarks ?? '').split(' ')),
     hasQuants: body.dataset.quants !== undefined,
+    hasGallery: body.dataset.gallery !== undefined,
   }));
 
   function setOpen(body: HTMLElement, open: boolean) {
@@ -283,6 +322,7 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
     const author = String(data.get('author') ?? '');
     const benchmark = String(data.get('benchmark') ?? '');
     const quantsOnly = data.get('quants') !== null;
+    const galleryOnly = data.get('gallery') !== null;
 
     let shown = 0;
     for (const g of index) {
@@ -291,6 +331,7 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
         (!author || g.author === author) &&
         (!benchmark || g.benchmarks.has(benchmark)) &&
         (!quantsOnly || g.hasQuants) &&
+        (!galleryOnly || g.hasGallery) &&
         terms.every((term) => {
           if (matches(term, g.base)) return true;
           if (g.hasQuants && matches(term, g.quants)) return (viaQuant = true);
@@ -308,7 +349,7 @@ function best(rows: ReturnType<typeof variantRows>, i: number): string | undefin
       }
     }
 
-    const active = terms.length > 0 || author !== '' || benchmark !== '' || quantsOnly;
+    const active = terms.length > 0 || author !== '' || benchmark !== '' || quantsOnly || galleryOnly;
     if (count) count.textContent = active ? `${shown} of ${index.length} base models` : `${index.length} base models`;
     if (empty) empty.hidden = shown > 0;
     if (clear) clear.hidden = !active;

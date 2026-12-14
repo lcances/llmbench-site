@@ -5,7 +5,7 @@ interface Props {
   title: string;
   description: string;
   image?: string;
-  current?: 'articles' | 'setups' | 'families' | 'models' | 'benchmarks';
+  current?: 'articles' | 'setups' | 'families' | 'models' | 'benchmarks' | 'gallery';
 }
 
 const { title, description, image, current } = Astro.props;
@@ -48,6 +48,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
           <a href="/families/" aria-current={current === 'families' ? 'page' : undefined}>Families</a>
           <a href="/models/" aria-current={current === 'models' ? 'page' : undefined}>Models</a>
           <a href="/benchmarks/" aria-current={current === 'benchmarks' ? 'page' : undefined}>Benchmarks</a>
+          <a href="/gallery/" aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>
           <a href="/rss.xml">RSS</a>
         </nav>
       </div>

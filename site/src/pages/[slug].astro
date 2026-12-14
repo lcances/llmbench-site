@@ -10,6 +10,15 @@ import {
   setupSlug,
   type Article,
 } from '../lib/articles';
+import {
+  cellHref,
+  galleryAssetUrl,
+  galleryData,
+  galleryRowsByRepo,
+  hardwareLine,
+  outcome,
+  quantName,
+} from '../lib/gallery';
 
 export async function getStaticPaths() {
   const list = await allArticles();
@@ -31,6 +40,10 @@ const family = series ? list.filter((a) => a.data.series === series).reverse() :
 const twins = setup
   ? list.filter((a) => a.data.setup && a.data.setup !== setup && sameModel(a.data.model, model))
   : [];
+// What the same model built in the capability gallery, one row per quant it ran at.
+const galleryRows = [...galleryRowsByRepo(galleryData()).values()]
+  .flat()
+  .filter((row) => sameModel(row.model.label, model));
 ---
 
 <Base title={title} description={description} image={cover?.src}>
@@ -54,6 +67,55 @@ const twins = setup
       <div class="prose">
         <Content />
       </div>
+      {galleryRows.length > 0 && (
+        <section class="article-gallery" aria-label="Voxel builds by this model">
+          <div class="kicker">
+            <span class="tag-measured">Also measured here</span>
+          </div>
+          <h2>What {model} built in the capability gallery</h2>
+          <p>
+            We asked it once to write the code of {galleryRows[0].builds.length} voxel scenes and ran it
+            out of the box. A label says whether the code ran, not whether the scene looks right, and
+            with one attempt it is not a score. <a href="/gallery/#method">How to read this</a>.
+          </p>
+          {galleryRows.map((row) => (
+            <div class="mgallery-row">
+              <p class="mgallery-head">
+                <strong>
+                  {row.delivered} of {row.builds.length} ran clean
+                </strong>
+                <span>{[quantName(row.model), hardwareLine(row.model)].filter(Boolean).join(' · ')}</span>
+              </p>
+              <ul class="mgallery-strip">
+                {row.builds.map(({ task, cell }) => {
+                  const thumb = galleryAssetUrl(cell.assets.thumb);
+                  const o = outcome(cell);
+                  return (
+                    <li>
+                      <a class="gallery-card" href={cellHref(cell)}>
+                        {thumb ? (
+                          <img
+                            class="gallery-thumb"
+                            src={thumb}
+                            alt={`${task.title}: ${o.label.toLowerCase()}`}
+                            width="380"
+                            height="240"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div class="gallery-no-thumb">nothing to show</div>
+                        )}
+                        <span class="mgallery-title">{task.title}</span>
+                        <span class={`gbadge o-${o.key}`}>{o.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
       {devto && (
         <p class="article-foot">
           A shorter version of this article is on <a href={devto}>dev.to</a>.

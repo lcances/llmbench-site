@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>qwen3.5-2b — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const seed = Math.random() * 1000000;\n  const seedShuffled = Math.random().toString(36).substring(0, 6);\n\n  // Sea foam\n  v.set(-300, -310, -600, '#f5e6c8', '#f5e6c8');\n  v.set(-300, -310, -590, '#e8cfa8', '#e8cfa8');\n\n  // Ocean (glass blue teal)\n  v.box(-60, -32, -60, 60, -28, -60, '#dceaf5', 'glass');\n  v.box(-60, -32, -60, 60, -28, -55, '#dceaf5', 'glass');\n\n  // Ocean foam waves\n  v.box(59, -31, -63, 64, 26, -63, '#f5e6c8', '#f5e6c8');\n  v.clear(59, -31, -60, 64, 27, -63, '#e0d5c8');\n\n  // Rocky cliff left - darker, craggy\n  v.box(-70, -30, -68, 60, 45, -68, '#555555', '#444');\n  v.clear(-69, -29, -68, 61, 46, -68, '#999999', '#111');\n\n  // Rocky cliff top peaks\n  v.box(-45, -29, -68, 56, 48, -68, '#aaa', '#444');\n  v.box(-45, -29, -67, 56, 47, -67, '#999', '#222');\n  v.box(-70, -29, -68, 60, 49, -68, '#bbb', '#000');\n\n  // Lighthouse tower base\n  v.box(-65, 3, -64, 69, 50, -64, '#cc3322', '#cc3322');\n\n  // Striped lighthouse\n  for (let i = 0; i <= 30; i += 4) {\n    v.set(-62 + i, 3, -64, 69, 50, -64, '#ffffff', '#cc3322');\n    v.set(-62 - i, 3, -64, 69, 50, -64, '#ffffff', '#cc3322');\n  }\n  v.set(-62, 3, -64, 69, 50, -64, '#cc3322', '#cc3322');\n  v.set(-64, 3, -64, 69, 50, -64, '#cc3322', '#cc3322');\n\n  // Lantern\n  v.box(-60, 12, -60, 102, 27, -60, '#ffffff', '#33231a');\n  v.set(-60, 12, -60, 102, 27, -60, '#cc220b', '#cc220b');\n  v.set(-61, 12, -61, 102, 28, -61, '#cf0b09', '#cf0b09');\n\n  // Beacon core - emissive\n  v.set(-60, 12, -60, 102, 27, -60, '#ffaa00', '#ffaa00');\n  v.box(-67, -33, -67, 28, -35, -68, '#ff8000', '#ff8000');\n  v.clear(-61, -33, -67, 29, -32, -68, '#ffaa00', '#ffaa00');\n\n  // Keeper's cottage\n  v.box(-40, -45, -90, 58, 55, -90, '#8b9388', '#8b9388');\n\n  // Cottage wall details\n  v.set(-45, -15, -88, 52, 55, -88, '#70757a', '#70757a');\n  v.clear(-45, -18, -88, 58, 60, -88, '#8b4513', '#8b4513');\n\n  // Cottage roof\n  v.box(-50, -89, -96, 52, 72, -96, '#8b9388', '#8b9388');\n\n  // Cottage window - light\n  v.box(-43, -28, -90, 52, 28, -90, '#ffecd2', '#ffecd2');\n\n  // Gate/jetty wood\n  v.set(-52, -88, -88, 52, 66, -88, '#8b7355', '#8b7355');\n  v.clear(-70, -88, -85, 66, 68, -85, '#8b7355', '#8b7355');\n\n  // Jetty railing\n  for (let i = -33; i <= 33; i += 2) {\n    v.set(-87, -90, -83 + i, 60, 62, -83 + i, '#8b7355', '#8b7355');\n    v.set(-87, -90, -83 - i, 60, 62, -83 - i, '#8b7355', '#8b7355');\n  }\n\n  // Cliff edges\n  v.box(-80, -32, -65, 65, 58, -65, '#555555', '#444');\n\n  // Add organic detail with seeded randomness\n  for (let i = 0; i < 2000; i++) {\n    if (Math.random() < 0.2) {\n      v.clear(-64 + Math.floor(Math.random() * 40), 0, -80 + Math.floor(Math.random() * 40), 60, 20, Math.random() * 100, '#cccccc');\n    }\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

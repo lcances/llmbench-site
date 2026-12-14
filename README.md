@@ -29,7 +29,15 @@ How content gets here:
   quant, built from `site/data/benchmarks.sqlite`, a copy of the private
   benchmark repo's `results/quality/benchmarks.sqlite`. To refresh it, copy the
   file over and push; the `site` workflow rebuilds the pages.
-- `templates/` holds the writing app's series templates.
+- `/gallery/` renders the 3D Voxel capability gallery (5 scenes across the local
+  model ladder, with sandboxed Three.js viewers, 4-angle contact sheets, raw
+  outputs, and wall-socket energy cost), built from `site/public/gallery/`. To
+  refresh it from the benchmark repo's `gallery stage --dry-run` output, run
+  `npm run sync:gallery` in `site/`: it copies the export, converts the
+  screenshots to WebP and writes a cropped thumbnail per build. A model's builds
+  also show on its `/models/` page (a model the gallery ran gets a page even
+  with no published score), in the models table marked "measured here", under
+  its speed articles, and as one row of `/benchmarks/`.
 
 ## About the authoring
 

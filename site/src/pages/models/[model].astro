@@ -8,9 +8,20 @@ import {
   type Group,
   type Model,
 } from '../../lib/quality';
+import { allArticles, byModel } from '../../lib/articles';
+import {
+  cellHref,
+  galleryAssetUrl,
+  galleryRowsByRepo,
+  outcome,
+  outcomeDetail,
+  quantName,
+  runtimeName,
+} from '../../lib/gallery';
+import { modelGroups } from '../../lib/models';
 
 export function getStaticPaths() {
-  return qualityData().groups.map((group) => ({ params: { model: group.slug }, props: { group } }));
+  return modelGroups().map((group) => ({ params: { model: group.slug }, props: { group } }));
 }
 
 interface Props {
@@ -43,24 +54,53 @@ function facts(m: Model): [string, string][] {
 
 const hf = (repo: string) => `https://huggingface.co/${repo}`;
 const scoreCount = models.reduce((n, m) => n + m.scores.length, 0);
+
+// Voxel builds of this model in the capability gallery, one row per quant run.
+const galleryRows = galleryRowsByRepo().get(group.model.id) ?? [];
+const galleryBuilds = galleryRows.reduce((n, r) => n + r.builds.length, 0);
+const galleryDelivered = galleryRows.reduce((n, r) => n + r.delivered, 0);
+// Speed articles about the same model, found by the name the gallery row carries.
+const articles = byModel(await allArticles());
+const speedArticles = [...new Set(galleryRows.flatMap((r) => articles.get(r.model.label.toLowerCase()) ?? []))];
 ---
 
 <Base
   title={group.model.name}
-  description={`Every published quality score for ${group.model.name} and its quantized builds.`}
+  description={
+    models.length > 0
+      ? `Every published quality score for ${group.model.name} and its quantized builds.`
+      : `${group.model.name}: the voxel scenes it built in our capability gallery.`
+  }
   current="models"
 >
   <div class="wrap">
     <header class="page-head">
       <div class="kicker"><a href="/models/">Models</a>{group.model.author && ` / ${group.model.author}`}</div>
       <h1>{group.model.name}</h1>
-      <p>
-        {scoreCount} published score{scoreCount === 1 ? '' : 's'} across {models.length} build{
-          models.length === 1 ? '' : 's'
-        }, as reported by their publishers. Not measured here.
-      </p>
       {
-        !group.model.inDatabase && (
+        models.length > 0 ? (
+          <p>
+            {scoreCount} published score{scoreCount === 1 ? '' : 's'} across {models.length} build{
+              models.length === 1 ? '' : 's'
+            }, as reported by their publishers. Not measured here.
+          </p>
+        ) : (
+          <p>
+            We hold no published score for <a href={hf(group.model.id)}>{group.model.id}</a> yet. What we
+            have is what we measured.
+          </p>
+        )
+      }
+      {
+        galleryRows.length > 0 && (
+          <p>
+            Measured here: <a href="#gallery">{galleryDelivered} of {galleryBuilds} voxel builds ran clean</a>, one
+            attempt each.
+          </p>
+        )
+      }
+      {
+        !group.model.inDatabase && models.length > 0 && (
           <p>
             The base model, <a href={hf(group.model.id)}>{group.model.id}</a>, is not in the
             database; only its quantized builds are.
@@ -69,7 +109,77 @@ const scoreCount = models.reduce((n, m) => n + m.scores.length, 0);
       }
     </header>
 
-    <section class="qsection">
+    {
+      galleryRows.length > 0 && (
+        <section class="qsection" id="gallery">
+          <div class="kicker">
+            <span class="tag-measured">Measured here</span>
+          </div>
+          <h2>3D voxel builds</h2>
+          <p class="qsection-lede">
+            The model was asked once to write the code of each scene, and we ran it out of the box on our
+            machine. A label says whether the code ran, not whether the scene looks right, and with one
+            attempt it is not a score. <a href="/gallery/#method">How to read this</a>.
+          </p>
+          {speedArticles.length > 0 && (
+            <p class="qsection-lede">
+              Speed of this model on our machine:{' '}
+              {speedArticles.map((a, i) => (
+                <>
+                  {i > 0 && ', '}
+                  <a href={`/${a.id}/`}>{a.data.setup ?? a.data.title}</a>
+                </>
+              ))}
+              .
+            </p>
+          )}
+          {galleryRows.map((row) => (
+            <div class="mgallery-row">
+              <p class="mgallery-head">
+                <strong>
+                  {row.delivered} of {row.builds.length} ran clean
+                </strong>
+                <span>{[quantName(row.model), runtimeName(row.model)].filter(Boolean).join(' · ')}</span>
+              </p>
+              <ul class="mgallery-strip">
+                {row.builds.map(({ task, cell }) => {
+                  const thumb = galleryAssetUrl(cell.assets.thumb);
+                  const o = outcome(cell);
+                  const detail = outcomeDetail(cell);
+                  return (
+                    <li>
+                      <a class="gallery-card" href={cellHref(cell)}>
+                        {thumb ? (
+                          <img
+                            class="gallery-thumb"
+                            src={thumb}
+                            alt={`${task.title}: ${o.label.toLowerCase()}`}
+                            width="380"
+                            height="240"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div class="gallery-no-thumb">nothing to show</div>
+                        )}
+                        <span class="mgallery-title">{task.title}</span>
+                        <span class={`gbadge o-${o.key}`}>{o.label}</span>
+                        {detail && (
+                          <span class="gallery-cell-detail" title={detail}>
+                            {detail}
+                          </span>
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    <section class="qsection" hidden={models.length === 0}>
       <h2>All scores side by side</h2>
       {
         matrix.length === 0 ? (

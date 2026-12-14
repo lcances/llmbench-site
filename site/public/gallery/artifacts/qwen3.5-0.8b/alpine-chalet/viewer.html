@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>qwen3.5-0.8b — Alpine Snow Chalet</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"{\n  \"description\": \"13x13x13 grid terrain and chalet diorama\",\n  \"dimensions\": \"32x32x24 (x,y,z order with y=0 ground)\",\n  \"build_info\": {\n    \"voxel_type\": \"all\",\n    \"material\": \"matte\",\n    \"build_method\": \"mixin_add_one\",\n    \"grid_size\": 13x13x13\n  },\n  \"materials\": {\n    \"snow_terrain\": { \"x\": 0, \"y\": 0, \"z\": 0 },\n    \"snow_floor\": { \"x\": 0, \"y\": 1, \"z\": 0 },\n    \"stone_ventilation\": { \"x\": 0, \"y\": 0, \"z\": 100 }\n  },\n  \"building\": {\n    \"stone_chalet\": { \"x\": 1, \"y\": 0, \"z\": 100 }\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>
