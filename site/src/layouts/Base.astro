@@ -6,9 +6,10 @@ interface Props {
   description: string;
   image?: string;
   current?: 'articles' | 'setups' | 'families' | 'models' | 'benchmarks' | 'gallery';
+  noindex?: boolean;
 }
 
-const { title, description, image, current } = Astro.props;
+const { title, description, image, current, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === 'Auralis Lab Bench' ? title : `${title} — Auralis Lab Bench`;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
@@ -21,6 +22,7 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Auralis Lab Bench" href="/rss.xml" />
