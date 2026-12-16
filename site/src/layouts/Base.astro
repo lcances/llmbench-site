@@ -7,12 +7,28 @@ interface Props {
   image?: string;
   current?: 'articles' | 'setups' | 'families' | 'models' | 'benchmarks' | 'gallery';
   noindex?: boolean;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description, image, current, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  image,
+  current,
+  noindex = false,
+  ogType = 'website',
+  publishedTime,
+  jsonLd,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const pageTitle = title === 'Auralis Lab Bench' ? title : `${title} — Auralis Lab Bench`;
 const ogImage = image ? new URL(image, Astro.site).href : undefined;
+const hasJsonLd = Array.isArray(jsonLd) ? jsonLd.length > 0 : Boolean(jsonLd);
+const serializedJsonLd = hasJsonLd
+  ? JSON.stringify(jsonLd).replace(/</g, '\\u003c')
+  : undefined;
 ---
 
 <!doctype html>
@@ -27,12 +43,15 @@ const ogImage = image ? new URL(image, Astro.site).href : undefined;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Auralis Lab Bench" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Auralis Lab Bench" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    {serializedJsonLd && <script type="application/ld+json" set:html={serializedJsonLd} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

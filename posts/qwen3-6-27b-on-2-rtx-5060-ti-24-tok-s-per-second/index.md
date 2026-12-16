@@ -5,6 +5,7 @@ tags: [ai, llm, selfhosted, qwen]
 cover: "images/cover.png"
 issue: "9401b652-ea28-4721-b1ad-54bea821de02"
 published_at: "2026-12-01T16:49:00+01:00"
+canonical_url: "https://bench.auralis-lab.com/qwen3-6-27b-on-two-geforce-rtx-5060-ti-260k-tokens-with-a-compressed-cache/"
 ---
 
 It takes **19.5 s** for Qwen3.6-27b to begin responding to a request, then it generates text **4.5 times faster** than a person can read. This means that hand it a 100-page book and it starts answering after 19.5 seconds, then writes 4.5 times faster than you can read. Qwen3.6-27b is a sizable language model, falling into the category where models begin to show interesting capabilities for analysis and general knowledge. It runs on a computer with two NVIDIA GeForce RTX 5060 Ti cards working together.

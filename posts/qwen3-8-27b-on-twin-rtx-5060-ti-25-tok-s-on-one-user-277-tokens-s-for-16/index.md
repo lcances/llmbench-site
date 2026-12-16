@@ -5,6 +5,7 @@ tags: [ai, llm, selfhosted, ollama]
 cover: "images/cover.png"
 issue: "ee735d8b-a7db-442d-ac75-2f2f341f1723"
 published_at: "2026-12-07T16:05:00+01:00"
+canonical_url: "https://bench.auralis-lab.com/qwen3-8-27b-on-twin-rtx-5060-ti-16-gb-229k-token-context-at-13-2-tok-s/"
 ---
 
 Qwen3-8-27B is a 27-billion parameter dense model aimed at analysis and broad knowledge tasks. It runs on two RTX 5060 Ti cards with all 16 GB VRAM used on the busier card.

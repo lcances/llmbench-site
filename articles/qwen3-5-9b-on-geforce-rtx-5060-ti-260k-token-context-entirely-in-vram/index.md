@@ -1,6 +1,6 @@
 ---
 title: "qwen3.5-9b on GeForce RTX 5060 Ti: 260k-token context entirely in VRAM"
-description: "qwen3.5-9b on GeForce RTX 5060 Ti: 260k-token context entirely in VRAM"
+description: "Single RTX 5060 Ti benchmarks across llama.cpp, Ollama, and vLLM: 71 tok/s decode, 164 ms TTFT, 529 tok/s for 16 users, and 0.90 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "e51c6d7d-8cb6-4b1e-ad73-aba3ce6481ec"

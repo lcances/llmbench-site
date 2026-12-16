@@ -5,6 +5,7 @@ tags: [ai, llm, benchmark, devops]
 cover: "images/cover.png"
 issue: "8c66f585-f630-4988-966c-909122606245"
 published_at: "2026-11-19T14:54:00+01:00"
+canonical_url: "https://bench.auralis-lab.com/qwen3-5-9b-on-geforce-rtx-5060-ti-260k-token-context-entirely-in-vram/"
 ---
 
 Qwen3.5-9B writes **71** tokens per second on a short prompt, with the first word appearing after **164** ms. Hand it a 100-page book and it starts answering after 10 s, then writes 13 times faster than you can read. It is a 9-billion-parameter language model, just below the medium-size range where analysis and general knowledge start to become more compelling. It holds 260k tokens of context using 15 GB of the card’s 16 GB.

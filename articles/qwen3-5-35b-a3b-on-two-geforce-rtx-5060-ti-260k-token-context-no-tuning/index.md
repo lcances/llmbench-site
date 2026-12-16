@@ -1,6 +1,6 @@
 ---
 title: "qwen3.5-35b-a3b on two GeForce RTX 5060 Ti: 260k-token context, no tuning"
-description: "qwen3.5-35b-a3b on two GeForce RTX 5060 Ti: 260k-token context, no tuning"
+description: "Dual RTX 5060 Ti results across llama.cpp, Ollama, and vLLM: 110 tok/s decode, 87 ms TTFT, 740 tok/s for 16 users, and 0.66 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "d926e06f-617f-42b7-93fa-3ffcebf666cd"

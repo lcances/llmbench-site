@@ -4,6 +4,7 @@ description: "qwen3.5-4b on a 16 GB RTX 5060 Ti: 823 tokens per second for 16 us
 tags: [ai, llm, benchmark, devops]
 cover: "images/cover.png"
 issue: "620ca8f6-006f-4b84-a09b-828f149dea6f"
+canonical_url: "https://bench.auralis-lab.com/qwen3-5-4b-on-a-16-gb-rtx-5060-ti-260k-token-context-in-12-gb/"
 ---
 
 qwen3.5-4b is a 4-billion-parameter language model in the small (<8B) class. On the test machine it generates text **21 times faster than you can read**, even with a 100-page book in the prompt. Models at that size can be interesting to run on mobile or at the edge.

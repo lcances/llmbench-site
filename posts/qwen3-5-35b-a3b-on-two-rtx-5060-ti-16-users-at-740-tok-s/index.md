@@ -5,6 +5,7 @@ tags: [ai, llm, selfhosted, gpu]
 cover: "images/cover.png"
 issue: "69d18663-a787-408a-a666-f45c7f998813"
 published_at: "2026-11-26T16:15:00+01:00"
+canonical_url: "https://bench.auralis-lab.com/qwen3-5-35b-a3b-on-two-geforce-rtx-5060-ti-260k-token-context-no-tuning/"
 ---
 
 Using stock llama.cpp, qwen3.5-35b-a3b produces its first word **187 ms** after a short prompt and writes **110 tokens per second**. Hand it a 100-page book and it starts answering after 7.7 s, then writes 21 times faster than you can read. qwen3.5-35b-a3b is a dense medium mixture-of-experts model, making it interesting for VRAM-constrained systems and specialized work. It runs on a computer with two NVIDIA GeForce RTX 5060 Ti cards working together, the busiest card using about 15 GB of 16 GB VRAM. It holds a 260k-token context; electricity use for the whole computer is 0.66 kWh per 1M generated tokens.

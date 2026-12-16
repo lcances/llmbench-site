@@ -1,6 +1,6 @@
 ---
 title: "qwen3.6-35b-a3b on RTX 5060 Ti duo: 262k-token chat at 46 tok/s still under 15.4 GB"
-description: "qwen3.6-35b-a3b on RTX 5060 Ti duo: 262k-token chat at 46 tok/s still under 15.4 GB"
+description: "Dual RTX 5060 Ti results across llama.cpp, Ollama, and vLLM: 112 tok/s short-prompt decode, 85 ms TTFT, 761 tok/s for 16 users, 0.65 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "807050f5-3cfa-489d-950c-3931d7e90f60"

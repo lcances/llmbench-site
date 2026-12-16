@@ -1,6 +1,6 @@
 ---
 title: "qwen3.6-27b on two GeForce RTX 5060 Ti: 260k tokens with a compressed cache"
-description: "qwen3.6-27b on two GeForce RTX 5060 Ti: 260k tokens with a compressed cache"
+description: "Dual RTX 5060 Ti benchmarks across llama.cpp, Ollama, and vLLM: 24 tok/s decode, 260k context (15 GB q8_0), 278 tok/s for 16 users, 2.6 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "1edcf756-94e5-483d-bc24-6d32def21f30"

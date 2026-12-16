@@ -1,6 +1,6 @@
 ---
 title: "Qwen3.8-27B on twin RTX 5060 Ti 16 GB: 229k-token context at 13.2 tok/s"
-description: "Qwen3.8-27B on twin RTX 5060 Ti 16 GB: 229k-token context at 13.2 tok/s"
+description: "Twin RTX 5060 Ti benchmarks across llama.cpp, Ollama, and vLLM: 24.8 tok/s decode, 379 ms TTFT, 277 tok/s for 16 users, and 2.63 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "0e02c506-9ad6-4810-b963-cbd10a591179"

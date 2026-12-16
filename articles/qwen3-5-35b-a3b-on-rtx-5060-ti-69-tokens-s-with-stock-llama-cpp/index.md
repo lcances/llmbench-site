@@ -1,6 +1,6 @@
 ---
 title: "qwen3.5-35b-a3b on RTX 5060 Ti: 69 tokens/s with stock llama.cpp"
-description: "qwen3.5-35b-a3b on RTX 5060 Ti: 69 tokens/s with stock llama.cpp"
+description: "Single RTX 5060 Ti benchmarks (llama.cpp vs Ollama): 69–70 tok/s decode, 631 ms TTFT, 31k context in 16 GB VRAM, and 0.84 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "4ae22727-bd3a-4788-958e-3e1f2f3947be"
