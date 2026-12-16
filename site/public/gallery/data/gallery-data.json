@@ -9377,25 +9377,615 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/qwen4-35b-a3b/alpine-chalet/viewport.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/qwen4-35b-a3b/alpine-chalet/angle-back.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/qwen4-35b-a3b/alpine-chalet/angle-side.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/qwen4-35b-a3b/alpine-chalet/angle-top.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/qwen4-35b-a3b/alpine-chalet/viewer.html",
-    "full": "shots/qwen4-35b-a3b/alpine-chalet/viewport.webp",
-    "raw": "artifacts/qwen4-35b-a3b/alpine-chalet/raw.txt",
-    "thumb": "shots/qwen4-35b-a3b/alpine-chalet/thumb.webp"
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-MXFP8/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 185.395,
+    "energy": {
+     "basis": "wall",
+     "j": 61017.8,
+     "kwh": 0.016949389
+    },
+    "tokens_in": 1258,
+    "tokens_out": 26211,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 67,
+      "glass": 134,
+      "matte": 35159,
+      "metal": 7
+     },
+     "span": [
+      81,
+      98,
+      81
+     ],
+     "unique_colors": 28,
+     "voxels": 35367
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.962207,
+    "unique_quantized_colors": 89,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       40,
+       93,
+       40
+      ],
+      "min": [
+       -40,
+       -4,
+       -40
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 67,
+      "glass": 134,
+      "matte": 35159,
+      "metal": 7
+     },
+     "span": [
+      81,
+      98,
+      81
+     ],
+     "unique_colors": 28,
+     "voxels": 35367
+    }
+   },
+   "finish_reason": "stop",
+   "model": "qwen4-35b-a3b@basalt-MXFP8",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 16763,
+     "thinking_chars": 48442
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-MXFP8/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 337.454,
+    "energy": {
+     "basis": "wall",
+     "j": 113278.2,
+     "kwh": 0.031466167
+    },
+    "tokens_in": 1245,
+    "tokens_out": 45949,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 23,
+      "glass": 42205,
+      "matte": 20088,
+      "metal": 369
+     },
+     "span": [
+      125,
+      66,
+      125
+     ],
+     "unique_colors": 701,
+     "voxels": 62685
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.909269,
+    "unique_quantized_colors": 121,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       62,
+       63,
+       62
+      ],
+      "min": [
+       -62,
+       -2,
+       -62
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 23,
+      "glass": 42205,
+      "matte": 20088,
+      "metal": 369
+     },
+     "span": [
+      125,
+      66,
+      125
+     ],
+     "unique_colors": 701,
+     "voxels": 62685
+    }
+   },
+   "finish_reason": "stop",
+   "model": "qwen4-35b-a3b@basalt-MXFP8",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 16913,
+     "thinking_chars": 100107
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-MXFP8/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 210.908,
+    "energy": {
+     "basis": "wall",
+     "j": 70282.8,
+     "kwh": 0.019523
+    },
+    "tokens_in": 1257,
+    "tokens_out": 27963,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 31,
+      "glass": 48,
+      "matte": 19688,
+      "metal": 6715
+     },
+     "span": [
+      69,
+      67,
+      113
+     ],
+     "unique_colors": 51,
+     "voxels": 26482
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.910244,
+    "unique_quantized_colors": 114,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       34,
+       65,
+       54
+      ],
+      "min": [
+       -34,
+       -1,
+       -58
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 31,
+      "glass": 48,
+      "matte": 19688,
+      "metal": 6715
+     },
+     "span": [
+      69,
+      67,
+      113
+     ],
+     "unique_colors": 51,
+     "voxels": 26482
+    }
+   },
+   "finish_reason": "stop",
+   "model": "qwen4-35b-a3b@basalt-MXFP8",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 10935,
+     "thinking_chars": 60710
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-MXFP8/windmill-island/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-MXFP8/windmill-island/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-MXFP8/windmill-island/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-MXFP8/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 164.944,
+    "energy": {
+     "basis": "wall",
+     "j": 55748.6,
+     "kwh": 0.015485722
+    },
+    "tokens_in": 1251,
+    "tokens_out": 22812,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 26,
+      "glass": 146,
+      "matte": 33122,
+      "metal": 7
+     },
+     "span": [
+      75,
+      61,
+      68
+     ],
+     "unique_colors": 42,
+     "voxels": 33301
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.929049,
+    "unique_quantized_colors": 161,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       40,
+       40,
+       34
+      ],
+      "min": [
+       -34,
+       -20,
+       -33
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 26,
+      "glass": 146,
+      "matte": 33122,
+      "metal": 7
+     },
+     "span": [
+      75,
+      61,
+      68
+     ],
+     "unique_colors": 42,
+     "voxels": 33301
+    }
+   },
+   "finish_reason": "stop",
+   "model": "qwen4-35b-a3b@basalt-MXFP8",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 10634,
+     "thinking_chars": 51630
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-MXFP8/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 200.018,
+    "energy": {
+     "basis": "wall",
+     "j": 66682.4,
+     "kwh": 0.018522889
+    },
+    "tokens_in": 1239,
+    "tokens_out": 28022,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 2823,
+      "glass": 0,
+      "matte": 35408,
+      "metal": 0
+     },
+     "span": [
+      97,
+      91,
+      96
+     ],
+     "unique_colors": 51,
+     "voxels": 38231
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.919967,
+    "unique_quantized_colors": 131,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       47,
+       89,
+       61
+      ],
+      "min": [
+       -49,
+       -1,
+       -34
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 2823,
+      "glass": 0,
+      "matte": 35408,
+      "metal": 0
+     },
+     "span": [
+      97,
+      91,
+      96
+     ],
+     "unique_colors": 51,
+     "voxels": 38231
+    }
+   },
+   "finish_reason": "stop",
+   "model": "qwen4-35b-a3b@basalt-MXFP8",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 16003,
+     "thinking_chars": 53894
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-NVFP4/alpine-chalet/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -9476,7 +10066,7 @@
     }
    },
    "finish_reason": "stop",
-   "model": "qwen4-35b-a3b",
+   "model": "qwen4-35b-a3b@basalt-NVFP4",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -9495,25 +10085,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/qwen4-35b-a3b/lighthouse-cliff/viewport.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/qwen4-35b-a3b/lighthouse-cliff/angle-back.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/qwen4-35b-a3b/lighthouse-cliff/angle-side.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/qwen4-35b-a3b/lighthouse-cliff/angle-top.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/qwen4-35b-a3b/lighthouse-cliff/viewer.html",
-    "full": "shots/qwen4-35b-a3b/lighthouse-cliff/viewport.webp",
-    "raw": "artifacts/qwen4-35b-a3b/lighthouse-cliff/raw.txt",
-    "thumb": "shots/qwen4-35b-a3b/lighthouse-cliff/thumb.webp"
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-NVFP4/lighthouse-cliff/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -9594,7 +10184,7 @@
     }
    },
    "finish_reason": "stop",
-   "model": "qwen4-35b-a3b",
+   "model": "qwen4-35b-a3b@basalt-NVFP4",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -9613,25 +10203,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/qwen4-35b-a3b/steam-locomotive/viewport.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/qwen4-35b-a3b/steam-locomotive/angle-back.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/qwen4-35b-a3b/steam-locomotive/angle-side.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/qwen4-35b-a3b/steam-locomotive/angle-top.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/qwen4-35b-a3b/steam-locomotive/viewer.html",
-    "full": "shots/qwen4-35b-a3b/steam-locomotive/viewport.webp",
-    "raw": "artifacts/qwen4-35b-a3b/steam-locomotive/raw.txt",
-    "thumb": "shots/qwen4-35b-a3b/steam-locomotive/thumb.webp"
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-NVFP4/steam-locomotive/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -9712,7 +10302,7 @@
     }
    },
    "finish_reason": "stop",
-   "model": "qwen4-35b-a3b",
+   "model": "qwen4-35b-a3b@basalt-NVFP4",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -9731,25 +10321,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/qwen4-35b-a3b/windmill-island/viewport.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/windmill-island/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/qwen4-35b-a3b/windmill-island/angle-back.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/windmill-island/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/qwen4-35b-a3b/windmill-island/angle-side.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/windmill-island/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/qwen4-35b-a3b/windmill-island/angle-top.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/windmill-island/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/qwen4-35b-a3b/windmill-island/viewer.html",
-    "full": "shots/qwen4-35b-a3b/windmill-island/viewport.webp",
-    "raw": "artifacts/qwen4-35b-a3b/windmill-island/raw.txt",
-    "thumb": "shots/qwen4-35b-a3b/windmill-island/thumb.webp"
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-NVFP4/windmill-island/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-NVFP4/windmill-island/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-NVFP4/windmill-island/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-NVFP4/windmill-island/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -9830,7 +10420,7 @@
     }
    },
    "finish_reason": "stop",
-   "model": "qwen4-35b-a3b",
+   "model": "qwen4-35b-a3b@basalt-NVFP4",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -9849,25 +10439,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/qwen4-35b-a3b/dragon-perched/viewport.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/qwen4-35b-a3b/dragon-perched/angle-back.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/qwen4-35b-a3b/dragon-perched/angle-side.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/qwen4-35b-a3b/dragon-perched/angle-top.webp"
+      "src": "shots/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/qwen4-35b-a3b/dragon-perched/viewer.html",
-    "full": "shots/qwen4-35b-a3b/dragon-perched/viewport.webp",
-    "raw": "artifacts/qwen4-35b-a3b/dragon-perched/raw.txt",
-    "thumb": "shots/qwen4-35b-a3b/dragon-perched/thumb.webp"
+    "artifact": "artifacts/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/viewer.html",
+    "full": "shots/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/viewport.webp",
+    "raw": "artifacts/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/raw.txt",
+    "thumb": "shots/qwen4-35b-a3b@basalt-NVFP4/dragon-perched/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -9936,7 +10526,7 @@
     }
    },
    "finish_reason": "stop",
-   "model": "qwen4-35b-a3b",
+   "model": "qwen4-35b-a3b@basalt-NVFP4",
    "natural_stop": true,
    "reason": "voxel build error: colFn is not a function",
    "run": {
@@ -10146,7 +10736,18 @@
    "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
    "hf_repo": "Qwen/Qwen4-35B-A3B",
    "hw_profile": "enthusiast",
-   "id": "qwen4-35b-a3b",
+   "id": "qwen4-35b-a3b@basalt-MXFP8",
+   "label": "qwen4-35b-a3b",
+   "order": 59,
+   "provider": "local",
+   "quant": "basalt-MXFP8",
+   "runtime": "basalt@v0.7.3"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "Qwen/Qwen4-35B-A3B",
+   "hw_profile": "enthusiast",
+   "id": "qwen4-35b-a3b@basalt-NVFP4",
    "label": "qwen4-35b-a3b",
    "order": 59,
    "provider": "local",
