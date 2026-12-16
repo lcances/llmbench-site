@@ -5,6 +5,7 @@ tags: [ai, llm, selfhosted, moe]
 cover: "images/cover.png"
 issue: "884f2a6d-235c-4a31-a118-db98481c41b2"
 published_at: "2026-12-03T15:12:00+01:00"
+canonical_url: "https://bench.auralis-lab.com/qwen3-6-35b-a3b-on-rtx-5060-ti-duo-262k-token-chat-at-46-tok-s-still-under-15-4-gb/"
 ---
 
 **112 tokens per second** and a first word in **178 ms**. Hand it a 100-page book and it starts answering after **7.4 s**, then writes **20.9 times faster** than you can read.  

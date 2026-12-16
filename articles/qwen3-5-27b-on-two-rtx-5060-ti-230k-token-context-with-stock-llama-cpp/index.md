@@ -1,6 +1,6 @@
 ---
 title: "qwen3.5-27b on two RTX 5060 Ti: 230k-token context with stock llama.cpp"
-description: "qwen3.5-27b on two RTX 5060 Ti: 230k-token context with stock llama.cpp"
+description: "Benchmarked on dual RTX 5060 Ti across llama.cpp, Ollama, and vLLM: 24 tok/s decode, 380 ms TTFT, 279 tok/s at 16 users, 2.6 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "efdc76e2-def5-4f5e-b859-f94f0b4cb956"

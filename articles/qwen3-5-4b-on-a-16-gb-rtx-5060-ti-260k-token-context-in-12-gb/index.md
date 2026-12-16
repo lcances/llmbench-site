@@ -1,6 +1,6 @@
 ---
 title: "Qwen3.5-4B on a 16 GB RTX 5060 Ti: 260k-token context in 12 GB"
-description: "Qwen3.5-4B on a 16 GB RTX 5060 Ti: 260k-token context in 12 GB"
+description: "RTX 5060 Ti 16 GB benchmarks across llama.cpp, Ollama, and vLLM: 114 tok/s decode, 101 ms TTFT, 823 tok/s for 16 users, and 0.52 kWh/1M tokens."
 tags: ["ai", "llm", "benchmark", "devops", "performance"]
 cover: "images/cover.png"
 issue: "08cb2f1d-980e-4fd8-b28a-210a0800968e"

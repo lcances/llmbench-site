@@ -5,6 +5,7 @@ tags: [ai, llm, benchmark, devops]
 cover: "images/cover.png"
 issue: "405797ad-10cb-4b05-8157-f031764e017a"
 published_at: "2026-11-23T16:10:00+01:00"
+canonical_url: "https://bench.auralis-lab.com/qwen3-5-27b-on-two-rtx-5060-ti-230k-token-context-with-stock-llama-cpp/"
 ---
 
 qwen3.5-27b holds **230k** tokens of context and writes **24** tokens per second on a short prompt. Hand it a 100-page book and it starts answering after **20** s, then writes **4.5** times faster than you can read. It is a dense AI model with 27 billion parameters, a size that starts to be useful for analysis and general knowledge. Here, it runs on a computer with **two** NVIDIA GeForce RTX 5060 Ti cards working together.

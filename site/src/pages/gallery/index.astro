@@ -39,6 +39,19 @@ const hardware = sharedHardware(data);
 const legend = outcomesPresent(data);
 const timeLimits = [...new Set(data.cells.flatMap((c) => (c.run?.wall_timeout_s ? [c.run.wall_timeout_s] : [])))];
 const runtimes = [...new Set(data.models.map(runtimeName))];
+const galleryDescription =
+  'Open models asked once to write five 3D voxel scenes: every build shown, the broken ones too, with what it cost in time and electricity.';
+const galleryJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Capability Gallery — Auralis Lab Bench',
+  url: new URL('/gallery/', Astro.site).href,
+  description: galleryDescription,
+  author: {
+    '@type': 'Person',
+    name: 'Léo Cances',
+  },
+};
 
 // One row per model and quant: the most scenes that ran clean first, then by
 // name, then by quant.
@@ -58,6 +71,13 @@ const rows = data.models
     };
   })
   .sort((a, b) => b.clean - a.clean || compareModels(a.m.label, b.m.label) || a.quant.localeCompare(b.quant));
+
+const ogCell =
+  rows.flatMap((r) => r.built).find((c) => c.verdict === 'delivered' && galleryAssetUrl(c.assets.full)) ??
+  data.cells.find((c) => galleryAssetUrl(c.assets.full ?? c.assets.thumb));
+const galleryOgImage = ogCell
+  ? (galleryAssetUrl(ogCell.assets.full ?? ogCell.assets.thumb) ?? undefined)
+  : undefined;
 
 // Filter chips: each value that occurs, with how many rows carry it.
 const tally = (values: (string | null)[]) => {
@@ -90,8 +110,11 @@ const filters = [
 
 <Base
   title="Capability Gallery"
-  description="Open models asked once to write five 3D voxel scenes: every build shown, the broken ones too, with what it cost in time and electricity."
+  description={galleryDescription}
+  image={galleryOgImage}
   current="gallery"
+  ogType="website"
+  jsonLd={galleryJsonLd}
 >
   <div class="wrap">
     <header class="page-head">

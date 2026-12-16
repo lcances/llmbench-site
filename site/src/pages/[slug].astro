@@ -44,9 +44,41 @@ const twins = setup
 const galleryRows = [...galleryRowsByRepo(galleryData()).values()]
   .flat()
   .filter((row) => sameModel(row.model.label, model));
+const canonicalUrl = new URL(`/${article.id}/`, Astro.site).href;
+const coverUrl = cover?.src ? new URL(cover.src, Astro.site).href : undefined;
+const articleJsonLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  description,
+  url: canonicalUrl,
+  ...(date ? { datePublished: formatDate(date) } : {}),
+  author: {
+    '@type': 'Person',
+    name: 'Léo Cances',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Auralis Lab',
+    url: 'https://auralis-lab.com/',
+  },
+  ...(coverUrl ? { image: coverUrl } : {}),
+  ...(tags.length > 0 ? { keywords: tags.join(', ') } : {}),
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+};
 ---
 
-<Base title={title} description={description} image={cover?.src}>
+<Base
+  title={title}
+  description={description}
+  image={cover?.src}
+  ogType="article"
+  publishedTime={date ? formatDate(date) : undefined}
+  jsonLd={articleJsonLd}
+>
   <div class="wrap article-layout">
     <article class="article-main">
       <header class="article-head">

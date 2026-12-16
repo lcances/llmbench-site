@@ -4,12 +4,28 @@ import ArticleList from '../components/ArticleList.astro';
 import { allArticles } from '../lib/articles';
 
 const list = await allArticles();
+const homeDescription =
+  'Complete performance benchmarks of open LLMs on consumer GPUs: speed, context, memory and power, measured.';
+const homeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Auralis Lab Bench',
+  url: new URL('/', Astro.site).href,
+  description: homeDescription,
+  author: {
+    '@type': 'Person',
+    name: 'Léo Cances',
+  },
+};
 ---
 
 <Base
   title="Auralis Lab Bench"
-  description="Complete performance benchmarks of open LLMs on consumer GPUs: speed, context, memory and power, measured."
+  description={homeDescription}
+  image={list.find((a) => a.data.cover)?.data.cover?.src}
   current="articles"
+  ogType="website"
+  jsonLd={homeJsonLd}
 >
   <div class="wrap">
     <header class="page-head">

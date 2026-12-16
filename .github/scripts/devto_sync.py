@@ -138,6 +138,20 @@ def tags_from(tags):
 
 _IMG = re.compile(r"!\[(?P<alt>[^\]]*)\]\((?P<src>[^)\s]+)\)")
 _BLANKS = re.compile(r"\n{3,}")
+_CANONICAL_LINK = re.compile(r"\[the complete analysis\]\((https://bench\.auralis-lab\.com/[^)\s]+)\)", re.IGNORECASE)
+
+
+def canonical_url_from(meta, body, slug="<unknown>"):
+    """Canonical URL for dev.to: explicit front matter, else the complete-analysis link."""
+    raw = meta.get("canonical_url")
+    if isinstance(raw, str):
+        explicit = raw.strip()
+        if explicit:
+            if not explicit.startswith(("https://", "http://")):
+                fail(f"{slug}: invalid canonical_url {explicit!r} — must start with https:// or http://")
+            return explicit
+    match = _CANONICAL_LINK.search(body)
+    return match.group(1) if match else None
 
 
 def image_url(src, post_dir, base, slug, missing):
@@ -245,6 +259,9 @@ def main():
         }
         if meta.get("description"):
             article["description"] = meta["description"]
+        canonical = canonical_url_from(meta, body, slug)
+        if canonical:
+            article["canonical_url"] = canonical
         if meta.get("cover"):
             missing = []
             article["main_image"] = image_url(meta["cover"], md.parent, base, slug, missing)
