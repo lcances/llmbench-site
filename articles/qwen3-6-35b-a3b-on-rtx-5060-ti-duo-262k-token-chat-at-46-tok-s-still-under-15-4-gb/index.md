@@ -6,7 +6,7 @@ cover: "images/cover.png"
 issue: "807050f5-3cfa-489d-950c-3931d7e90f60"
 date: "2026-12-01"
 series: "Qwen3.6"
-setup: "Double GPU"
+setup: "Dual GPU"
 model: "qwen3.6-35b-a3b"
 ---
 

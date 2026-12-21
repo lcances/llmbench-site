@@ -3,13 +3,32 @@ import Base from '../../layouts/Base.astro';
 import { allArticles, byFamily, familySlug } from '../../lib/articles';
 
 const families = byFamily(await allArticles());
+const description = 'Open LLM benchmarks grouped by model family: every size measured on the same consumer GPU hardware.';
+const pageUrl = new URL('/families/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Model Families — Auralis Lab Bench',
+    url: pageUrl,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Families', item: pageUrl },
+    ],
+  },
+];
 ---
 
 <Base
-  title="Families"
-  description="Benchmarks grouped by model family: every size measured on the same hardware."
+  title="Model Families"
+  description={description}
   current="families"
-  noindex
+  jsonLd={jsonLd}
 >
   <div class="wrap">
     <header class="page-head">

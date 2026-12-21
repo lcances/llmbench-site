@@ -38,13 +38,33 @@ const models = placed
   .sort(compareModels);
 const cell = (model: string, setup: string) =>
   placed.filter((a) => a.data.setup === setup && sameModel(a.data.model, model));
+const description = `Every ${name} model benchmarked on consumer GPUs: speed, context depth, VRAM, and wall power by size and hardware setup.`;
+const pageUrl = new URL(`/families/${familySlug(name)}/`, Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${name} Benchmarks — Auralis Lab Bench`,
+    url: pageUrl,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Families', item: new URL('/families/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name, item: pageUrl },
+    ],
+  },
+];
 ---
 
 <Base
-  title={name}
-  description={`Every ${name} model we benchmarked, by size and hardware setup.`}
+  title={`${name} Benchmarks`}
+  description={description}
   current="families"
-  noindex
+  jsonLd={jsonLd}
 >
   <div class="wrap">
     <header class="page-head">

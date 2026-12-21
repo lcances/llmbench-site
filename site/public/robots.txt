@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /gallery/artifacts/
 
 Sitemap: https://bench.auralis-lab.com/sitemap-index.xml

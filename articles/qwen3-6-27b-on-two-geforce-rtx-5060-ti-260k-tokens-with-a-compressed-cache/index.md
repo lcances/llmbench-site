@@ -6,7 +6,7 @@ cover: "images/cover.png"
 issue: "1edcf756-94e5-483d-bc24-6d32def21f30"
 date: "2026-11-29"
 series: "Qwen3.6"
-setup: "Double GPU"
+setup: "Dual GPU"
 model: "qwen3.6-27b"
 ---
 

@@ -84,6 +84,41 @@ const chips = buildEvidenceChips(cell);
 const title = `${rowTitle(model)}: ${task.title}`;
 const modelPage = model.hf_repo ? modelPages().get(model.hf_repo) : undefined;
 const viewerLabel = task.kind === 'voxel' ? 'Interactive 3D viewer' : 'Live artifact';
+const canonicalUrl = new URL(`/gallery/${rowSlug(cell.model)}/${cell.task}/`, Astro.site).href;
+const ogImageUrl = fullUrl ? new URL(fullUrl, Astro.site).href : undefined;
+const durationText = cell.cost.duration_s !== null ? formatDuration(cell.cost.duration_s) : null;
+const energyText = cell.cost.energy ? formatCents(cell.cost.energy.kwh, defaultKwh) : null;
+const costSummary = [durationText, energyText].filter(Boolean).join(', ');
+const metaDescription = `${rowTitle(model)} one-shot 3D voxel build of "${task.title}": ${o.label.toLowerCase()}${detail ? ` (${detail})` : ''}${costSummary ? ` in ${costSummary}` : ''}. Interactive 3D viewer and raw code.`;
+const cellJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: title,
+    description: metaDescription,
+    url: canonicalUrl,
+    ...(ogImageUrl ? { image: ogImageUrl } : {}),
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+    isPartOf: {
+      '@type': 'CollectionPage',
+      name: 'Capability Gallery — Auralis Lab Bench',
+      url: new URL('/gallery/', Astro.site).href,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Gallery', item: new URL('/gallery/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: title, item: canonicalUrl },
+    ],
+  },
+];
 
 // How this build was run: what differs from one row of the gallery to the next.
 const thinking = thinkingShare([cell]);
@@ -105,9 +140,11 @@ const conditions: [string, string][] = [
 
 <Base
   title={title}
-  description={`${o.label}${detail ? `: ${detail}` : ''}. One attempt, out of the box.`}
+  description={metaDescription}
   image={fullUrl ?? undefined}
+  imageAlt={`${title} — ${o.label.toLowerCase()}`}
   current="gallery"
+  jsonLd={cellJsonLd}
 >
   <div class="wrap">
     <header class="page-head">

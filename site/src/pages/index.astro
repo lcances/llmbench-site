@@ -15,14 +15,23 @@ const homeJsonLd = {
   author: {
     '@type': 'Person',
     name: 'Léo Cances',
+    url: 'https://auralis-lab.com/',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Auralis Lab',
+    url: 'https://auralis-lab.com/',
+    logo: new URL('/favicon.svg', Astro.site).href,
   },
 };
 ---
 
 <Base
   title="Auralis Lab Bench"
+  pageTitle="Auralis Lab Bench — Open LLM Benchmarks on Consumer GPUs"
   description={homeDescription}
   image={list.find((a) => a.data.cover)?.data.cover?.src}
+  imageAlt="Auralis Lab Bench — Open LLM performance benchmarks on consumer GPUs"
   current="articles"
   ogType="website"
   jsonLd={homeJsonLd}
@@ -30,7 +39,7 @@ const homeJsonLd = {
   <div class="wrap">
     <header class="page-head">
       <div class="kicker">Articles</div>
-      <h1>What runs on consumer GPUs, and how fast</h1>
+      <h1>Open LLM benchmarks on consumer GPUs</h1>
       <p>
         Complete benchmarks of open models on one and two RTX 5060 Ti cards: speed at every context
         depth, maximum context, memory and power.

@@ -41,17 +41,29 @@ const timeLimits = [...new Set(data.cells.flatMap((c) => (c.run?.wall_timeout_s 
 const runtimes = [...new Set(data.models.map(runtimeName))];
 const galleryDescription =
   'Open models asked once to write five 3D voxel scenes: every build shown, the broken ones too, with what it cost in time and electricity.';
-const galleryJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'CollectionPage',
-  name: 'Capability Gallery — Auralis Lab Bench',
-  url: new URL('/gallery/', Astro.site).href,
-  description: galleryDescription,
-  author: {
-    '@type': 'Person',
-    name: 'Léo Cances',
+const galleryUrl = new URL('/gallery/', Astro.site).href;
+const galleryJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Capability Gallery — Auralis Lab Bench',
+    url: galleryUrl,
+    description: galleryDescription,
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
   },
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Capability Gallery', item: galleryUrl },
+    ],
+  },
+];
 
 // One row per model and quant: the most scenes that ran clean first, then by
 // name, then by quant.

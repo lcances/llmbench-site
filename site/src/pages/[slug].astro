@@ -56,11 +56,13 @@ const articleJsonLd: Record<string, unknown> = {
   author: {
     '@type': 'Person',
     name: 'Léo Cances',
+    url: 'https://auralis-lab.com/',
   },
   publisher: {
     '@type': 'Organization',
     name: 'Auralis Lab',
     url: 'https://auralis-lab.com/',
+    logo: new URL('/favicon.svg', Astro.site).href,
   },
   ...(coverUrl ? { image: coverUrl } : {}),
   ...(tags.length > 0 ? { keywords: tags.join(', ') } : {}),
@@ -69,15 +71,41 @@ const articleJsonLd: Record<string, unknown> = {
     '@id': canonicalUrl,
   },
 };
+const breadcrumbItems = [
+  { '@type': 'ListItem', position: 1, name: 'Articles', item: new URL('/', Astro.site).href },
+  ...(series
+    ? [
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: series,
+          item: new URL(`/families/${familySlug(series)}/`, Astro.site).href,
+        },
+      ]
+    : []),
+  {
+    '@type': 'ListItem',
+    position: series ? 3 : 2,
+    name: title,
+    item: canonicalUrl,
+  },
+];
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumbItems,
+};
 ---
 
 <Base
   title={title}
   description={description}
   image={cover?.src}
+  imageAlt={title}
   ogType="article"
   publishedTime={date ? formatDate(date) : undefined}
-  jsonLd={articleJsonLd}
+  tags={tags}
+  jsonLd={[articleJsonLd, breadcrumbJsonLd]}
 >
   <div class="wrap article-layout">
     <article class="article-main">

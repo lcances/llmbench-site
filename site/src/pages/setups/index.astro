@@ -3,13 +3,32 @@ import Base from '../../layouts/Base.astro';
 import { allArticles, bySetup, setupSlug } from '../../lib/articles';
 
 const setups = bySetup(await allArticles());
+const description = 'Open LLM benchmarks grouped by consumer GPU hardware setup: every model measured on the same box.';
+const pageUrl = new URL('/setups/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Hardware Setups — Auralis Lab Bench',
+    url: pageUrl,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Setups', item: pageUrl },
+    ],
+  },
+];
 ---
 
 <Base
-  title="Setups"
-  description="Benchmarks grouped by hardware setup: every model measured on the same box."
+  title="Hardware Setups"
+  description={description}
   current="setups"
-  noindex
+  jsonLd={jsonLd}
 >
   <div class="wrap">
     <header class="page-head">

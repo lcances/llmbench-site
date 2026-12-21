@@ -18,9 +18,29 @@ interface Props {
 
 const { name, list } = Astro.props;
 const bySize = [...list].sort((a, b) => compareModels(a.data.model, b.data.model));
+const description = `Every open LLM benchmarked on the ${name} setup: decode speed, context ceiling, VRAM, and wall power.`;
+const pageUrl = new URL(`/setups/${setupSlug(name)}/`, Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: `${name} LLM Benchmarks — Auralis Lab Bench`,
+    url: pageUrl,
+    description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Setups', item: new URL('/setups/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name, item: pageUrl },
+    ],
+  },
+];
 ---
 
-<Base title={name} description={`Every model benchmarked on the ${name} setup.`} current="setups" noindex>
+<Base title={`${name} Benchmarks`} description={description} current="setups" jsonLd={jsonLd}>
   <div class="wrap">
     <header class="page-head">
       <div class="kicker">Setup</div>

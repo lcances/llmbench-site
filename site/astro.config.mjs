@@ -4,10 +4,11 @@ import sitemap from '@astrojs/sitemap';
 
 // The complete articles live in ../articles/<slug>/index.md, written by the
 // writing app; this project only turns them into bench.auralis-lab.com.
-const NOINDEX_PREFIXES = ['/benchmarks', '/models', '/families', '/setups'];
+const NOINDEX_PREFIXES = ['/benchmarks', '/models'];
 
 export default defineConfig({
   site: 'https://bench.auralis-lab.com',
+  trailingSlash: 'always',
   integrations: [
     sitemap({
       filter: (page) => {
