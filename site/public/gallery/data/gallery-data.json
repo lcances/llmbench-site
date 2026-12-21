@@ -10539,6 +10539,3748 @@
    },
    "task": "dragon-perched",
    "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-230m/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-230m/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-230m/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-230m/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-230m/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-230m/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-230m/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-230m/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 1.026,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 90.1,
+     "kwh": 0.000025028
+    },
+    "tokens_in": 1343,
+    "tokens_out": 583,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token ')'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token ')'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token ')'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-230m",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token ')'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1776,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-230m/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-230m/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-230m/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-230m/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-230m/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-230m/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-230m/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-230m/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.579,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 48.7,
+     "kwh": 0.000013528
+    },
+    "tokens_in": 1332,
+    "tokens_out": 94,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token '*'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token '*'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token '*'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-230m",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token '*'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 221,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-230m/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-230m/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-230m/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-230m/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-230m/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-230m/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-230m/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-230m/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.791,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 51.4,
+     "kwh": 0.000014278
+    },
+    "tokens_in": 1348,
+    "tokens_out": 331,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token '?'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token '?'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token '?'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-230m",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token '?'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 965,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-230m/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-230m/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-230m/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-230m/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-230m/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-230m/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-230m/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-230m/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.84,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 67.4,
+     "kwh": 0.000018722
+    },
+    "tokens_in": 1332,
+    "tokens_out": 383,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token 'export'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token 'export'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token 'export'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-230m",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token 'export'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1177,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-230m/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-230m/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-230m/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-230m/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-230m/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-230m/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-230m/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-230m/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.545,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 42.5,
+     "kwh": 0.000011806
+    },
+    "tokens_in": 1322,
+    "tokens_out": 51,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 3",
+      "height 0 < 12",
+      "footprint [0, 0] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-230m",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 126,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-350m/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-350m/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-350m/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-350m/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-350m/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-350m/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-350m/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-350m/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.581,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 38.9,
+     "kwh": 0.000010806
+    },
+    "tokens_in": 1343,
+    "tokens_out": 80,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 4",
+      "height 0 < 12",
+      "footprint [0, 0] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-350m",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 170,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-350m/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-350m/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-350m/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-350m/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-350m/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-350m/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-350m/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-350m/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.97,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 67.2,
+     "kwh": 0.000018667
+    },
+    "tokens_in": 1332,
+    "tokens_out": 392,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: TypeError: v.clean is not a function"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "v.clean is not a function",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "v.clean is not a function",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-350m",
+   "natural_stop": true,
+   "reason": "voxel build error: v.clean is not a function",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1021,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-350m/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-350m/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-350m/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-350m/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-350m/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-350m/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-350m/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-350m/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.558,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 46.9,
+     "kwh": 0.000013028
+    },
+    "tokens_in": 1348,
+    "tokens_out": 29,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 4",
+      "height 0 < 8",
+      "footprint [0, 0] < [8, 14]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-350m",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 63,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-350m/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-350m/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-350m/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-350m/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-350m/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-350m/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-350m/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-350m/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.81,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 48.3,
+     "kwh": 0.000013417
+    },
+    "tokens_in": 1332,
+    "tokens_out": 266,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: z is not defined"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "z is not defined",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "z is not defined",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-350m",
+   "natural_stop": true,
+   "reason": "voxel build error: z is not defined",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 628,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-350m/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-350m/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-350m/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-350m/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-350m/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-350m/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-350m/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-350m/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 0.546,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 43.4,
+     "kwh": 0.000012056
+    },
+    "tokens_in": 1322,
+    "tokens_out": 51,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 3",
+      "height 0 < 12",
+      "footprint [0, 0] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-350m",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 115,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-instruct/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-instruct/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-1.2b-instruct/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-instruct/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-instruct/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 2.512,
+    "energy": {
+     "basis": "wall",
+     "j": 498,
+     "kwh": 0.000138333
+    },
+    "tokens_in": 1348,
+    "tokens_out": 829,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: yMinY is not defined"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "yMinY is not defined",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "yMinY is not defined",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-instruct",
+   "natural_stop": true,
+   "reason": "voxel build error: yMinY is not defined",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 2119,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-instruct/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-instruct/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-1.2b-instruct/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-instruct/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-instruct/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 2.873,
+    "energy": {
+     "basis": "wall",
+     "j": 716.3,
+     "kwh": 0.000198972
+    },
+    "tokens_in": 1337,
+    "tokens_out": 1030,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token ')'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token ')'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token ')'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-instruct",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token ')'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 2605,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-instruct/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-instruct/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-1.2b-instruct/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-instruct/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-instruct/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 2.147,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 315.8,
+     "kwh": 0.000087722
+    },
+    "tokens_in": 1353,
+    "tokens_out": 705,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: TypeError: v.coerce is not a function"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "v.coerce is not a function",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "v.coerce is not a function",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-instruct",
+   "natural_stop": true,
+   "reason": "voxel build error: v.coerce is not a function",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1798,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-instruct/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-instruct/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-1.2b-instruct/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-instruct/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-instruct/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 2.087,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 306.1,
+     "kwh": 0.000085028
+    },
+    "tokens_in": 1337,
+    "tokens_out": 684,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 4",
+      "height 0 < 12",
+      "footprint [0, 0] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-instruct",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1866,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-instruct/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-instruct/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-instruct/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-1.2b-instruct/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-instruct/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-instruct/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 1.473,
+    "energy": {
+     "basis": "gpu+cpu",
+     "j": 191.6,
+     "kwh": 0.000053222
+    },
+    "tokens_in": 1327,
+    "tokens_out": 409,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: getPos is not defined"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "getPos is not defined",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "getPos is not defined",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-instruct",
+   "natural_stop": true,
+   "reason": "voxel build error: getPos is not defined",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1148,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-thinking/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-thinking/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-1.2b-thinking/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-thinking/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-thinking/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 4.521,
+    "energy": {
+     "basis": "wall",
+     "j": 1050.4,
+     "kwh": 0.000291778
+    },
+    "tokens_in": 1348,
+    "tokens_out": 1740,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "bare",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 1 < 200",
+      "colors 1 < 4",
+      "height 1 < 12",
+      "footprint [1, 1] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1,
+      "metal": 0
+     },
+     "span": [
+      1,
+      1,
+      1
+     ],
+     "unique_colors": 1,
+     "voxels": 1
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.966785,
+    "unique_quantized_colors": 9,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       0,
+       0,
+       0
+      ],
+      "min": [
+       0,
+       0,
+       0
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1,
+      "metal": 0
+     },
+     "span": [
+      1,
+      1,
+      1
+     ],
+     "unique_colors": 1,
+     "voxels": 1
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-thinking",
+   "natural_stop": true,
+   "reason": "voxel_stats check failed",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 55,
+     "thinking_chars": 7646
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "fails_task_check"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-thinking/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-thinking/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-1.2b-thinking/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-thinking/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-thinking/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 3.274,
+    "energy": {
+     "basis": "wall",
+     "j": 697.3,
+     "kwh": 0.000193694
+    },
+    "tokens_in": 1337,
+    "tokens_out": 1193,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "bare",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 4",
+      "height 0 < 12",
+      "footprint [0, 0] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-thinking",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 65,
+     "thinking_chars": 5534
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-thinking/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-thinking/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-1.2b-thinking/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-thinking/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-thinking/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 4.379,
+    "energy": {
+     "basis": "wall",
+     "j": 1058.8,
+     "kwh": 0.000294111
+    },
+    "tokens_in": 1353,
+    "tokens_out": 1679,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "bare",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 1 < 200",
+      "colors 1 < 4",
+      "height 1 < 8",
+      "footprint [1, 1] < [8, 14]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1,
+      "metal": 0
+     },
+     "span": [
+      1,
+      1,
+      1
+     ],
+     "unique_colors": 1,
+     "voxels": 1
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.999543,
+    "unique_quantized_colors": 7,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       0,
+       0,
+       0
+      ],
+      "min": [
+       0,
+       0,
+       0
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1,
+      "metal": 0
+     },
+     "span": [
+      1,
+      1,
+      1
+     ],
+     "unique_colors": 1,
+     "voxels": 1
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-thinking",
+   "natural_stop": true,
+   "reason": "page renders to nothing",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 50,
+     "thinking_chars": 7712
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-thinking/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-thinking/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-1.2b-thinking/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-thinking/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-thinking/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 4.328,
+    "energy": {
+     "basis": "wall",
+     "j": 1112.8,
+     "kwh": 0.000309111
+    },
+    "tokens_in": 1337,
+    "tokens_out": 1602,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token '}'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "bare",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token '}'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token '}'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-thinking",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token '}'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1000,
+     "thinking_chars": 6481
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-1.2b-thinking/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-1.2b-thinking/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-1.2b-thinking/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-1.2b-thinking/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-1.2b-thinking/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-1.2b-thinking/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 5.126,
+    "energy": {
+     "basis": "wall",
+     "j": 1193.5,
+     "kwh": 0.000331528
+    },
+    "tokens_in": 1327,
+    "tokens_out": 1917,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 1 < 200",
+      "colors 1 < 3",
+      "height 1 < 12",
+      "footprint [1, 1] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1,
+      "metal": 0
+     },
+     "span": [
+      1,
+      1,
+      1
+     ],
+     "unique_colors": 1,
+     "voxels": 1
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.966785,
+    "unique_quantized_colors": 9,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       -64,
+       -32,
+       64
+      ],
+      "min": [
+       -64,
+       -32,
+       64
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1,
+      "metal": 0
+     },
+     "span": [
+      1,
+      1,
+      1
+     ],
+     "unique_colors": 1,
+     "voxels": 1
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-1.2b-thinking",
+   "natural_stop": true,
+   "reason": "voxel_stats check failed",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 83,
+     "thinking_chars": 7859
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "fails_task_check"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-2.6b/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-2.6b/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-2.6b/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-2.6b/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-2.6b/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-2.6b/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-2.6b/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-2.6b/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 29.402,
+    "energy": {
+     "basis": "wall",
+     "j": 7732.8,
+     "kwh": 0.002148
+    },
+    "tokens_in": 1257,
+    "tokens_out": 5703,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: Error: Voxel limit exceeded (max 150000)"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.940205,
+    "unique_quantized_colors": 60,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       40,
+       80,
+       58
+      ],
+      "min": [
+       -58,
+       0,
+       -58
+      ]
+     },
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 18,
+      "glass": 0,
+      "matte": 149933,
+      "metal": 49
+     },
+     "span": [
+      99,
+      81,
+      117
+     ],
+     "unique_colors": 14,
+     "voxels": 150000
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-2.6b",
+   "natural_stop": true,
+   "reason": "voxel build error: Voxel limit exceeded (max 150000)",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 4338,
+     "thinking_chars": 12246
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-2.6b/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-2.6b/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-2.6b/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-2.6b/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-2.6b/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-2.6b/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-2.6b/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-2.6b/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 60.79,
+    "energy": {
+     "basis": "wall",
+     "j": 15970.1,
+     "kwh": 0.004436139
+    },
+    "tokens_in": 1237,
+    "tokens_out": 11538,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: Cannot access 'Math' before initialization"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Cannot access 'Math' before initialization",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Cannot access 'Math' before initialization",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-2.6b",
+   "natural_stop": true,
+   "reason": "voxel build error: Cannot access 'Math' before initialization",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 4158,
+     "thinking_chars": 31549
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-2.6b/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-2.6b/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-2.6b/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-2.6b/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-2.6b/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-2.6b/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-2.6b/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-2.6b/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 62.859,
+    "energy": {
+     "basis": "wall",
+     "j": 16627.1,
+     "kwh": 0.004618639
+    },
+    "tokens_in": 1258,
+    "tokens_out": 11987,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: GRAIL is not defined"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "GRAIL is not defined",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "GRAIL is not defined",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-2.6b",
+   "natural_stop": true,
+   "reason": "voxel build error: GRAIL is not defined",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 3999,
+     "thinking_chars": 31310
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-2.6b/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-2.6b/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-2.6b/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-2.6b/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-2.6b/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-2.6b/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-2.6b/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-2.6b/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 61.025,
+    "energy": {
+     "basis": "wall",
+     "j": 16094.3,
+     "kwh": 0.004470639
+    },
+    "tokens_in": 1247,
+    "tokens_out": 11649,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 896,
+      "matte": 45597,
+      "metal": 0
+     },
+     "span": [
+      58,
+      40,
+      81
+     ],
+     "unique_colors": 11,
+     "voxels": 46493
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.923025,
+    "unique_quantized_colors": 63,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       12,
+       14,
+       35
+      ],
+      "min": [
+       -45,
+       -25,
+       -45
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 896,
+      "matte": 45597,
+      "metal": 0
+     },
+     "span": [
+      58,
+      40,
+      81
+     ],
+     "unique_colors": 11,
+     "voxels": 46493
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-2.6b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 1774,
+     "thinking_chars": 31425
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-2.6b/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-2.6b/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-2.6b/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-2.6b/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-2.6b/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-2.6b/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-2.6b/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-2.6b/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 80.817,
+    "energy": {
+     "basis": "wall",
+     "j": 21438.9,
+     "kwh": 0.00595525
+    },
+    "tokens_in": 1239,
+    "tokens_out": 15255,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 261,
+      "glass": 0,
+      "matte": 10557,
+      "metal": 0
+     },
+     "span": [
+      15,
+      58,
+      32
+     ],
+     "unique_colors": 10,
+     "voxels": 10818
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.89213,
+    "unique_quantized_colors": 62,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       6,
+       33,
+       25
+      ],
+      "min": [
+       -8,
+       -24,
+       -6
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 261,
+      "glass": 0,
+      "matte": 10557,
+      "metal": 0
+     },
+     "span": [
+      15,
+      58,
+      32
+     ],
+     "unique_colors": 10,
+     "voxels": 10818
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-2.6b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 1831,
+     "thinking_chars": 41564
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-8b-a1b/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-8b-a1b/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-8b-a1b/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-8b-a1b/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-8b-a1b/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-8b-a1b/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-8b-a1b/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-8b-a1b/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 8.017,
+    "energy": {
+     "basis": "wall",
+     "j": 1957.3,
+     "kwh": 0.000543694
+    },
+    "tokens_in": 1258,
+    "tokens_out": 2169,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token ')'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token ')'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token ')'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-8b-a1b",
+   "natural_stop": true,
+   "reason": "voxel build error: Unexpected token ')'",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1199,
+     "thinking_chars": 5254
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-8b-a1b/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-8b-a1b/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-8b-a1b/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-8b-a1b/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-8b-a1b/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-8b-a1b/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-8b-a1b/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-8b-a1b/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 13.727,
+    "energy": {
+     "basis": "wall",
+     "j": 3483.3,
+     "kwh": 0.000967583
+    },
+    "tokens_in": 1238,
+    "tokens_out": 3852,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1136,
+      "metal": 0
+     },
+     "span": [
+      36,
+      34,
+      31
+     ],
+     "unique_colors": 7,
+     "voxels": 1136
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.953955,
+    "unique_quantized_colors": 39,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       15,
+       23,
+       5
+      ],
+      "min": [
+       -20,
+       -10,
+       -25
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 1136,
+      "metal": 0
+     },
+     "span": [
+      36,
+      34,
+      31
+     ],
+     "unique_colors": 7,
+     "voxels": 1136
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-8b-a1b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 948,
+     "thinking_chars": 13096
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-8b-a1b/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-8b-a1b/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-8b-a1b/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-8b-a1b/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-8b-a1b/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-8b-a1b/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-8b-a1b/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-8b-a1b/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 14.496,
+    "energy": {
+     "basis": "wall",
+     "j": 3576.9,
+     "kwh": 0.000993583
+    },
+    "tokens_in": 1259,
+    "tokens_out": 3966,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 7,
+     "failures": [
+      "footprint [7, 129] < [8, 14]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 1,
+      "matte": 510,
+      "metal": 193
+     },
+     "span": [
+      129,
+      30,
+      7
+     ],
+     "unique_colors": 9,
+     "voxels": 704
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.985597,
+    "unique_quantized_colors": 87,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       64,
+       27,
+       1
+      ],
+      "min": [
+       -64,
+       -2,
+       -5
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 7,
+     "materials": {
+      "emissive": 0,
+      "glass": 1,
+      "matte": 510,
+      "metal": 193
+     },
+     "span": [
+      129,
+      30,
+      7
+     ],
+     "unique_colors": 9,
+     "voxels": 704
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-8b-a1b",
+   "natural_stop": true,
+   "reason": "voxel_stats check failed",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 2530,
+     "thinking_chars": 8777
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "fails_task_check"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-8b-a1b/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-8b-a1b/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-8b-a1b/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-8b-a1b/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-8b-a1b/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-8b-a1b/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-8b-a1b/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-8b-a1b/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 9.771,
+    "energy": {
+     "basis": "wall",
+     "j": 2390.6,
+     "kwh": 0.000664056
+    },
+    "tokens_in": 1248,
+    "tokens_out": 2643,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 241,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 1,
+      "glass": 1221,
+      "matte": 106,
+      "metal": 62198
+     },
+     "span": [
+      129,
+      83,
+      116
+     ],
+     "unique_colors": 8,
+     "voxels": 63526
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.970283,
+    "unique_quantized_colors": 53,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       64,
+       50,
+       51
+      ],
+      "min": [
+       -64,
+       -32,
+       -64
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 241,
+     "materials": {
+      "emissive": 1,
+      "glass": 1221,
+      "matte": 106,
+      "metal": 62198
+     },
+     "span": [
+      129,
+      83,
+      116
+     ],
+     "unique_colors": 8,
+     "voxels": 63526
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-8b-a1b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 1196,
+     "thinking_chars": 6369
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-8b-a1b/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-8b-a1b/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-8b-a1b/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-8b-a1b/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-8b-a1b/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-8b-a1b/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-8b-a1b/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-8b-a1b/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 9.843,
+    "energy": {
+     "basis": "wall",
+     "j": 2416.1,
+     "kwh": 0.000671139
+    },
+    "tokens_in": 1240,
+    "tokens_out": 2686,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: grey is not defined"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "grey is not defined",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "grey is not defined",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-8b-a1b",
+   "natural_stop": true,
+   "reason": "voxel build error: grey is not defined",
+   "run": {
+    "num_ctx": 128000,
+    "output": {
+     "answer_chars": 2889,
+     "thinking_chars": 4603
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 95.5,
+    "energy": {
+     "basis": "wall",
+     "j": 24717.6,
+     "kwh": 0.006866
+    },
+    "tokens_in": 1257,
+    "tokens_out": 16228,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 709,
+      "glass": 0,
+      "matte": 29137,
+      "metal": 0
+     },
+     "span": [
+      97,
+      44,
+      61
+     ],
+     "unique_colors": 15,
+     "voxels": 29846
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.956544,
+    "unique_quantized_colors": 57,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       48,
+       45,
+       30
+      ],
+      "min": [
+       -48,
+       2,
+       -30
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 709,
+      "glass": 0,
+      "matte": 29137,
+      "metal": 0
+     },
+     "span": [
+      97,
+      44,
+      61
+     ],
+     "unique_colors": 15,
+     "voxels": 29846
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-24b-a2b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2470,
+     "thinking_chars": 44297
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 78.676,
+    "energy": {
+     "basis": "wall",
+     "j": 19945.9,
+     "kwh": 0.005540528
+    },
+    "tokens_in": 1237,
+    "tokens_out": 13555,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: Error: Voxel limit exceeded (max 150000)"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.882354,
+    "unique_quantized_colors": 15,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       25,
+       12,
+       64
+      ],
+      "min": [
+       -64,
+       0,
+       -64
+      ]
+     },
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 150000,
+      "metal": 0
+     },
+     "span": [
+      90,
+      13,
+      129
+     ],
+     "unique_colors": 1,
+     "voxels": 150000
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-24b-a2b",
+   "natural_stop": true,
+   "reason": "voxel build error: Voxel limit exceeded (max 150000)",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2176,
+     "thinking_chars": 36865
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 76.271,
+    "energy": {
+     "basis": "wall",
+     "j": 19192.5,
+     "kwh": 0.00533125
+    },
+    "tokens_in": 1258,
+    "tokens_out": 13168,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 538,
+      "glass": 58,
+      "matte": 14440,
+      "metal": 19644
+     },
+     "span": [
+      57,
+      38,
+      81
+     ],
+     "unique_colors": 20,
+     "voxels": 34680
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.886117,
+    "unique_quantized_colors": 84,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       40,
+       37,
+       45
+      ],
+      "min": [
+       -16,
+       0,
+       -35
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 538,
+      "glass": 58,
+      "matte": 14440,
+      "metal": 19644
+     },
+     "span": [
+      57,
+      38,
+      81
+     ],
+     "unique_colors": 20,
+     "voxels": 34680
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-24b-a2b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2074,
+     "thinking_chars": 35037
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 96.334,
+    "energy": {
+     "basis": "wall",
+     "j": 24329.5,
+     "kwh": 0.006758194
+    },
+    "tokens_in": 1247,
+    "tokens_out": 16337,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 170,
+      "matte": 15482,
+      "metal": 0
+     },
+     "span": [
+      91,
+      37,
+      91
+     ],
+     "unique_colors": 14,
+     "voxels": 15652
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.937229,
+    "unique_quantized_colors": 87,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       45,
+       16,
+       45
+      ],
+      "min": [
+       -45,
+       -20,
+       -45
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 170,
+      "matte": 15482,
+      "metal": 0
+     },
+     "span": [
+      91,
+      37,
+      91
+     ],
+     "unique_colors": 14,
+     "voxels": 15652
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-24b-a2b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2710,
+     "thinking_chars": 45457
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 71.951,
+    "energy": {
+     "basis": "wall",
+     "j": 18156,
+     "kwh": 0.005043333
+    },
+    "tokens_in": 1239,
+    "tokens_out": 12416,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 266,
+      "glass": 0,
+      "matte": 9406,
+      "metal": 0
+     },
+     "span": [
+      33,
+      54,
+      27
+     ],
+     "unique_colors": 17,
+     "voxels": 9672
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.834204,
+    "unique_quantized_colors": 28,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       16,
+       50,
+       13
+      ],
+      "min": [
+       -16,
+       -3,
+       -13
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 266,
+      "glass": 0,
+      "matte": 9406,
+      "metal": 0
+     },
+     "span": [
+      33,
+      54,
+      27
+     ],
+     "unique_colors": 17,
+     "voxels": 9672
+    }
+   },
+   "finish_reason": "stop",
+   "model": "lfm2.5-24b-a2b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2577,
+     "thinking_chars": 33331
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "delivered"
   }
  ],
  "defaults": {
@@ -10753,6 +14495,83 @@
    "provider": "local",
    "quant": "basalt-NVFP4",
    "runtime": "basalt@v0.7.3"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-230M",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-230m",
+   "label": "lfm2.5-230m",
+   "order": 0,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-350M",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-350m",
+   "label": "lfm2.5-350m",
+   "order": 13,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-1.2B-Instruct",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-1.2b-instruct",
+   "label": "lfm2.5-1.2b-instruct",
+   "order": 14,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-1.2B-Thinking",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-1.2b-thinking",
+   "label": "lfm2.5-1.2b-thinking",
+   "order": 15,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-2.6B",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-2.6b",
+   "label": "lfm2.5-2.6b",
+   "order": 16,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-8B-A1B",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-8b-a1b",
+   "label": "lfm2.5-8b-a1b",
+   "order": 17,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-24B-A2B",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-24b-a2b",
+   "label": "lfm2.5-24b-a2b",
+   "order": 58,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
   }
  ],
  "provenance": {

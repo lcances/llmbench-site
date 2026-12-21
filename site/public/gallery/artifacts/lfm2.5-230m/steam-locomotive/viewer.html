@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-230m — Vintage Steam Locomotive</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Define coordinates\n  const grid = 3;\n  const rightHead = 0;\n  const forward = 0;\n  const groundZ = 0;\n  const skyZ = 0;\n  const blueZ = 0;\n\n  // Bounds: y = 0 and z up\n  setBounds(grid, rightHead, groundZ, skyZ, blueZ);\n\n  // Colors: CSS hex colors and color ranges\n  setColors('#cc3322', '#f5e6c8', 0, 150);\n  setColors(\"0xcc3322\", 0xffFF3, \"FFFFFF\");\n  setColor(\"0xcc3322\", 255);\n  setColor(\"0xffFF3\", 0);\n\n  // Materials (optional)\n  const material = \"matte\";\n  const steel = \"metal\";\n  const glass = \"glossy\";\n  const emissive = \"glowing\";\n\n  // Methods\n  function setBounds(x, y, z, color, mat?) {\n    const r = Math.floor(copy(x));\n    const g = Math.floor(copy(y));\n    const b = Math.floor(copy(z));\n    r <= grid;\n    g <= skyZ;\n    b <= blueZ;\n    // Draw to camera if needed (not shown in function)\n  }\n\n  // Endpoint (no method override in function definition)\n}\n\n// Note: This should be part of a render loop function"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

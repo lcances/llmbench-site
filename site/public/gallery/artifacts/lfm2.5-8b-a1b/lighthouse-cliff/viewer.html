@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-8b-a1b — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Ocean: transparent blue\u2011teal water\n  v.set(-12, -5, -20, 12, -1, -1, \"#008080\", \"mat\");\n\n  // Sea foam (white matte voxels)\n  v.set(0, -5, -5, 10, -2, -2, \"#ffffff\", \"mat\");\n\n  // Rocky cliff base\n  v.set(-20, -10, 0, 20, 20, 20, \"#4a3728\", \"mat\");\n\n  // Cliff texture and asymmetry\n  v.set(-15, -8, 5, 0, 0, 0, \"#4a3728\", \"mat\");\n\n  // Lighthouse tower (red)\n  v.set(12, 15, -25, -30, \"000\", \"mat\");\n\n  // Horizontal stripes \u2013 three solid red layers, alternating top/bottom\n  v.set(12, 22, -25, -30, \"#cc3322\", \"mat\");\n  v.set(12, 18, -25, -30, \"#cc3322\", \"mat\");\n  v.set(12, 16, -25, -30, \"#cc3322\", \"mat\");\n\n  // Small sea\u2011foam windows on the tower near the bottom\n  v.set(12, 16, -25, -30, \"#ffffff\", \"mat\");\n\n  // Keeper's cottage with warm light window\n  v.box(10, 23, -5, 5, 0, 0, \"#f5e6c8\", \"mat\");\n\n  // Weathered jetty and wooden dock extending left\n  v.box(5, -5, -10, 15, -3, -3, \"#8b4513\", \"mat\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

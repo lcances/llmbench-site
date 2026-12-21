@@ -1,0 +1,1 @@
+function build(v) { v.set(v.x, v.y, v.z, '#cc3322', 'matte'); }

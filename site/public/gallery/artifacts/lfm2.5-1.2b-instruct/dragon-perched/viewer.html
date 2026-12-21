@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-1.2b-instruct — Dragon on a Castle Ruin</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n    const { x, z } = getPos(v);\n    const box = [{ x, y: -32, z }];\n    const walls = [{ x: x - 1, y: Math.max(-32, 0), z: z }];\n    const walls1 = [{ x: x + 1, y: Math.max(-32, 0), z: z }];\n    const corners = [\n        { x: x, y: -32, z: -32 },\n        { x: x, y: -32, z: 128 },\n        { x: x + 64, y: -32, z: -32 },\n        { x: x + 64, y: -32, z: 128 },\n        { x: x, y: 32, z: -32 },\n        { x, y: 32, z: 128 },\n        ...forMore(x=0, z=0, y=-32)\n    ];\n\n    for (let y = -32; y <= 128; y++) {\n        for (let z = -64; z <= 64; z++) {\n            const pos = getPos(v, x, z);\n            const color = getColor(z, y);\n            const material = materialMatte || materialWood || \"matte\";\n            const shape = wall || perimeterCircle(); // e.g., box or sphere\n            v.set(pos.x, pos.y, pos.z, color, material);\n            v.set(shape.x, shape.y, shape.z, 1.0, pos); // set front face\n            v.push(shape);\n        }\n    }\n\n    // Add dragon, castle ruins, flames, etc.\n    // Example: addDragon(v);\n    v.add(dragon()); // placeholder, implement logic\n    v.addRuins();\n    v.addFlame();\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

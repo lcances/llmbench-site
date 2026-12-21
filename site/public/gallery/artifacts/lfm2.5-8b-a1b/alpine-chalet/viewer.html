@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-8b-a1b — Alpine Snow Chalet</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"(function v) {\n    // Stone foundation\n    v.box(-8, -2, 0, 8, 2, 0, \"#cc3322\", \"matte\");\n    v.box(-6, -2, 2, 6, 4, 0, \"#f5e6c8\", \"matte\");\n    \n    // Front wooden steps (2 risers)\n    v.set(0, -0.5, 0, \"#cc3322\", \"matte\");\n    v.set(-2, -0.5, 0, \"#cc3322\", \"matte\");\n    v.set(1, -0.5, 0, \"#cc3322\", \"matte\");\n    \n    // Log framing for lower wall\n    v.box(2, -1, -2, 4, 1, 2, \"#f5e6c8\", \"matte\");\n    \n    // Upper wooden balcony\n    v.set(1, 1, -1, \"#f5e6c8\", \"matte\");\n    v.set(3, 1, -1, \"#f5e6c8\", \"matte\");\n    \n    // Steep A\u2011frame roof\n    v.cylinder(0, 4, -5, 4, 2, \"#f5e6c8\", \"metal\");\n    \n    // Tall stone chimney\n    v.set(0, 7, -2, \"#333333\", \"metal\");\n    v.line(0, 7, 0, 0, 9, \"#666666\", \"emissive\");\n    \n    // Snow\u2011covered ground\n    v.box(-64, -32, 0, 64, 32, 0, \"#ffffff\", \"matte\");\n    \n    // Snow\u2011dusted pines flanking the chalet\n    v.set(2, 0, -6, \"#2a9d8f\", \"matte\");\n    v.cylinder(2, 0, 5, 1, 3, \"#2a9d8f\", \"wood\"); // trunk\n    v.set(2, -1, 5, \"#2a9d8f\", \"matte\");               // branch\n    v.cylinder(3, 0, 6, 1, 5, \"#2a9d8f\", \"wood\");      // branch\n    v.set(4, -1, 5, \"#2a9d8f\", \"matte\");\n    v.cylinder(4, 0, 6, 1, 5, \"#2a9d8f\", \"wood\");\n} on v;"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-24b-a2b — Dragon on a Castle Ruin</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // ---------- Ruined stone tower base and ruin ----------\n  // Scattered rubble at the tower base\n  v.box(-10, -3, -10, 9, 3, 5, \"#555555\", \"stone\");\n  v.box(-6, 0, -5, 5, 4, 5, \"#666666\", \"stone\");\n\n  // Mossy gray turret: hollow cylindrical shell\n  v.hollowBox(-13, 16, -13, 13, 50, 13, \"#5a6a5a\", \"stone\");\n\n  // Broken crenellations on the top rim\n  v.clear(12, 49, 0);\n  v.clear(-12, 49, 0);\n  v.clear(0, 48, 12);\n  v.clear(0, 48, -12);\n\n  // Stone arch outline of an arched doorway on the front face\n  v.line(-6, 20, -1, -6, 21, -1, \"stone\");\n  v.line(6, 20, -1, 6, 21, -1, \"stone\");\n\n  // Fragments of a broken battlements roof\n  v.box(-8, 47, -5, 16, 50, 9, \"#4a4a4a\", \"stone\");\n\n  // Creeping green vines on the ruin\n  v.set(-10, 28, 0, \"#00aa44\", \"stone\");\n  v.set(-7, 31, 3, \"#00aa44\", \"stone\");\n  v.set(-4, 35, 6, \"#008838\", \"stone\");\n  v.set(4, 35, 6, \"#008838\", \"stone\");\n  v.set(7, 32, -3, \"#00aa44\", \"stone\");\n\n  // ---------- Perched dragon ----------\n  // Coiled armored body on the tower rim\n  v.box(0, 36, -3, 7, 41, 5, \"#4a5254\", \"stone\");\n  v.box(2, 38, -1, 5, 43, 5, \"#3f4545\", \"stone\");\n  v.box(-1, 40, 2, 4, 44, 5, \"#3f4545\", \"stone\");\n\n  // Tail curling around the tower stonework\n  v.line(-10, 37, 0, -14, 41, 6, \"#3f4545\", \"stone\");\n  v.line(-12, 38, 1, -16, 43, 7, \"#3f4545\", \"stone\");\n\n  // Neck arched upward toward the head\n  v.box(-2, 32, 4, 3, 35, 6, \"#3a3a3a\", \"stone\");\n\n  // Horned dragon head\n  v.box(7, 33, 0, 4, 38, 6, \"#505550\", \"stone\");\n\n  // Twin horns on the head\n  v.line(8, 35, 2, 3, 36, 2, \"#3a3a3a\", \"stone\");\n  v.line(10, 34, 4, 6, 37, 3, \"#3a3a3a\", \"stone\");\n\n  // Horn tips\n  v.set(9, 36, 3, \"#666666\", \"stone\");\n  v.set(12, 35, 5, \"#666666\", \"stone\");\n\n  // Open jaws ready to breathe\n  v.line(7, 35, -2, 8, 36, 3, \"#1a1a1a\", \"stone\");\n\n  // Glowing emissive eyes\n  v.set(6, 34, -1, \"#ff3333\", \"emissive\");\n  v.set(9, 34, 5, \"#ff3333\", \"emissive\");\n\n  // ---------- Spread bat-like wings ----------\n  // Left wing (wing membrane)\n  v.box(-10, 46, -6, 3, 48, 4, \"#3f4545\", \"stone\");\n  v.box(-12, 47, -8, 2, 50, 4, \"#3f4545\", \"stone\");\n\n  // Right wing\n  v.box(10, 46, 6, 3, 48, 4, \"#3f4545\", \"stone\");\n  v.box(12, 47, 8, 2, 50, 4, \"#3f4545\", \"stone\");\n\n  // ---------- Fiery breath ----------\n  v.sphere(0, 39, 1, 4, \"#ff6600\", \"emissive\");\n  v.line(1, 38, 1, 3, 41, 6, \"#ff4400\", \"emissive\");\n  v.line(4, 40, 2, 5, 43, 6, \"#ff5500\", \"emissive\");\n\n  // ---------- Mossy detailing on the tower ----------\n  v.set(-6, 45, 2, \"#5a7060\", \"stone\");\n  v.set(0, 44, -3, \"#708060\", \"stone\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>
