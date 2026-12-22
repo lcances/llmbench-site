@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-24b-a2b@gguf-Q8_0 — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // === Ocean: layered translucent glass blue/teal blocks ===\n  v.box(-64, 0, -64, 64, 18, 64, \"#5aabb3\", \"glass\");\n  v.box(-64, 22, -64, 64, 26, 64, \"#1e6a7a\", \"glass\");\n\n  // Sea foam crests - white matte at cliff edges\n  const sp = [[0,1,-5],[-2,1,-11],[14,1,8],[-22,2,10],[28,1,-13]];\n  for (const [x,y,z] of sp) v.set(x, y, z, \"#ffffff\", \"matte\");\n\n  // === Craggy basalt cliff with grass patches ===\n  v.box(-15, 0, -10, 9, 5, 20, \"#2a2520\", \"matte\");\n  v.box(6, 3, -6, 5, 4, 16, \"#22202c\", \"matte\");\n  v.cylinder(9, 25, -6, 3, 8, \"#1f1f1e\", \"matte\");\n  v.sphere(-14, 27, 5, 2, \"#1a1816\", \"matte\");\n  v.sphere(4, 26, -16, 2, \"#252320\", \"matte\");\n\n  // Coastal grass on cliff top\n  v.set(-7, 5, -8, \"#4a8c38\", \"matte\");\n  v.set(8, 4, 13, \"#4a8c38\", \"matte\");\n\n  // === Striped brick lighthouse tower (red/white horizontal stripes) ===\n  const lx = 4, lz = -10, ly0 = 30, ly1 = 46;\n  for (let cy = ly0; cy < ly1; cy++) {\n    const c = ((cy - ly0) % 2 === 0) ? \"#cc3300\" : \"#eeeeee\";\n    for (let dx = -3; dx <= 3; dx++) {\n      for (let dz = -3; dz <= 3; dz++) {\n        if (dx*dx + dz*dz <= 9) v.set(lx + dx, cy, lz + dz, c, \"matte\");\n      }\n    }\n  }\n\n  // Recessed doorway\n  for (let cy = 32; cy < 35; cy++) { v.clear(4, cy, -11); }\n  v.clear(3, 33, -11);\n  v.clear(5, 33, -11);\n\n  // Small glass windows\n  v.set(2, 38, -7, \"#66ddff\", \"glass\");\n  v.set(6, 39, 4, \"#66ddff\", \"glass\");\n\n  // Lantern room: glass housing + dark metal cap + emissive beacon core\n  v.box(3, 44, -5, 8, 48, 49, \"#88c8dd\", \"glass\");\n  v.box(4, 45, -13, 6, 47, 49, \"#444444\", \"metal\");\n  for (let y = -1; y <= 1; y++) {\n    v.set(5, 46 + y, 0, \"#ffaa00\", \"emissive\");\n  }\n\n  // Keeper's cottage: stone base, pitched roof, warm lit window\n  v.box(-16, 1, -15, 10, 6, 9, \"#6b4423\", \"matte\");\n  v.box(-11, 5, -16, 7, 11, 14, \"#7a6030\", \"matte\");\n  v.set(-15, 4, -15, \"#66ddff\", \"glass\");\n  v.set(-14, 4, -16, \"#ffd700\", \"emissive\");\n\n  // Jetty: weathered wooden dock extending into the water\n  v.box(-24, 1, 0, -5, 2, 20, \"#8b5a2b\", \"wood\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

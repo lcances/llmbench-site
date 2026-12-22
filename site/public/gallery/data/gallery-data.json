@@ -25566,25 +25566,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/viewport.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/angle-back.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/angle-side.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/lfm2.5-24b-a2b/alpine-chalet/angle-top.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/lfm2.5-24b-a2b/alpine-chalet/viewer.html",
-    "full": "shots/lfm2.5-24b-a2b/alpine-chalet/viewport.webp",
-    "raw": "artifacts/lfm2.5-24b-a2b/alpine-chalet/raw.txt",
-    "thumb": "shots/lfm2.5-24b-a2b/alpine-chalet/thumb.webp"
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/alpine-chalet/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -25711,7 +25711,7 @@
     "score": 20,
     "summary": "The rendered scene fails to depict an alpine snow chalet: it consists of a flat off-white ground slab topped by a small clutter of cream/brown blocks, two tiny snowless green blobs, and a giant flat dark-brown rectangular box with five straight gray smoke dots above it. Most key architectural and environmental elements—including the two-story chalet, balcony, glowing windows, steeply pitched snowy roof, stone chimney, and snow-dusted pines—are missing or unrecognizable."
    },
-   "model": "lfm2.5-24b-a2b",
+   "model": "lfm2.5-24b-a2b@gguf-Q4_K_M",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -25730,25 +25730,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/viewport.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/angle-back.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/angle-side.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/lfm2.5-24b-a2b/lighthouse-cliff/angle-top.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/lfm2.5-24b-a2b/lighthouse-cliff/viewer.html",
-    "full": "shots/lfm2.5-24b-a2b/lighthouse-cliff/viewport.webp",
-    "raw": "artifacts/lfm2.5-24b-a2b/lighthouse-cliff/raw.txt",
-    "thumb": "shots/lfm2.5-24b-a2b/lighthouse-cliff/thumb.webp"
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/lighthouse-cliff/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -25818,7 +25818,7 @@
    },
    "finish_reason": "stop",
    "judge": null,
-   "model": "lfm2.5-24b-a2b",
+   "model": "lfm2.5-24b-a2b@gguf-Q4_K_M",
    "natural_stop": true,
    "reason": "voxel build error: Voxel limit exceeded (max 150000)",
    "run": {
@@ -25837,25 +25837,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/viewport.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/angle-back.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/angle-side.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/lfm2.5-24b-a2b/steam-locomotive/angle-top.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/lfm2.5-24b-a2b/steam-locomotive/viewer.html",
-    "full": "shots/lfm2.5-24b-a2b/steam-locomotive/viewport.webp",
-    "raw": "artifacts/lfm2.5-24b-a2b/steam-locomotive/raw.txt",
-    "thumb": "shots/lfm2.5-24b-a2b/steam-locomotive/thumb.webp"
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/steam-locomotive/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -25989,7 +25989,7 @@
     "score": 0,
     "summary": "The rendered 3D model is completely unrecognizable as a vintage steam locomotive, consisting primarily of a plain tan baseplate, a tall thin black rectangular wall, flat stepped dark slabs, and a few tiny misplaced colored voxel clusters. None of the six required locomotive or track features are recognizably present."
    },
-   "model": "lfm2.5-24b-a2b",
+   "model": "lfm2.5-24b-a2b@gguf-Q4_K_M",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -26008,25 +26008,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/lfm2.5-24b-a2b/windmill-island/viewport.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/lfm2.5-24b-a2b/windmill-island/angle-back.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/lfm2.5-24b-a2b/windmill-island/angle-side.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/lfm2.5-24b-a2b/windmill-island/angle-top.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/lfm2.5-24b-a2b/windmill-island/viewer.html",
-    "full": "shots/lfm2.5-24b-a2b/windmill-island/viewport.webp",
-    "raw": "artifacts/lfm2.5-24b-a2b/windmill-island/raw.txt",
-    "thumb": "shots/lfm2.5-24b-a2b/windmill-island/thumb.webp"
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/windmill-island/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -26153,7 +26153,7 @@
     "score": 0,
     "summary": "The scene fails all five requirements, rendering only disconnected flat rectangular slabs, a tiny malformed floating cylinder with horizontal sticks, a detached vertical blue block, and scattered single-voxel specks rather than a cohesive floating island windmill diorama."
    },
-   "model": "lfm2.5-24b-a2b",
+   "model": "lfm2.5-24b-a2b@gguf-Q4_K_M",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -26172,25 +26172,25 @@
     "angles": [
      {
       "label": "Front 3/4",
-      "src": "shots/lfm2.5-24b-a2b/dragon-perched/viewport.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/viewport.webp"
      },
      {
       "label": "Back 3/4",
-      "src": "shots/lfm2.5-24b-a2b/dragon-perched/angle-back.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/angle-back.webp"
      },
      {
       "label": "Side 3/4",
-      "src": "shots/lfm2.5-24b-a2b/dragon-perched/angle-side.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/angle-side.webp"
      },
      {
       "label": "Top",
-      "src": "shots/lfm2.5-24b-a2b/dragon-perched/angle-top.webp"
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/angle-top.webp"
      }
     ],
-    "artifact": "artifacts/lfm2.5-24b-a2b/dragon-perched/viewer.html",
-    "full": "shots/lfm2.5-24b-a2b/dragon-perched/viewport.webp",
-    "raw": "artifacts/lfm2.5-24b-a2b/dragon-perched/raw.txt",
-    "thumb": "shots/lfm2.5-24b-a2b/dragon-perched/thumb.webp"
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q4_K_M/dragon-perched/thumb.webp"
    },
    "attempt": 1,
    "cost": {
@@ -26317,7 +26317,7 @@
     "score": 0,
     "summary": "The render fails all requirements, showing only a giant plain green rectangular box balanced on a small gray block with flat gray patches on top and a few tiny dark cubes on the back, with neither a recognizable castle ruin nor a dragon."
    },
-   "model": "lfm2.5-24b-a2b",
+   "model": "lfm2.5-24b-a2b@gguf-Q4_K_M",
    "natural_stop": true,
    "reason": "renders and passes every mechanical rung",
    "run": {
@@ -26325,6 +26325,712 @@
     "output": {
      "answer_chars": 2577,
      "thinking_chars": 33331
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q8_0/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 156.041,
+    "energy": {
+     "basis": "wall",
+     "j": 40865.2,
+     "kwh": 0.011351444
+    },
+    "tokens_in": 1257,
+    "tokens_out": 18377,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 11,
+      "glass": 0,
+      "matte": 13779,
+      "metal": 0
+     },
+     "span": [
+      93,
+      24,
+      49
+     ],
+     "unique_colors": 9,
+     "voxels": 13790
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.956851,
+    "unique_quantized_colors": 52,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       46,
+       22,
+       30
+      ],
+      "min": [
+       -46,
+       -1,
+       -18
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 11,
+      "glass": 0,
+      "matte": 13779,
+      "metal": 0
+     },
+     "span": [
+      93,
+      24,
+      49
+     ],
+     "unique_colors": 9,
+     "voxels": 13790
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 2,
+    "requirements": [
+     {
+      "id": "snowy-terrain-stone-foundation",
+      "max_score": 2,
+      "reason": "Only a flat off-white rectangular ground plane is visible; there is no stepped stone foundation (the main structure floats above the ground), no front wooden steps, and no recognizable stack of cut firewood.",
+      "score": 0,
+      "title": "Snowy terrain & stone foundation"
+     },
+     {
+      "id": "two-story-timber-stone-chalet",
+      "max_score": 2,
+      "reason": "The building is completely unrecognizable as a two-story chalet, appearing instead as a flat, low floating dark-brown slab with a thin cream strip along one edge and no discernible stories, log framing, balcony, doorway, or paned glowing windows.",
+      "score": 0,
+      "title": "Two-story timber & stone chalet"
+     },
+     {
+      "id": "steeply-pitched-snowy-roof",
+      "max_score": 2,
+      "reason": "There is no steeply pitched A-frame or gabled roof, no overhanging eaves, no drifted white snow layer on top, and no icicles—only a flat dark-brown rectangular block.",
+      "score": 0,
+      "title": "Steeply pitched snowy roof"
+     },
+     {
+      "id": "chimney-smoke",
+      "max_score": 2,
+      "reason": "A short, stubby gray cylindrical chimney with a minimal trail of light-gray smoke voxels is visible on top of the brown slab, though it is not a tall stone chimney rising through a sloped roof.",
+      "score": 1,
+      "title": "Chimney & smoke"
+     },
+     {
+      "id": "snow-dusted-pines",
+      "max_score": 2,
+      "reason": "Two very rough, tiny stick-like trees with a few green voxels and white snow-tip voxels flank the slab, partially satisfying the requirement but lacking recognizable evergreen pine silhouettes.",
+      "score": 1,
+      "title": "Snow-dusted pines"
+     }
+    ],
+    "score": 20,
+    "summary": "The rendered scene fails to depict an alpine snow chalet, showing instead a floating flat dark-brown rectangular slab on a plain off-white ground plane with a stubby gray chimney, a minimal smoke wisp, and two tiny stick-like trees."
+   },
+   "model": "lfm2.5-24b-a2b@gguf-Q8_0",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 3991,
+     "thinking_chars": 50533
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q8_0/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 132.458,
+    "energy": {
+     "basis": "wall",
+     "j": 34227.2,
+     "kwh": 0.009507556
+    },
+    "tokens_in": 1237,
+    "tokens_out": 15686,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: Error: Voxel limit exceeded (max 150000)"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.892812,
+    "unique_quantized_colors": 5,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       -3,
+       18,
+       64
+      ],
+      "min": [
+       -64,
+       0,
+       -64
+      ]
+     },
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 150000,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      62,
+      19,
+      129
+     ],
+     "unique_colors": 1,
+     "voxels": 150000
+    }
+   },
+   "finish_reason": "stop",
+   "judge": null,
+   "model": "lfm2.5-24b-a2b@gguf-Q8_0",
+   "natural_stop": true,
+   "reason": "voxel build error: Voxel limit exceeded (max 150000)",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2063,
+     "thinking_chars": 44059
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q8_0/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 160.85,
+    "energy": {
+     "basis": "wall",
+     "j": 41474.3,
+     "kwh": 0.011520639
+    },
+    "tokens_in": 1258,
+    "tokens_out": 18884,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: ReferenceError: sleeterZ is not defined"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "sleeterZ is not defined",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.992453,
+    "unique_quantized_colors": 3,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       40,
+       1,
+       -45
+      ],
+      "min": [
+       -40,
+       0,
+       -46
+      ]
+     },
+     "build_error": "sleeterZ is not defined",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 324,
+      "metal": 0
+     },
+     "span": [
+      81,
+      2,
+      2
+     ],
+     "unique_colors": 1,
+     "voxels": 324
+    }
+   },
+   "finish_reason": "stop",
+   "judge": null,
+   "model": "lfm2.5-24b-a2b@gguf-Q8_0",
+   "natural_stop": true,
+   "reason": "voxel build error: sleeterZ is not defined",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2957,
+     "thinking_chars": 53710
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q8_0/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 161.871,
+    "energy": {
+     "basis": "wall",
+     "j": 41695.4,
+     "kwh": 0.011582056
+    },
+    "tokens_in": 1247,
+    "tokens_out": 18986,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 4,
+      "glass": 209,
+      "matte": 26517,
+      "metal": 0
+     },
+     "span": [
+      51,
+      45,
+      59
+     ],
+     "unique_colors": 21,
+     "voxels": 26730
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.904009,
+    "unique_quantized_colors": 80,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       25,
+       24,
+       25
+      ],
+      "min": [
+       -25,
+       -20,
+       -33
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 4,
+      "glass": 209,
+      "matte": 26517,
+      "metal": 0
+     },
+     "span": [
+      51,
+      45,
+      59
+     ],
+     "unique_colors": 21,
+     "voxels": 26730
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 1,
+    "requirements": [
+     {
+      "id": "floating-island",
+      "max_score": 2,
+      "reason": "Instead of a floating island with a lush terraced grassy top, tapering rocky underside, and hanging roots/vines, the base is a plain flat-bottomed gray rectangular slab with only a small flat green disc and a stray green strip on top.",
+      "score": 0,
+      "title": "Floating island"
+     },
+     {
+      "id": "waterfall",
+      "max_score": 2,
+      "reason": "Only a few disconnected translucent blue voxel strips lie flat on top of the gray slab; there is no spring pooling on the top or waterfall cascading over a cliff edge with white foam.",
+      "score": 0,
+      "title": "Waterfall"
+     },
+     {
+      "id": "windmill-tower",
+      "max_score": 2,
+      "reason": "The structure consists of misaligned, untapered gray cylinders topped by a flat brown cap with a tiny orange speck on the back, lacking a conical shingled roof, timber details, doorway, arched windows, and cobblestone path.",
+      "score": 0,
+      "title": "Windmill tower"
+     },
+     {
+      "id": "four-angled-sails",
+      "max_score": 2,
+      "reason": "No rotating hub or angled wooden/canvas windmill sails are visible from any angle.",
+      "score": 0,
+      "title": "Four angled sails"
+     },
+     {
+      "id": "foliage-detail",
+      "max_score": 2,
+      "reason": "A few small, rough green voxel shrub clusters and scattered green voxels are present, but they mostly float detached in mid-air and lack trees or rocks to frame a coherent diorama.",
+      "score": 1,
+      "title": "Foliage detail"
+     }
+    ],
+    "score": 10,
+    "summary": "The rendered scene fails to depict a floating island windmill diorama: it shows a plain rectangular gray block with misaligned gray cylinders, a flat brown cap, flat translucent blue strips, no windmill sails, and a few tiny green shrub clusters floating in mid-air."
+   },
+   "model": "lfm2.5-24b-a2b@gguf-Q8_0",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 3609,
+     "thinking_chars": 50193
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/viewer.html",
+    "full": "shots/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/viewport.webp",
+    "raw": "artifacts/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/raw.txt",
+    "thumb": "shots/lfm2.5-24b-a2b@gguf-Q8_0/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 110.844,
+    "energy": {
+     "basis": "wall",
+     "j": 28517.9,
+     "kwh": 0.007921639
+    },
+    "tokens_in": 1239,
+    "tokens_out": 13229,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 8,
+      "glass": 0,
+      "matte": 68861,
+      "metal": 0
+     },
+     "span": [
+      54,
+      90,
+      77
+     ],
+     "unique_colors": 26,
+     "voxels": 68869
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.899708,
+    "unique_quantized_colors": 106,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       25,
+       92,
+       60
+      ],
+      "min": [
+       -28,
+       3,
+       -16
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 8,
+      "glass": 0,
+      "matte": 68861,
+      "metal": 0
+     },
+     "span": [
+      54,
+      90,
+      77
+     ],
+     "unique_colors": 26,
+     "voxels": 68869
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 0,
+    "requirements": [
+     {
+      "id": "crumbled-castle-ruin",
+      "max_score": 2,
+      "reason": "Only a plain smooth blue-gray cube with a vertical line of tiny green specks and two tiny dots on the ground is visible; there is no circular or octagonal turret, crenellations, doorway, shattered wall, rubble, or creeping vines.",
+      "score": 0,
+      "title": "Crumbled castle ruin"
+     },
+     {
+      "id": "perched-dragon-body",
+      "max_score": 2,
+      "reason": "There is no recognizable dragon body, clawed feet, armored torso, spinal ridges, or coiled tail—only two giant rectangular slabs and a few tiny thin sticks floating above the cube.",
+      "score": 0,
+      "title": "Perched dragon body"
+     },
+     {
+      "id": "neck-horned-head-eyes",
+      "max_score": 2,
+      "reason": "No arched neck, horned head, snout, or jaws are present; only a few disconnected tiny colored voxels float near the end of the dark rectangular blocks.",
+      "score": 0,
+      "title": "Neck, horned head & eyes"
+     },
+     {
+      "id": "spread-wings",
+      "max_score": 2,
+      "reason": "Instead of ribbed bat-like wings, there are two massive, featureless dark rectangular slabs stacked side by side that do not read as wings from any angle.",
+      "score": 0,
+      "title": "Spread wings"
+     },
+     {
+      "id": "fiery-breath",
+      "max_score": 2,
+      "reason": "Only a sparse cluster of tiny disconnected red, orange, and yellow voxels floats near the blocks, with no sculpted flame burst and no jaws for it to erupt from.",
+      "score": 0,
+      "title": "Fiery breath"
+     }
+    ],
+    "score": 0,
+    "summary": "The rendered scene fails all requirements, consisting only of a plain blue-gray cube topped by two massive featureless dark rectangular slabs and a scattering of tiny floating voxels, with no recognizable castle ruin or dragon."
+   },
+   "model": "lfm2.5-24b-a2b@gguf-Q8_0",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 2811,
+     "thinking_chars": 34646
     },
     "wall_timeout_s": 7200
    },
@@ -28355,11 +29061,22 @@
    "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
    "hf_repo": "LiquidAI/LFM2.5-24B-A2B",
    "hw_profile": "enthusiast",
-   "id": "lfm2.5-24b-a2b",
+   "id": "lfm2.5-24b-a2b@gguf-Q4_K_M",
    "label": "lfm2.5-24b-a2b",
    "order": 58,
    "provider": "local",
    "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "LiquidAI/LFM2.5-24B-A2B",
+   "hw_profile": "enthusiast",
+   "id": "lfm2.5-24b-a2b@gguf-Q8_0",
+   "label": "lfm2.5-24b-a2b",
+   "order": 58,
+   "provider": "local",
+   "quant": "gguf-Q8_0",
    "runtime": "ollama@v0.40.13"
   },
   {
