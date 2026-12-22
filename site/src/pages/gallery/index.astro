@@ -341,21 +341,10 @@ const colSpan = 4 + data.suite.tasks.length;
                               <span class="gchevron" aria-hidden="true">
                                 ▸
                               </span>
-                              <div class="gmodel-info">
+                              <span class="gmodel-inline">
                                 <strong>{m.label}</strong>
-                                <small>
-                                  {[quant, runtimeName(m), ...conditions].filter(Boolean).join(' · ')}
-                                </small>
-                                {!hardware && <small>{hardwareLine(m)}</small>}
-                                {(page || speed.length > 0) && (
-                                  <span class="gmodel-links">
-                                    {page && <a href={`${page}#gallery`}>Model page</a>}
-                                    {speed.map((a) => (
-                                      <a href={`/${a.id}/`}>Speed{a.data.setup ? `: ${a.data.setup}` : ''}</a>
-                                    ))}
-                                  </span>
-                                )}
-                              </div>
+                                {quant && <span class="gmodel-quant">{quant}</span>}
+                              </span>
                             </div>
                           </th>
                           <td class="gcol-num">
@@ -413,6 +402,21 @@ const colSpan = 4 + data.suite.tasks.length;
 
                         <tr class="gexpand-row" data-expand-for={slug} hidden>
                           <td colspan={colSpan}>
+                            <div class="gexpand-meta">
+                              <span class="gexpand-specs">
+                                {[quant, runtimeName(m), ...conditions, !hardware ? hardwareLine(m) : null]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </span>
+                              {(page || speed.length > 0) && (
+                                <span class="gmodel-links">
+                                  {page && <a href={`${page}#gallery`}>Model page</a>}
+                                  {speed.map((a) => (
+                                    <a href={`/${a.id}/`}>Speed{a.data.setup ? `: ${a.data.setup}` : ''}</a>
+                                  ))}
+                                </span>
+                              )}
+                            </div>
                             <div class="gscenes-strip">
                               {data.suite.tasks.map((t) => {
                                 const cell = cells.get(t.id);

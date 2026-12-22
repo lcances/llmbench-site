@@ -1689,22 +1689,29 @@ pre.gallery-raw {
   background: #a63d3d;
 }
 
+.gboard-table thead th {
+  padding: 6px 8px;
+}
 .gboard-table th.gcol-chk,
 .gboard-table td.gcol-chk {
-  width: 34px;
-  padding: 10px 6px 10px 4px;
+  width: 30px;
+  padding: 5px 4px;
   text-align: center;
+  vertical-align: middle;
+}
+.gboard-table th.gcol-model {
+  padding: 5px 10px 5px 4px;
   vertical-align: middle;
 }
 .gboard-table th.gcol-num,
 .gboard-table td.gcol-num {
   text-align: center;
   vertical-align: middle;
-  padding: 10px 10px;
+  padding: 5px 8px;
 }
 .gboard-table th.gcol-task {
   max-width: 136px;
-  line-height: 1.25;
+  line-height: 1.2;
 }
 .gboard-table th.gsort {
   cursor: pointer;
@@ -1745,34 +1752,50 @@ pre.gallery-raw {
 
 .gmodel-head {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
 }
 .gchevron {
-  width: 14px;
+  width: 12px;
   flex: none;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1;
 }
-.gmodel-info strong {
-  display: block;
-  font-size: 14px;
+.gmodel-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.gmodel-inline strong {
+  font-size: 13.5px;
   color: var(--ink);
+  line-height: 1.25;
 }
-.gmodel-info small {
-  display: block;
-  margin-top: 2px;
+.gmodel-quant {
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 400;
+  color: var(--muted);
+}
+.gexpand-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.gexpand-specs {
+  font-family: var(--mono);
   color: var(--muted);
 }
 .gmodel-links {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  margin-top: 4px;
   font-size: 12px;
   font-weight: 400;
 }
@@ -1781,8 +1804,8 @@ pre.gallery-raw {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  min-width: 62px;
+  gap: 2px;
+  min-width: 58px;
 }
 .gscore-bar {
   display: block;
