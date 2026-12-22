@@ -13,12 +13,15 @@ import {
   galleryAssetUrl,
   galleryData,
   hardwareLine,
+  judgeScoreTier,
   outcome,
   outcomeDetail,
   outcomesPresent,
   quantName,
   rowContext,
   rowSlug,
+  rowTitle,
+  rowVisualScore,
   runtimeName,
   sharedHardware,
   sizeGroup,
@@ -29,6 +32,7 @@ import { modelPages } from '../../lib/models';
 const data = galleryData();
 const defaultKwh = data.defaults?.electricity_eur_per_kwh ?? 0.25;
 const cleanCount = data.cells.filter((c) => c.verdict === 'delivered').length;
+const judgedCount = data.cells.filter((c) => c.judge != null).length;
 const modelCount = new Set(data.models.map((m) => m.label)).size;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const shortCommit = data.provenance?.results_commit ? data.provenance.results_commit.slice(0, 7) : null;
@@ -40,7 +44,7 @@ const legend = outcomesPresent(data);
 const timeLimits = [...new Set(data.cells.flatMap((c) => (c.run?.wall_timeout_s ? [c.run.wall_timeout_s] : [])))];
 const runtimes = [...new Set(data.models.map(runtimeName))];
 const galleryDescription =
-  'Open models asked once to write five 3D voxel scenes: every build shown, the broken ones too, with what it cost in time and electricity.';
+  'Open models asked once to write five 3D voxel scenes: vision-judged requirement scores, expandable scene previews, side-by-side comparison, and measured time and electricity cost.';
 const galleryUrl = new URL('/gallery/', Astro.site).href;
 const galleryJsonLd = [
   {
@@ -65,24 +69,35 @@ const galleryJsonLd = [
   },
 ];
 
-// One row per model and quant: the most scenes that ran clean first, then by
-// name, then by quant.
+// One row per model and quant: highest visual score first, then clean count, then name/quant.
 const rows = data.models
   .map((m) => {
     const cells = cellsForModel(data, m.id);
     const built = [...cells.values()];
     const { family, size } = familyAndSize(m);
+    const vs = rowVisualScore(cells, data.suite.tasks);
     return {
       m,
+      slug: rowSlug(m.id),
+      title: rowTitle(m),
       cells,
       built,
       clean: built.filter((c) => c.verdict === 'delivered').length,
+      overall: vs.overall,
+      avgJudged: vs.avgJudged,
+      judged: vs.judged,
       family,
       size: sizeGroup(size),
       quant: quantName(m),
     };
   })
-  .sort((a, b) => b.clean - a.clean || compareModels(a.m.label, b.m.label) || a.quant.localeCompare(b.quant));
+  .sort(
+    (a, b) =>
+      b.overall - a.overall ||
+      b.clean - a.clean ||
+      compareModels(a.m.label, b.m.label) ||
+      a.quant.localeCompare(b.quant),
+  );
 
 const ogCell =
   rows.flatMap((r) => r.built).find((c) => c.verdict === 'delivered' && galleryAssetUrl(c.assets.full)) ??
@@ -118,6 +133,58 @@ const filters = [
     options: [...quants.keys()].sort(byText).map((v) => ({ value: v, label: v, n: quants.get(v)! })),
   },
 ];
+
+// Compact client payload for the side-by-side compare panel.
+const comparePayload = {
+  tasks: data.suite.tasks.map((t) => ({ id: t.id, title: t.title })),
+  rows: rows.map((r) => ({
+    slug: r.slug,
+    label: r.m.label,
+    title: r.title,
+    meta: [r.quant, runtimeName(r.m)].filter(Boolean).join(' · '),
+    overall: Number(r.overall.toFixed(1)),
+    clean: r.clean,
+    total: data.suite.tasks.length,
+    cells: Object.fromEntries(
+      data.suite.tasks.map((t) => {
+        const c = r.cells.get(t.id);
+        if (!c) return [t.id, null];
+        const o = outcome(c);
+        return [
+          t.id,
+          {
+            href: cellHref(c),
+            thumb: galleryAssetUrl(c.assets.thumb),
+            angles: (c.assets.angles ?? [])
+              .map((a) => ({ label: a.label, src: galleryAssetUrl(a.src) }))
+              .filter((a) => a.src !== null),
+            outcomeKey: o.key,
+            outcomeLabel: o.label,
+            detail: outcomeDetail(c),
+            duration: c.cost.duration_s !== null ? formatDuration(c.cost.duration_s) : null,
+            kwh: c.cost.energy ? c.cost.energy.kwh : null,
+            usd: c.cost.usd ?? null,
+            judge: c.judge
+              ? {
+                  score: c.judge.score,
+                  points: c.judge.points,
+                  max_points: c.judge.max_points,
+                  requirements: c.judge.requirements.map((req) => ({
+                    title: req.title,
+                    score: req.score,
+                    max_score: req.max_score,
+                    reason: req.reason,
+                  })),
+                }
+              : null,
+          },
+        ];
+      }),
+    ),
+  })),
+};
+const compareJson = JSON.stringify(comparePayload).replace(/<\//g, '<\\/');
+const colSpan = 4 + data.suite.tasks.length;
 ---
 
 <Base
@@ -133,9 +200,9 @@ const filters = [
       <div class="kicker">Capability gallery · Suite {data.suite.id}</div>
       <h1>One-shot 3D voxel builds across the model ladder</h1>
       <p>
-        Each model was asked once, with the same prompt, to write the code of five voxel scenes. We ran
-        it out of the box on our own machine. Every build is shown, the broken ones too, with what it
-        cost in time and electricity.
+        Each model was asked once, with the same prompt, to write the code of five voxel scenes. Every
+        rendered build is scored against the prompt's requirements by a vision judge. Click any row to
+        inspect all five scenes, or select two or more models to compare them side by side.
       </p>
       <ul class="qstats">
         <li>{plural(modelCount, 'model')}</li>
@@ -143,6 +210,7 @@ const filters = [
         <li>{plural(data.suite.tasks.length, 'scene')}</li>
         <li>{plural(data.cells.length, 'build')}</li>
         {data.cells.length > 0 && <li>{cleanCount} ran clean</li>}
+        {judgedCount > 0 && <li>{judgedCount} visually scored</li>}
       </ul>
       {hardware && <p class="gallery-submeta">All on {hardware}</p>}
     </header>
@@ -174,149 +242,265 @@ const filters = [
               <input id="gallery-kwh" type="range" min="0.10" max="0.50" step="0.01" value={defaultKwh.toFixed(2)} />
               <output id="gallery-kwh-label" for="gallery-kwh">{defaultKwh.toFixed(2)} €/kWh</output>
             </label>
-            <div class="gallery-legend" aria-label="Outcomes">
-              {legend.map((o) => (
-                <a class={`gbadge o-${o.key}`} href="#labels" title={o.meaning}>
-                  {o.label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <form class="qfilters gallery-filters" id="gallery-filters" hidden>
-            {filters.map((f) => (
-              <fieldset class="qchips">
-                <legend class="label">{f.legend}</legend>
-                {f.options.map((o) => (
-                  <label class="qchip">
-                    <input type="checkbox" name={f.name} value={o.value} />
-                    <span>
-                      {o.label} <span class="qchip-n">{o.n}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-            ))}
-            <div class="qfilter-status">
-              <span id="gallery-count" aria-live="polite" />
-              <button type="reset" class="qfilter-clear" hidden>
-                Clear
+            <div class="gallery-compare-actions">
+              <button type="button" id="gallery-compare-clear" class="gbtn gbtn-ghost" hidden>
+                Clear selection
+              </button>
+              <button type="button" id="gallery-compare-btn" class="gbtn gbtn-primary" disabled>
+                Compare (select 2+)
               </button>
             </div>
-          </form>
-
-          <div class="gallery-cliff">
-            <table class="gallery-table">
-              <thead>
-                <tr>
-                  <th scope="col">Model</th>
-                  {data.suite.tasks.map((t) => (
-                    <th scope="col">
-                      <a href={`#scene-${t.id}`}>{t.title}</a>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ m, cells, built, clean, family, size, quant }) => {
-                  const context = rowContext(built);
-                  const thinking = thinkingShare(built);
-                  const conditions = [
-                    context !== null ? `${formatContext(context)} context` : null,
-                    thinking !== null ? `${Math.round(thinking * 100)}% thinking` : null,
-                  ].filter(Boolean);
-                  const page = m.hf_repo ? pages.get(m.hf_repo) : undefined;
-                  const speed = articles.get(m.label.toLowerCase()) ?? [];
-                  return (
-                    <tr id={rowSlug(m.id)} data-family={family} data-size={size ?? ''} data-quant={quant}>
-                      <th scope="row" class="gallery-model-label">
-                        <strong>{m.label}</strong>
-                        <span class="gallery-row-count">
-                          {clean} of {built.length} ran clean
-                        </span>
-                        <small>{[quant, runtimeName(m)].filter(Boolean).join(' · ')}</small>
-                        {conditions.length > 0 && <small>{conditions.join(' · ')}</small>}
-                        {!hardware && <small>{hardwareLine(m)}</small>}
-                        <span class="gallery-row-links">
-                          {page && <a href={`${page}#gallery`}>Model page</a>}
-                          {speed.map((a) => (
-                            <a href={`/${a.id}/`}>Speed{a.data.setup ? `: ${a.data.setup}` : ''}</a>
-                          ))}
-                        </span>
-                      </th>
-                      {data.suite.tasks.map((t) => {
-                        const cell = cells.get(t.id);
-                        if (!cell) {
-                          return (
-                            <td class="gallery-cell">
-                              <span class="none">not run</span>
-                            </td>
-                          );
-                        }
-                        const thumbUrl = galleryAssetUrl(cell.assets.thumb);
-                        const o = outcome(cell);
-                        const detail = outcomeDetail(cell);
-                        return (
-                          <td class="gallery-cell">
-                            <a class="gallery-card" href={cellHref(cell)}>
-                              {thumbUrl ? (
-                                <img
-                                  class="gallery-thumb"
-                                  src={thumbUrl}
-                                  alt={`${m.label}, ${t.title}: ${o.label.toLowerCase()}`}
-                                  width="380"
-                                  height="240"
-                                  loading="lazy"
-                                />
-                              ) : (
-                                <div class="gallery-no-thumb">nothing to show</div>
-                              )}
-                              <div class="gallery-cell-meta">
-                                <span class={`gbadge o-${o.key}`}>{o.label}</span>
-                              </div>
-                              {detail && (
-                                <div class="gallery-cell-detail" title={detail}>
-                                  {detail}
-                                </div>
-                              )}
-                              <div class="gallery-cell-cost">
-                                {cell.cost.duration_s !== null && <span>{formatDuration(cell.cost.duration_s)}</span>}
-                                {cell.cost.energy ? (
-                                  <span data-kwh={cell.cost.energy.kwh}>
-                                    {formatCents(cell.cost.energy.kwh, defaultKwh)}
-                                  </span>
-                                ) : cell.cost.usd !== null && cell.cost.usd !== undefined ? (
-                                  <span>${cell.cost.usd.toFixed(4)}</span>
-                                ) : null}
-                              </div>
-                            </a>
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
           </div>
-          <p class="qtable-empty" id="gallery-empty" hidden>
-            No row matches these filters.
-          </p>
-          <p class="qtable-note">
-            Rows: the most scenes that ran clean first, then by name, then by quant. Under each picture: the outcome, why, the time the model took, and the electricity it used at
-            the price set above, in euro cents (c€). Open a build for the 3D viewer, the four angles and
-            the model's code.
-          </p>
+
+          <section id="gallery-compare-panel" class="gcompare-panel" hidden aria-label="Side-by-side comparison" />
+
+          <div id="gallery-board-section">
+            <form class="qfilters gallery-filters" id="gallery-filters" hidden>
+              {filters.map((f) => (
+                <fieldset class="qchips">
+                  <legend class="label">{f.legend}</legend>
+                  {f.options.map((o) => (
+                    <label class="qchip">
+                      <input type="checkbox" name={f.name} value={o.value} />
+                      <span>
+                        {o.label} <span class="qchip-n">{o.n}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+              <div class="qfilter-status">
+                <span id="gallery-count" aria-live="polite" />
+                <button type="reset" class="qfilter-clear" hidden>
+                  Clear
+                </button>
+              </div>
+            </form>
+
+            <div class="gallery-cliff">
+              <table class="gallery-table gboard-table" id="gallery-board-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="gcol-chk" title="Select models to compare" />
+                    <th scope="col" class="gcol-model gsort" data-sort="model">
+                      Model
+                    </th>
+                    <th scope="col" class="gcol-num gsort is-active" data-sort="overall" data-dir="desc">
+                      Score
+                    </th>
+                    <th scope="col" class="gcol-num gsort" data-sort="clean">
+                      Clean
+                    </th>
+                    {data.suite.tasks.map((t) => (
+                      <th scope="col" class="gcol-num gcol-task gsort" data-sort={`task:${t.id}`}>
+                        {t.title}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ m, slug, cells, built, clean, overall, family, size, quant }) => {
+                    const context = rowContext(built);
+                    const thinking = thinkingShare(built);
+                    const conditions = [
+                      context !== null ? `${formatContext(context)} context` : null,
+                      thinking !== null ? `${Math.round(thinking * 100)}% thinking` : null,
+                    ].filter(Boolean);
+                    const page = m.hf_repo ? pages.get(m.hf_repo) : undefined;
+                    const speed = articles.get(m.label.toLowerCase()) ?? [];
+                    const taskScores = Object.fromEntries(
+                      data.suite.tasks.map((t) => {
+                        const j = cells.get(t.id)?.judge;
+                        return [`data-task-${t.id}`, j ? String(j.score) : '-1'];
+                      }),
+                    );
+                    return (
+                      <>
+                        <tr
+                          id={slug}
+                          class="gboard-row"
+                          data-row-slug={slug}
+                          data-model={m.label.toLowerCase()}
+                          data-overall={overall.toFixed(2)}
+                          data-clean={String(clean)}
+                          data-family={family}
+                          data-size={size ?? ''}
+                          data-quant={quant}
+                          {...taskScores}
+                        >
+                          <td class="gcol-chk">
+                            <input
+                              type="checkbox"
+                              class="gcompare-cb"
+                              value={slug}
+                              aria-label={`Select ${m.label} (${quant}) to compare`}
+                            />
+                          </td>
+                          <th scope="row" class="gcol-model">
+                            <div class="gmodel-head">
+                              <span class="gchevron" aria-hidden="true">
+                                ▸
+                              </span>
+                              <div class="gmodel-info">
+                                <strong>{m.label}</strong>
+                                <small>
+                                  {[quant, runtimeName(m), ...conditions].filter(Boolean).join(' · ')}
+                                </small>
+                                {!hardware && <small>{hardwareLine(m)}</small>}
+                                {(page || speed.length > 0) && (
+                                  <span class="gmodel-links">
+                                    {page && <a href={`${page}#gallery`}>Model page</a>}
+                                    {speed.map((a) => (
+                                      <a href={`/${a.id}/`}>Speed{a.data.setup ? `: ${a.data.setup}` : ''}</a>
+                                    ))}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </th>
+                          <td class="gcol-num">
+                            <div class="goverall">
+                              <span class={`gscore gs-${judgeScoreTier(overall)}`}>
+                                {overall.toFixed(1)}%
+                              </span>
+                              <span class="gscore-bar" aria-hidden="true">
+                                <span
+                                  class={`gscore-bar-fill gs-${judgeScoreTier(overall)}`}
+                                  style={`width:${Math.max(0, Math.min(100, overall))}%`}
+                                />
+                              </span>
+                            </div>
+                          </td>
+                          <td class="gcol-num gclean-cell">
+                            {clean}/{built.length}
+                          </td>
+                          {data.suite.tasks.map((t) => {
+                            const cell = cells.get(t.id);
+                            if (!cell) {
+                              return (
+                                <td class="gcol-num">
+                                  <span class="none">—</span>
+                                </td>
+                              );
+                            }
+                            const o = outcome(cell);
+                            if (cell.judge) {
+                              return (
+                                <td class="gcol-num">
+                                  <span
+                                    class={`gscore gs-${judgeScoreTier(cell.judge.score)}`}
+                                    title={`${cell.judge.score.toFixed(1)}% (${cell.judge.points}/${cell.judge.max_points})`}
+                                  >
+                                    {Math.round(cell.judge.score)}%
+                                  </span>
+                                  {o.key === 'below' && (
+                                    <span class="gwarn-dot" title="Below mechanical minimum check">
+                                      !
+                                    </span>
+                                  )}
+                                </td>
+                              );
+                            }
+                            return (
+                              <td class="gcol-num">
+                                <span class={`gbadge o-${o.key}`} title={outcomeDetail(cell) || o.label}>
+                                  {o.label}
+                                </span>
+                              </td>
+                            );
+                          })}
+                        </tr>
+
+                        <tr class="gexpand-row" data-expand-for={slug} hidden>
+                          <td colspan={colSpan}>
+                            <div class="gscenes-strip">
+                              {data.suite.tasks.map((t) => {
+                                const cell = cells.get(t.id);
+                                if (!cell) {
+                                  return (
+                                    <div class="gscene-empty">
+                                      <div class="gscene-title">{t.title}</div>
+                                      <span class="none">not run</span>
+                                    </div>
+                                  );
+                                }
+                                const thumbUrl = galleryAssetUrl(cell.assets.thumb);
+                                const o = outcome(cell);
+                                const detail = outcomeDetail(cell);
+                                return (
+                                  <a class="gallery-card gscene-card" href={cellHref(cell)}>
+                                    <div class="gscene-title">{t.title}</div>
+                                    {thumbUrl ? (
+                                      <img
+                                        class="gallery-thumb"
+                                        src={thumbUrl}
+                                        alt={`${m.label}, ${t.title}: ${o.label.toLowerCase()}`}
+                                        width="380"
+                                        height="240"
+                                        loading="lazy"
+                                      />
+                                    ) : (
+                                      <div class="gallery-no-thumb">nothing to show</div>
+                                    )}
+                                    <div class="gallery-cell-meta">
+                                      <span class={`gbadge o-${o.key}`}>{o.label}</span>
+                                      {cell.judge && (
+                                        <span class={`gscore gs-${judgeScoreTier(cell.judge.score)}`}>
+                                          {Math.round(cell.judge.score)}%
+                                        </span>
+                                      )}
+                                    </div>
+                                    {detail && (
+                                      <div class="gallery-cell-detail" title={detail}>
+                                        {detail}
+                                      </div>
+                                    )}
+                                    <div class="gallery-cell-cost">
+                                      {cell.cost.duration_s !== null && (
+                                        <span>{formatDuration(cell.cost.duration_s)}</span>
+                                      )}
+                                      {cell.cost.energy ? (
+                                        <span data-kwh={cell.cost.energy.kwh}>
+                                          {formatCents(cell.cost.energy.kwh, defaultKwh)}
+                                        </span>
+                                      ) : cell.cost.usd !== null && cell.cost.usd !== undefined ? (
+                                        <span>${cell.cost.usd.toFixed(4)}</span>
+                                      ) : null}
+                                    </div>
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          </td>
+                        </tr>
+                      </>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p class="qtable-empty" id="gallery-empty" hidden>
+              No row matches these filters.
+            </p>
+            <p class="qtable-note">
+              Click any row to expand its five scenes; click a column header to sort; tick two or more
+              models and press <strong>Compare</strong> to view their scenes side by side. Overall score
+              is the average across all {data.suite.tasks.length} scenes (unjudged or crashed builds
+              count as 0%).
+            </p>
+          </div>
 
           <section class="qsection gallery-method" id="method">
             <h2>How to read this</h2>
 
-            <h3>How a build is made</h3>
+            <h3>How a build is made and scored</h3>
             <p>
-              The model receives one prompt per scene: the description of the scene and the small
-              drawing API it must use. It answers with one JavaScript function. A headless browser runs
-              that function in a sandbox with no network access, then photographs the result from four
-              angles. No person and no other model judges the result.
+              The model receives one prompt per scene: the description of the scene, its specific visual
+              requirements, and the small drawing API it must use. It answers with one JavaScript
+              function. A headless browser runs that function in a sandbox with no network access, then
+              photographs the result from four angles. Every non-blank build without script errors is
+              then evaluated from those four screenshots by a vision judge against each requirement in
+              the prompt (0 = missing, 1 = partial, 2 = clear), normalized to 0–100%.
             </p>
             <p>
               The models run on {runtimes.join(' and ')} with its default settings, and in their default
@@ -346,8 +530,7 @@ const filters = [
             <p>
               Each scene was attempted once. We have not measured how much a second attempt would change
               the outcome: a model that crashed here may run clean the next time, and the reverse. So a
-              card says what happened on this run. It is not a score, and one scene of difference
-              between two rows is not a result.
+              row says what happened on this run.
             </p>
 
             <h3>What the cost covers</h3>
@@ -371,6 +554,8 @@ const filters = [
               </details>
             ))}
           </section>
+
+          <script type="application/json" id="gallery-compare-data" set:html={compareJson} />
         </>
       )
     }
@@ -379,6 +564,7 @@ const filters = [
       data.provenance && (
         <p class="qtable-note">
           Checker v{data.provenance.checker_version}
+          {data.provenance.judge_version && <> · judge v{data.provenance.judge_version}</>}
           {shortCommit && (
             <>
               {' · '}
@@ -393,86 +579,484 @@ const filters = [
 
 <script>
   import { initGalleryKwhControl } from '../../lib/gallery-client';
+  import { formatCents } from '../../lib/gallery-format';
 
   initGalleryKwhControl();
 
-  // Filter chips. Within a group, a row matches any ticked value; across groups
-  // it must match every group that has a tick. No tick in a group keeps all.
+  interface CompareReq {
+    title: string;
+    score: number;
+    max_score: number;
+    reason: string;
+  }
+  interface CompareCell {
+    href: string;
+    thumb: string | null;
+    angles: { label: string; src: string }[];
+    outcomeKey: string;
+    outcomeLabel: string;
+    detail: string;
+    duration: string | null;
+    kwh: number | null;
+    usd: number | null;
+    judge: { score: number; points: number; max_points: number; requirements: CompareReq[] } | null;
+  }
+  interface CompareRow {
+    slug: string;
+    label: string;
+    title: string;
+    meta: string;
+    overall: number;
+    clean: number;
+    total: number;
+    cells: Record<string, CompareCell | null>;
+  }
+  interface ComparePayload {
+    tasks: { id: string; title: string }[];
+    rows: CompareRow[];
+  }
+
+  const dataScript = document.getElementById('gallery-compare-data');
+  const payload: ComparePayload | null = dataScript ? JSON.parse(dataScript.textContent || 'null') : null;
+  const rowsBySlug = new Map<string, CompareRow>((payload?.rows ?? []).map((r) => [r.slug, r]));
+
   const form = document.getElementById('gallery-filters') as HTMLFormElement | null;
-  const tableRows = [...document.querySelectorAll<HTMLTableRowElement>('.gallery-table tbody tr')];
+  const tbody = document.querySelector<HTMLTableSectionElement>('#gallery-board-table tbody');
+  const mainRows = [...document.querySelectorAll<HTMLTableRowElement>('tr.gboard-row')];
+  const expandBySlug = new Map<string, HTMLTableRowElement>();
+  for (const er of document.querySelectorAll<HTMLTableRowElement>('tr.gexpand-row')) {
+    if (er.dataset.expandFor) expandBySlug.set(er.dataset.expandFor, er);
+  }
   const count = document.getElementById('gallery-count');
   const empty = document.getElementById('gallery-empty');
-  const clear = form?.querySelector<HTMLButtonElement>('.qfilter-clear');
+  const clearFilterBtn = form?.querySelector<HTMLButtonElement>('.qfilter-clear');
   const groups = ['family', 'size', 'quant'] as const;
 
-  function readFiltersFromUrl() {
-    if (!form) return;
-    const params = new URLSearchParams(location.search);
-    for (const g of groups) {
-      const wanted = new Set(
-        params
-          .getAll(g)
-          .flatMap((v) => v.split(','))
-          .map((v) => v.trim().toLowerCase())
-          .filter(Boolean),
-      );
-      for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${g}"]`)) {
-        input.checked = wanted.has(input.value.toLowerCase());
-      }
+  const compareBtn = document.getElementById('gallery-compare-btn') as HTMLButtonElement | null;
+  const compareClearBtn = document.getElementById('gallery-compare-clear') as HTMLButtonElement | null;
+  const comparePanel = document.getElementById('gallery-compare-panel') as HTMLElement | null;
+  const boardSection = document.getElementById('gallery-board-section') as HTMLElement | null;
+  const kwhSlider = document.getElementById('gallery-kwh') as HTMLInputElement | null;
+
+  const selected = new Set<string>();
+  const expanded = new Set<string>();
+  let compareAngle = 'Front 3/4';
+  let sortKey = 'overall';
+  let sortDir: 'asc' | 'desc' = 'desc';
+
+  function el<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    attrs?: Record<string, string | boolean | null | undefined>,
+    ...children: (Node | string | null | undefined)[]
+  ): HTMLElementTagNameMap[K] {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs ?? {})) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'text') node.textContent = String(v);
+      else if (v === true) node.setAttribute(k, '');
+      else node.setAttribute(k, String(v));
+    }
+    for (const c of children) if (c !== null && c !== undefined) node.append(c);
+    return node;
+  }
+
+  function scoreTier(s: number): string {
+    return s >= 75 ? 'high' : s >= 40 ? 'mid' : 'low';
+  }
+
+  function currentKwh(): number {
+    return kwhSlider ? Number.parseFloat(kwhSlider.value) || 0.25 : 0.25;
+  }
+
+  /* --------------------------------------------------- expand / collapse */
+  function setExpanded(slug: string, open: boolean) {
+    const row = mainRows.find((r) => r.dataset.rowSlug === slug);
+    const exp = expandBySlug.get(slug);
+    if (!row || !exp) return;
+    if (open) expanded.add(slug);
+    else expanded.delete(slug);
+    row.classList.toggle('is-expanded', open);
+    const chev = row.querySelector('.gchevron');
+    if (chev) chev.textContent = open ? '▾' : '▸';
+    exp.hidden = !open || row.hidden;
+  }
+
+  for (const row of mainRows) {
+    const slug = row.dataset.rowSlug!;
+    row.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('a, input, button, label')) return;
+      setExpanded(slug, !expanded.has(slug));
+    });
+    const cb = row.querySelector<HTMLInputElement>('.gcompare-cb');
+    if (cb) {
+      cb.addEventListener('change', () => {
+        if (cb.checked) selected.add(slug);
+        else selected.delete(slug);
+        row.classList.toggle('is-selected', cb.checked);
+        syncCompareButtons();
+      });
     }
   }
 
-  function writeFiltersToUrl(data: FormData) {
-    const params = new URLSearchParams(location.search);
-    for (const g of groups) {
-      params.delete(g);
-      for (const v of data.getAll(g)) {
-        params.append(g, String(v));
+  /* ------------------------------------------------------------- sorting */
+  const sortHeaders = [...document.querySelectorAll<HTMLTableCellElement>('th.gsort')];
+
+  function sortValue(row: HTMLTableRowElement, key: string): number | string {
+    if (key === 'model') return row.dataset.model ?? '';
+    if (key === 'overall') return Number.parseFloat(row.dataset.overall ?? '0');
+    if (key === 'clean') return Number.parseInt(row.dataset.clean ?? '0', 10);
+    if (key.startsWith('task:')) {
+      const taskId = key.slice(5);
+      return Number.parseFloat(row.getAttribute(`data-task-${taskId}`) ?? '-1');
+    }
+    return 0;
+  }
+
+  function applySort() {
+    if (!tbody) return;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const ordered = mainRows.slice().sort((a, b) => {
+      const va = sortValue(a, sortKey);
+      const vb = sortValue(b, sortKey);
+      if (typeof va === 'string' && typeof vb === 'string') {
+        return dir * va.localeCompare(vb);
       }
+      if (va !== vb) return dir * ((va as number) - (vb as number));
+      return (
+        Number.parseFloat(b.dataset.overall ?? '0') - Number.parseFloat(a.dataset.overall ?? '0') ||
+        (a.dataset.model ?? '').localeCompare(b.dataset.model ?? '')
+      );
+    });
+    for (const row of ordered) {
+      tbody.append(row);
+      const exp = expandBySlug.get(row.dataset.rowSlug!);
+      if (exp) tbody.append(exp);
+    }
+    for (const th of sortHeaders) {
+      const active = th.dataset.sort === sortKey;
+      th.classList.toggle('is-active', active);
+      if (active) th.dataset.dir = sortDir;
+      else delete th.dataset.dir;
+    }
+  }
+
+  for (const th of sortHeaders) {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort!;
+      if (sortKey === key) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        sortKey = key;
+        sortDir = key === 'model' ? 'asc' : 'desc';
+      }
+      applySort();
+    });
+  }
+
+  /* ------------------------------------------------------------- filters */
+  function readUrlParams() {
+    const params = new URLSearchParams(location.search);
+    if (form) {
+      for (const g of groups) {
+        const wanted = new Set(
+          params
+            .getAll(g)
+            .flatMap((v) => v.split(','))
+            .map((v) => v.trim().toLowerCase())
+            .filter(Boolean),
+        );
+        for (const input of form.querySelectorAll<HTMLInputElement>(`input[name="${g}"]`)) {
+          input.checked = wanted.has(input.value.toLowerCase());
+        }
+      }
+    }
+    const cmp = params.get('compare');
+    selected.clear();
+    if (cmp) {
+      for (const s of cmp.split(',').map((x) => x.trim()).filter(Boolean)) {
+        if (rowsBySlug.has(s)) selected.add(s);
+      }
+    }
+    syncCheckboxes();
+    syncCompareButtons();
+    if (cmp && selected.size >= 1) openCompare([...selected], false);
+    else closeCompare(false);
+  }
+
+  function writeUrl(opts: { compare?: string[] | null } = {}) {
+    const params = new URLSearchParams(location.search);
+    if (form) {
+      const fd = new FormData(form);
+      for (const g of groups) {
+        params.delete(g);
+        for (const v of fd.getAll(g)) params.append(g, String(v));
+      }
+    }
+    if (opts.compare !== undefined) {
+      if (opts.compare && opts.compare.length > 0) params.set('compare', opts.compare.join(','));
+      else params.delete('compare');
     }
     const query = params.toString();
     const next = `${location.pathname}${query ? `?${query}` : ''}${location.hash}`;
     const current = `${location.pathname}${location.search}${location.hash}`;
-    if (next !== current) {
-      history.replaceState(null, '', next);
-    }
+    if (next !== current) history.replaceState(null, '', next);
   }
 
   function applyFilters(syncUrl = false) {
     if (!form) return;
-    const data = new FormData(form);
-    const ticked = groups.map((g) => new Set(data.getAll(g).map(String)));
+    const fd = new FormData(form);
+    const ticked = groups.map((g) => new Set(fd.getAll(g).map(String)));
     let shown = 0;
-    for (const row of tableRows) {
+    for (const row of mainRows) {
       const ok = groups.every((g, i) => ticked[i].size === 0 || ticked[i].has(row.dataset[g] ?? ''));
       row.hidden = !ok;
+      const slug = row.dataset.rowSlug!;
+      const exp = expandBySlug.get(slug);
+      if (exp) exp.hidden = !ok || !expanded.has(slug);
       if (ok) shown++;
     }
     const active = ticked.some((set) => set.size > 0);
-    if (count) count.textContent = active ? `${shown} of ${tableRows.length} rows` : `${tableRows.length} rows`;
+    if (count) count.textContent = active ? `${shown} of ${mainRows.length} rows` : `${mainRows.length} rows`;
     if (empty) empty.hidden = shown > 0;
-    if (clear) clear.hidden = !active;
-    if (syncUrl) writeFiltersToUrl(data);
+    if (clearFilterBtn) clearFilterBtn.hidden = !active;
+    if (syncUrl) writeUrl();
   }
+
+  /* --------------------------------------------------- side-by-side compare */
+  function syncCheckboxes() {
+    for (const row of mainRows) {
+      const slug = row.dataset.rowSlug!;
+      const isSel = selected.has(slug);
+      row.classList.toggle('is-selected', isSel);
+      const cb = row.querySelector<HTMLInputElement>('.gcompare-cb');
+      if (cb) cb.checked = isSel;
+    }
+  }
+
+  function syncCompareButtons() {
+    if (compareBtn) {
+      compareBtn.disabled = selected.size < 2;
+      compareBtn.textContent = selected.size >= 2 ? `Compare (${selected.size})` : 'Compare (select 2+)';
+    }
+    if (compareClearBtn) compareClearBtn.hidden = selected.size === 0;
+  }
+
+  function closeCompare(syncUrl = true) {
+    if (comparePanel) {
+      comparePanel.hidden = true;
+      comparePanel.replaceChildren();
+    }
+    if (boardSection) boardSection.hidden = false;
+    if (syncUrl) writeUrl({ compare: null });
+  }
+
+  function openCompare(slugs: string[], syncUrl = true) {
+    if (!comparePanel || !boardSection || !payload) return;
+    const valid = slugs.filter((s) => rowsBySlug.has(s));
+    if (valid.length === 0) {
+      closeCompare(syncUrl);
+      return;
+    }
+    boardSection.hidden = true;
+    comparePanel.hidden = false;
+    if (syncUrl) writeUrl({ compare: valid });
+
+    const backBtn = el('button', { type: 'button', class: 'gbtn gbtn-ghost', text: '← Back to table' });
+    backBtn.addEventListener('click', () => closeCompare(true));
+
+    const angles = ['Front 3/4', 'Back 3/4', 'Side 3/4', 'Top'];
+    const angleBar = el('div', { class: 'gcompare-angles' });
+    for (const lbl of angles) {
+      const b = el('button', {
+        type: 'button',
+        class: `gbtn gbtn-sm${compareAngle === lbl ? ' gbtn-primary' : ' gbtn-ghost'}`,
+        text: lbl,
+      });
+      b.addEventListener('click', () => {
+        compareAngle = lbl;
+        openCompare(valid, false);
+      });
+      angleBar.append(b);
+    }
+
+    const header = el(
+      'div',
+      { class: 'gcompare-head' },
+      backBtn,
+      el('h2', { text: `Comparing ${valid.length} model${valid.length === 1 ? '' : 's'}` }),
+      angleBar,
+    );
+
+    const picker = el('div', { class: 'gcompare-picker' });
+    for (const slug of valid) {
+      const r = rowsBySlug.get(slug)!;
+      const rm = el('button', { type: 'button', class: 'gchip-rm', title: `Remove ${r.title}`, text: '×' });
+      rm.addEventListener('click', () => {
+        selected.delete(slug);
+        syncCheckboxes();
+        syncCompareButtons();
+        const next = valid.filter((x) => x !== slug);
+        if (next.length === 0) closeCompare(true);
+        else openCompare(next, true);
+      });
+      picker.append(el('span', { class: 'gcompare-chip' }, el('span', { text: r.title }), rm));
+    }
+
+    const remaining = payload.rows.filter((r) => !valid.includes(r.slug));
+    if (remaining.length > 0) {
+      const sel = el(
+        'select',
+        { class: 'gcompare-add', 'aria-label': 'Add model to comparison' },
+        el('option', { value: '', text: '+ Add model…' }),
+      );
+      for (const r of remaining) {
+        sel.append(el('option', { value: r.slug, text: `${r.title} (${r.overall.toFixed(1)}%)` }));
+      }
+      sel.addEventListener('change', () => {
+        if (!sel.value) return;
+        selected.add(sel.value);
+        syncCheckboxes();
+        syncCompareButtons();
+        openCompare(valid.concat([sel.value]), true);
+      });
+      picker.append(sel);
+    }
+
+    const colStyle = `grid-template-columns: repeat(${valid.length}, minmax(230px, 1fr))`;
+
+    const summaryGrid = el('div', { class: 'gcompare-grid gcompare-summary', style: colStyle });
+    for (const slug of valid) {
+      const r = rowsBySlug.get(slug)!;
+      summaryGrid.append(
+        el(
+          'div',
+          { class: 'gcompare-col-head' },
+          el('strong', { text: r.label }),
+          el('small', { text: r.meta }),
+          el(
+            'div',
+            { class: 'gcompare-col-stats' },
+            el('span', { class: `gscore gs-${scoreTier(r.overall)}`, text: `${r.overall.toFixed(1)}%` }),
+            el('span', { class: 'gcompare-clean', text: `${r.clean}/${r.total} clean` }),
+          ),
+        ),
+      );
+    }
+
+    const sections: HTMLElement[] = [header, picker, el('div', { class: 'gcompare-scroll' }, summaryGrid)];
+    const price = currentKwh();
+
+    for (const task of payload.tasks) {
+      const grid = el('div', { class: 'gcompare-grid', style: colStyle });
+      for (const slug of valid) {
+        const r = rowsBySlug.get(slug)!;
+        const c = r.cells[task.id];
+        const col = el('div', { class: 'gcompare-col' });
+        if (!c) {
+          col.append(el('div', { class: 'gscene-empty' }, el('span', { class: 'none', text: 'not run' })));
+        } else {
+          let imgSrc = c.thumb;
+          const match = c.angles.find((a) => a.label === compareAngle);
+          if (match) imgSrc = match.src;
+
+          const card = el('a', { class: 'gallery-card gscene-card', href: c.href });
+          card.append(
+            imgSrc
+              ? el('img', {
+                  class: 'gallery-thumb',
+                  src: imgSrc,
+                  alt: `${r.label}, ${task.title}`,
+                  loading: 'lazy',
+                })
+              : el('div', { class: 'gallery-no-thumb', text: 'nothing to show' }),
+          );
+          card.append(
+            el(
+              'div',
+              { class: 'gallery-cell-meta' },
+              el('span', { class: `gbadge o-${c.outcomeKey}`, text: c.outcomeLabel }),
+              c.judge
+                ? el('span', {
+                    class: `gscore gs-${scoreTier(c.judge.score)}`,
+                    text: `${Math.round(c.judge.score)}% (${c.judge.points}/${c.judge.max_points})`,
+                  })
+                : null,
+            ),
+          );
+          const costEl = el('div', { class: 'gallery-cell-cost' });
+          if (c.duration) costEl.append(el('span', { text: c.duration }));
+          if (c.kwh !== null) {
+            costEl.append(el('span', { 'data-kwh': String(c.kwh), text: formatCents(c.kwh, price) }));
+          } else if (c.usd !== null) {
+            costEl.append(el('span', { text: `$${c.usd.toFixed(4)}` }));
+          }
+          card.append(costEl);
+          col.append(card);
+
+          if (c.judge && c.judge.requirements.length > 0) {
+            const list = el('ul', { class: 'gcompare-reqs' });
+            for (const req of c.judge.requirements) {
+              list.append(
+                el(
+                  'li',
+                  { title: req.reason || '' },
+                  el('span', { class: `greq-score s${req.score}`, text: `${req.score}/${req.max_score}` }),
+                  el('span', { class: 'gcompare-req-title', text: req.title }),
+                ),
+              );
+            }
+            col.append(list);
+          }
+        }
+        grid.append(col);
+      }
+      sections.push(
+        el(
+          'div',
+          { class: 'gcompare-scene' },
+          el('h3', { text: task.title }),
+          el('div', { class: 'gcompare-scroll' }, grid),
+        ),
+      );
+    }
+
+    comparePanel.replaceChildren(...sections);
+  }
+
+  compareBtn?.addEventListener('click', () => {
+    if (selected.size >= 2) openCompare([...selected], true);
+  });
+  compareClearBtn?.addEventListener('click', () => {
+    selected.clear();
+    syncCheckboxes();
+    syncCompareButtons();
+    closeCompare(true);
+  });
 
   if (form) {
     form.hidden = false;
     form.addEventListener('input', () => applyFilters(true));
     form.addEventListener('submit', (e) => e.preventDefault());
-    form.addEventListener('reset', () => setTimeout(() => applyFilters(true))); // fields reset after the event
+    form.addEventListener('reset', () => setTimeout(() => applyFilters(true)));
     window.addEventListener('popstate', () => {
-      readFiltersFromUrl();
+      readUrlParams();
       applyFilters(false);
     });
-    readFiltersFromUrl();
-    applyFilters(false);
   }
 
-  // A link to a scene opens its prompt.
+  // Deep link to a prompt (#scene-...) or a model row (#model-slug) opens it.
   function openTarget() {
-    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    const id = location.hash ? location.hash.slice(1) : '';
+    if (!id) return;
+    const target = document.getElementById(id);
     if (target instanceof HTMLDetailsElement) target.open = true;
+    else if (target?.classList.contains('gboard-row') && target.dataset.rowSlug) {
+      setExpanded(target.dataset.rowSlug, true);
+    }
   }
   window.addEventListener('hashchange', openTarget);
+
+  readUrlParams();
+  applyFilters(false);
   openTarget();
 </script>

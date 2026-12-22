@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-8b-a1b@gguf-BF16 — Dragon on a Castle Ruin</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v){\n  // ----- Helper: set a single voxel -----\n  const set = (x,y,z,color,mat) => v.set(x,y,z,color,mat);\n  // ----- Helper: fill a rectangular box -----\n  const box = (x0,y0,z0,x1,y1,z1,color,mat) =>\n    v.box(x0,y0,z0,x1,y1,z1,color,mat);\n  // ----- Helper: hollow vertical box -----\n  const hollow = (x0,y0,z0,x1,y1,z1,color,mat) =>\n    v.hollowBox(x0,y0,z0,x1,y1,z1,color,mat);\n  // ----- Helper: fill a cylinder -----\n  const cyl = (cx,y0,cz,radius,height,color,mat) =>\n    v.cylinder(cx,y0,cz,radius,height,color,mat);\n  // ----- Helper: filled sphere -----\n  const sphere = (cx,cy,cz,radius,color,mat) =>\n    v.sphere(cx,cy,cz,radius,color,mat);\n  // ----- Helper: 3D line -----\n  const line = (x0,y0,z0,x1,y1,z1,color,mat) =>\n    v.line(x0,y0,z0,x1,y1,z1,color,mat);\n  // ----- Colors -----\n  const stone = \"#cc3322\";\n  const lightStone = \"#f5e6c8\";\n  const emissive = \"#ffa500\"; // orange for flame\n\n  // ----- 1. Crumbled stone tower base -----\n  box(-64,-32,-64,64,-32,\"matte\"); // bottom of tower\n  box(-64,-16,0,64,-16,\"matte\"); // middle\n  box(-64,-32,0,64,-64,\"matte\"); // upper walls\n\n  // Moss vines\n  for(let x=-30;x<=30;x++){\n    for(let z=-30;z<=30;z++){\n      if(Math.random()<0.02 && x>-20 && x<20 && z>-15 && z<15){\n        set(x,0,z,\"#228b22\",null);\n      }\n    }\n  }\n\n  // ----- 2. Dragon body -----\n  const torso = set(120,30,120,\"matte\");\n  const neck = set(122,44,118,\"matte\");\n  const horn = set(124,48,116,\"matte\");\n  const head = set(124,55,118,\"matte\");\n  const eye = set(128,60,118,\"#ffa500\");\n\n  // ----- 3. Wings -----\n  const wing1 = set(-110,45,80,\"#ffcc99\",null);\n  const wing2 = set(-100,45,80,\"#ffcc99\",null);\n  if(Math.random()<0.1){\n    wing1 = line(wing1[0],wing1[1],wing1[2],\n                wing1[0]-30,wing1[1],wing1[2]+5,\n                \"rgba(255,192,203,0.2)\",null);\n  }\n  if(Math.random()<0.1){\n    wing2 = line(wing2[0],wing2[1],wing2[2],\n                wing2[0]-30,wing2[1],wing2[2]+5,\n                \"rgba(255,192,203,0.2)\",null);\n  }\n\n  // ----- 4. Tail -----\n  const tail = set(130,55,130,\"#ffcc99\",null);\n\n  // ----- 5. Fiery breath -----\n  const flame = set(112,35,115,\"#ffa500\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

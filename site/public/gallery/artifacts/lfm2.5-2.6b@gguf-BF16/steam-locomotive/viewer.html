@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-2.6b@gguf-BF16 — Vintage Steam Locomotive</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Track: twin parallel steel rails (metal) on both sides\n  v.box(-1, 0, -1, -8, 0, 46, '#555555', 'metal');\n  v.box(1, 0, 1, -8, 0, 46, '#555555', 'metal');\n  // Continuous crosstie bed (gravel balls, matte)\n  v.box(0, 0, 0, -28, 0, 32, '#f5e6c8', 'matte');\n\n  // Cowcatcher - angled iron front structure\n  v.cylinder(-12, 0, 0, 10, 8, '#4a2e1b', 'metal');\n  v.box(-14, 0, -12, 0, 5, 4, '#5a3d1f', 'metal');\n  v.box(-14, 0, -10, -2, 3, 4, '#4a2e1b', 'metal');\n  v.sphere(-10, 6, -6, 5, '#6b4423', 'metal');\n\n  // Main chassis / body of the locomotive\n  v.box(-20, 0, 20, -3, 16, 22, '#8b4513', 'metal');\n\n  // Boiler (lower cylindrical section)\n  v.cylinder(0, 10, 0, 14, 28, '#1a1a2e', 'metal');\n  // Steam dome\n  v.sphere(2, 16, 6, 6, '#0a0a2e', 'metal');\n  // Dome base\n  v.box(1, 14, 4, -1, 24, 6, '#0d1b2a', 'metal');\n\n  // Smokestack (flared near the front)\n  v.cylinder(0, 18, -6, 10, 18, '#888', 'metal');\n  v.sphere(0, 34, -6, 4, '#b3b3b3', 'metal');\n\n  // Driving wheels (large, spaced apart)\n  v.box(-28, 22, -16, -3, 34, 24, '#b03060', 'metal');\n  v.box(28, 22, -16, 3, 34, 24, '#b03060', 'metal');\n\n  // Driving rod connecting the two driving wheels\n  v.box(-26, 24, -16, -0.5, 3, 24, '#3d2f1f', 'metal');\n\n  // Front buffer beam\n  v.box(-20, 22, -18, 0, 6, 18, '#6b4423', 'metal');\n\n  // Engineer's cab\n  v.box(-10, 28, 10, -5, 36, 6, '#8b5e3c', 'wood');\n  // Arched roof over cab\n  v.cylinder(0, 32, 0, 7, 22, '#a0522d', 'wood');\n  // Glass windows (arranged across the front)\n  for (let x = -3; x <= 5; x++) {\n    for (let y = 28; y <= 38; y++) {\n      v.set(x, 29, x, '#f5e6c8', 'glass', 'glass');\n    }\n  }\n\n  // Coal tender (heaped, located behind and behind the cab)\n  v.box(10, 28, 17, -3, 44, 8, '#666', 'stone');\n  // Coal pile (dark textured)\n  for (let y = 30; y <= 42; y++) {\n    for (let x = 10; x <= 14; x++) {\n      for (let z = -9; z <= 9; z++) {\n        v.set(x, y, z, '#1e3a1e', 'stone');\n      }\n    }\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

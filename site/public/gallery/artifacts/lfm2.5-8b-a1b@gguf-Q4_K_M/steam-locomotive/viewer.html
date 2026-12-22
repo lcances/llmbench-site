@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-8b-a1b@gguf-Q4_K_M — Vintage Steam Locomotive</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const bg = \"#cc3322\"; // locomotive body colour\n\n  // ----- 1. Railway bed and tracks -----\n  // ground & ballast\n  for (let x = -64; x <= 64; x++) {\n    v.set(x, 0, 0, bg, \"matte\");\n    v.set(x, -1, 0, \"#555\", \"matte\");\n    v.set(x, 1, 0, \"#555\", \"matte\");\n  }\n  // wooden crossties\n  for (let x = -64; x <= 64; x += 4) {\n    for (let y = -2; y <= 2; y += 1) {\n      v.set(x, y, 0, \"#8B4513\", \"matte\");\n      v.set(x + 1, y, 0, \"#8B4513\", \"matte\");\n    }\n  }\n  // twin steel rails\n  const railY = 2;\n  for (let x = -64; x <= 64; x += 8) {\n    v.set(x, railY, 0, bg, \"metal\");\n    v.set(x + 4, railY, 0, bg, \"metal\");\n    v.set(x, railY + 1, 0, bg, \"metal\");\n    v.set(x + 4, railY + 1, 0, bg, \"metal\");\n  }\n\n  // ----- 2. Cowcatcher -----\n  v.set(0, railY - 4, -3, \"#777777\", \"matte\");\n  v.set(1, railY - 4, -3, \"#777777\", \"matte\");\n  v.set(2, railY - 4, -2, \"#777777\", \"matte\");\n  v.set(1, railY - 3, -3, \"#777777\", \"matte\");\n  v.set(2, railY - 3, -2, \"#777777\", \"matte\");\n\n  // ----- 3. Boiler -----\n  const boilerX = 0;\n  const boilerY = railY + 6;\n  const boilerZ = 0;\n  const boilerR = 5;\n  v.cylinder(boilerX, boilerY, boilerZ,\n            boilerX, boilerY + 12, boilerZ + 4,\n            \"black\", \"metal\");\n\n  // ----- 4. Smokestack -----\n  const smokestackX = 0;\n  const smokestackY = railY + 8;\n  const smokestackZ = -3;\n  // metal column\n  v.set(smokestackX, smokestackY, smokestackZ, \"#666666\", \"metal\");\n  // flared top: wide box\n  v.box(smokestackX, smokestackY, smokestackZ,\n         smokestackX + 4, smokestackY + 4, smokestackZ + 4,\n         \"#666666\", \"metal\");\n\n  // ----- 5. Driving wheels -----\n  const wheelR = 1;\n  // left wheel (near front)\n  v.set(wheelR, smokestackY, smokestackZ - 2, \"#a52a2a\", \"metal\");\n  // right wheel (rear)\n  v.set(wheelR + 2, smokestackY, smokestackZ - 2, \"#a52a2a\", \"metal\");\n\n  // ----- 6. Cab with glass windows -----\n  const cabPos = { x: -2, y: smokestackY, z: smokestackZ };\n  v.set(cabPos.x, cabPos.y, cabPos.z, \"#0000FF\", \"glass\");\n  // side arch roof ridge\n  v.set(cabPos.x + 1, cabPos.y, cabPos.z, \"#0000FF\", \"matte\");\n  v.set(cabPos.x, cabPos.y + 1, cabPos.z, \"#0000FF\", \"matte\");\n\n  // ----- 7. Coal tender (open wood box) -----\n  const tenderY = smokestackY - 2;\n  const tenderZ = smokestackZ;\n  v.set(tenderY, tenderY, tenderZ, \"#464848\", \"matte\");\n  v.set(tenderY, tenderY, tenderZ + 1, \"#464848\", \"matte\");\n  v.set(tenderY + 1, tenderY, tenderZ, \"#464848\", \"matte\");\n  v.set(tenderY + 2, tenderY, tenderZ + 1, \"#464848\", \"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-2.6b@gguf-BF16 — Alpine Snow Chalet</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"build(v) {\n  // === Snowy terrain & stone foundation ===\n  // Broad snow base across the alpine landscape\n  v.box(-50, 0, -70, 50, 8, 10, \"#ccb3e6\", \"matte\");\n  // Front snow mound leading to the chalet\n  v.box(22, 0, -9, 28, 5, 6, \"#ffffff\", \"matte\");\n  // Snow-covered front ground near the chalet\n  v.box(26, 0, -10, 28, 2, 7, \"#e0dcd0\", \"matte\");\n\n  // === Steps & firewood (front fa\u00e7ade) ===\n  // Stepped wooden steps at the front\n  v.box(26, 0, -10, 28, 1, 4, \"#8b5a3b\", \"wood\");\n  v.box(26, 0, -9, 28, 0, 3, \"#8b5a3b\", \"wood\");\n  v.box(26, 0, -8, 28, 0, 2, \"#8b5a3b\", \"wood\");\n\n  // Small firewood stack beside the entrance\n  v.box(26, 0, -7, 18, 3, 9, \"#8b6348\", \"wood\");\n\n  // === Chalet base (warm timber & stone) ===\n  // Lower level walls (y=0 to 7), stone foundation\n  v.box(22, 0, -3, 44, 7, 14, \"#d4a574\", \"matte\");\n  v.box(36, 0, -3, 42, 7, 14, \"#c09a50\", \"matte\");\n  // Back wall (y=7 to 14), taller stone\n  v.box(35, 0, -3, 43, 14, 20, \"#8b5a2a\", \"matte\");\n\n  // === Upper wooden balcony (y=14 to 18) ===\n  // Balcony platform\n  v.box(30, 14, -1, 32, 3, 9, \"#d4a574\", \"wood\");\n  // Balcony railing posts\n  v.box(31, 14, -2, 31, 12, 12, \"#a07844\", \"wood\");\n  v.box(33, 14, 0, 33, 12, 12, \"#a07844\", \"wood\");\n\n  // Emissive paned windows on upper level\n  v.box(30, 14, -2, 29, 16, 4, \"#88cccc\", \"emissive\");\n\n  // === Steep gabled roof ===\n  // Main roof body (back part, steep gable)\n  v.box(28, 15, -12, 42, 19, 23, \"#3e2723\", \"matte\");\n  // Roof eaves extending beyond the building\n  v.box(22, 15, -14, 32, 19, 23, \"#3e2723\", \"matte\");\n  v.box(28, 15, -10, 34, 19, 23, \"#3e2723\", \"matte\");\n\n  // === Chimney ===\n  // Tall stone chimney\n  v.box(40, 18, -4, 42, 22, 5, \"#5a3e2a\", \"stone\");\n\n  // === Glowing smoke ===\n  // Main smoke column\n  v.box(40, 24, -3, 42, 24, 25, \"#c0c0c0\", \"emissive\");\n  // Puffy drifting smoke above\n  v.box(39, 24, -4, 41, 24, 25, \"#c5c5c5\", \"emissive\");\n  v.box(41, 24, -3, 43, 24, 25, \"#c5c5c5\", \"emissive\");\n\n  // === Snow-dusted pines ===\n  // Left pine tree\n  v.box(3, 6, -18, 16, 8, 5, \"#1b5e20\", \"foliage\");\n  v.box(3, 6, -25, 20, 8, 5, \"#2e7d32\", \"foliage\");\n  // Right pine tree\n  v.box(35, 6, 12, 40, 8, 5, \"#0f4c2a\", \"foliage\");\n  v.box(35, 6, 18, 42, 8, 5, \"#1b5e20\", \"foliage\");\n  // Snow caps on pines\n  v.box(3, 6, -18, 16, 10, 6, \"#ffffff\", \"matte\");\n  v.box(3, 6, -25, 20, 10, 6, \"#ffffff\", \"matte\");\n  v.box(35, 6, 12, 40, 10, 6, \"#ffffff\", \"matte\");\n  v.box(35, 6, 18, 42, 10, 6, \"#ffffff\", \"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

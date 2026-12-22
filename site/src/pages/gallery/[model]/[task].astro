@@ -11,6 +11,7 @@ import {
   galleryData,
   hardwareLine,
   hasGalleryFile,
+  judgeScoreTier,
   outcome,
   outcomeDetail,
   quantName,
@@ -155,6 +156,14 @@ const conditions: [string, string][] = [
 
       <div class="gallery-verdict-row">
         <span class={`gbadge o-${o.key}`}>{o.label}</span>
+        {cell.judge && (
+          <span
+            class={`gscore gs-${judgeScoreTier(cell.judge.score)}`}
+            title={`Visual evaluation: ${cell.judge.score.toFixed(1)}% (${cell.judge.points}/${cell.judge.max_points})`}
+          >
+            {cell.judge.score.toFixed(0)}% ({cell.judge.points}/{cell.judge.max_points})
+          </span>
+        )}
         {detail && <span class="gallery-reason">{detail}</span>}
       </div>
       <p class="gallery-meaning">
@@ -194,6 +203,32 @@ const conditions: [string, string][] = [
     </header>
 
     <div class="gallery-panes">
+      {
+        cell.judge && (
+          <section class="gallery-pane gallery-judge-pane">
+            <div class="gallery-pane-head">
+              <h2>
+                Visual evaluation — {cell.judge.score.toFixed(1)}% ({cell.judge.points}/{cell.judge.max_points})
+              </h2>
+            </div>
+            {cell.judge.summary && <p class="gallery-judge-summary">{cell.judge.summary}</p>}
+            <ul class="gallery-judge-reqs">
+              {cell.judge.requirements.map((req) => (
+                <li class="gallery-judge-req">
+                  <span class={`greq-score s${req.score}`}>
+                    {req.score}/{req.max_score}
+                  </span>
+                  <div class="gallery-judge-req-body">
+                    <strong>{req.title}</strong>
+                    {req.reason && <span class="gallery-judge-req-reason"> — {req.reason}</span>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+
       {
         artifactUrl && (
           <section class="gallery-pane">

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-8b-a1b@gguf-BF16 — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v){\n  const w = \"#2dd4bf\";\n  const foam = \"#f5e6c8\";\n  const stone = \"#8f979f\";\n  const cliffg = \"#5a6e73\";\n  const met = \"#2c3e50\";\n  const red = \"#c0392b\";\n  const orange = \"#FFA500\";\n  const glassc = \"#add8e6\";\n\n  // water base\n  v.box(-60, -5, -12, 60, 5, -12, w, \"glass\");\n\n  // rocky cliff\n  for(x=0;x<=15;x++){\n    for(z=-10;z<=8;z++){\n      v.set(x,0,z,cliffg);\n    }\n  }\n  v.set(2,0,2,cliffg); v.set(5,0,4,cliffg); v.set(9,0,2,cliffg); v.set(20,0,15,cliffg);\n\n  // lighthouse (cylindrical tower)\n  const towerY0 = 9;\n  const towerH = 15;\n  v.cylinder(2, towerY0, towerY0 + towerH - 1, 5, towerH, red, met);\n\n  // stripes\n  const ys = [10,15,20];\n  for(y = ys[0]; y <= towerY0; y += 5){\n    v.cylinder(0, y, 2 + towerH - 1, 2, 5, orange, met);\n  }\n\n  // lantern room\n  const lanY = towerY0 + towerH;\n  v.set(2, lanY - 2, 1, glassc, \"mat\");\n  v.set(2, lanY - 2, 0, met, \"mat\");\n  v.set(2, lanY - 1, 1, orange, \"emissive\");\n\n  // keeper's cottage\n  v.box(0, lanY + 6, 0, 3, 6, stone, met);\n\n  // jetty\n  v.box(-10, -4, -2, -2, 0, met, \"mat\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

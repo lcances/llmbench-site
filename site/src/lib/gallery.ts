@@ -108,6 +108,25 @@ export interface CellAssets {
   angles?: AngleAsset[];
 }
 
+export interface JudgeRequirement {
+  id: string;
+  title: string;
+  score: number;
+  max_score: number;
+  reason: string;
+}
+
+export interface CellJudge {
+  judge_version: number;
+  model: string;
+  effort?: string | null;
+  score: number;
+  points: number;
+  max_points: number;
+  summary: string;
+  requirements: JudgeRequirement[];
+}
+
 export interface GalleryCell {
   model: string;
   task: string;
@@ -115,6 +134,7 @@ export interface GalleryCell {
   verdict: string;
   reason: string;
   evidence: CellEvidence;
+  judge?: CellJudge | null;
   cost: CellCost;
   assets: CellAssets;
   run?: CellRun;
@@ -131,9 +151,34 @@ export interface GalleryData {
   provenance: {
     results_commit: string | null;
     checker_version: number;
+    judge_version?: number;
   };
   models: GalleryModel[];
   cells: GalleryCell[];
+}
+
+export function judgeScoreTier(score: number): 'high' | 'mid' | 'low' {
+  return score >= 75 ? 'high' : score >= 40 ? 'mid' : 'low';
+}
+
+export function rowVisualScore(
+  cells: Map<string, GalleryCell>,
+  tasks: GalleryTask[],
+): { overall: number; avgJudged: number | null; judged: number } {
+  let sum = 0;
+  let judged = 0;
+  for (const t of tasks) {
+    const j = cells.get(t.id)?.judge;
+    if (j && typeof j.score === 'number') {
+      sum += j.score;
+      judged += 1;
+    }
+  }
+  return {
+    overall: tasks.length > 0 ? sum / tasks.length : 0,
+    avgJudged: judged > 0 ? sum / judged : null,
+    judged,
+  };
 }
 
 export interface EvidenceChip {

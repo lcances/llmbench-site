@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-8b-a1b@gguf-Q4_K_M — Floating Island Windmill</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const inBounds = (x,y,z) =>\n    x>=-64 && x<=64 && y>=-32 && y<=128 && z>=-64 && z<=64;\n\n  // Grass platform\n  v.set(0,0,0,\"#b3cde3\",\"matte\");\n  v.set(64,0,0,\"#a5cfa5\",\"matte\");\n\n  // Rocky underside\n  v.box(-64,-32,-20,0,0,8,\"rocky-brown\",\"metal\");\n\n  // Waterfall pool\n  v.set(0,0.5,-64,0,0,7,\"#0077cc\",\"glass\");\n  v.box(0,0,-64,16,0,7,\"water-clear\",\"glass\");\n\n  // Windmill tower\n  v.set(0,0,0,\"#e0d5c8\",\"metal\");\n  v.cylinder(0,0,12,0,20,\"lightgoldenrodyellow\",\"metal\");\n\n  // Rotating hub with four sails\n  const hubY = 5;\n  v.set(hubY,0,0,\"#ff6b21\",\"emissive\",\"emissive\");\n  for (let i = 0; i < 4; i++) {\n    const sailY = hubY + i * 90 * 0.5;\n    const sailPos = sailY + 0.3;\n    v.set(sailPos + 0.2, sailPos - 0.2, 0, \"gray-green\", \"wood\",\"matte\");\n    v.line(sailPos - 0.2, sailPos - 0.2, sailPos + 0.2, sailPos + 0.2, 45, 0, 0, \"#34495E\",\"metal\",\"matte\");\n  }\n  v.line(hubY + 0.2, hubY - 0.2, hubY + 0.2, hubY - 0.2,\n          -0.5, 0.5, 0, 0, 0, \"#2c3e50\",\"metal\",\"matte\");\n\n  // Foliage detail\n  v.set(64,0,-64,\"#8b9a7b\",\"foliage-green\",\"matte\");\n  v.set(-64,0,-64,\"#5d4037\",\"wood-brown\",\"matte\");\n  v.set(0,5,-64,\"#2e7d32\",\"grass\",\"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>
