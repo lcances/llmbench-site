@@ -399,7 +399,13 @@ export function familyAndSize(model: GalleryModel): { family: string; size: numb
   const parts = name.split('-');
   const at = parts.findIndex((p) => /^e?\d+(\.\d+)?[bm]$/i.test(p));
   const rawFamily = at <= 0 ? name : parts.slice(0, at).join('-');
-  const family = /nemotron/i.test(rawFamily) ? 'Nemotron' : rawFamily;
+  const family = /nemotron/i.test(rawFamily)
+    ? 'Nemotron'
+    : /^qwen/i.test(rawFamily)
+      ? 'Qwen'
+      : /^lfm/i.test(rawFamily)
+        ? 'LFM'
+        : rawFamily;
   if (at <= 0) return { family, size: null };
   const token = parts[at].replace(/^e/i, '');
   const value = Number.parseFloat(token);
