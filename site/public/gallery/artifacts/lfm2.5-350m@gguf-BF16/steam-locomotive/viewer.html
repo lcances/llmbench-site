@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-350m@gguf-BF16 — Vintage Steam Locomotive</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const gravity = 0.0;\n  const direction = [0, 1, 0, -1];\n  const scene = v.xyz;\n\n  if (scene[0] < -64 || scene[1] > 64 || scene[2] < -32 || scene[3] > 128) {\n    throw new Error(\"Scene must be within grid bounds\");\n  }\n\n  if (v.material) {\n    const material = v.material;\n    if (material === \"matte\") {\n      // Stone\n      material = \"stone\";\n    } else if (material === \"metal\") {\n      material = \"metal\";\n    } else if (material === \"glass\") {\n      material = \"glass\";\n    } else if (material === \"emissive\") {\n      material = \"emissive\";\n    } else {\n      material = \"default\";\n    }\n  }\n\n  const materialOptions = {\n    mat?: \"matte\",\n    metal?: \"metal\",\n    glass?: \"glass\",\n    emissive?: \"emissive\"\n  };\n  \n  for (const [x, y, z] of v.xyz) {\n    const color = materialOptions[materialOptions.mat || \"default\"];\n    const xp = v.xp;\n    const yp = vyp;\n    const zp = vzp;\n    v.set(xp, yp, z, color, true);\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

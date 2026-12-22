@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>gemma-4-12b-it@gguf-Q4_K_M — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // --- Ocean & Waves ---\n  // Deep water\n  v.cylinder(0, -20, 0, 64, 20, \"#002244\", \"glass\");\n  // Shallow water\n  v.cylinder(0, -5, 0, 60, 5, \"#004488\", \"glass\");\n  // Sea foam cresting\n  v.cylinder(0, 0, 0, 58, 3, \"#ffffff\", \"matte\");\n\n  // --- Rocky Cliff ---\n  // Dark basalt base\n  v.box(-30, 0, -40, 30, 25, 40, \"#222222\", \"matte\");\n  // Craggy stone structures\n  v.sphere(10, 15, -10, 12, \"#555555\", \"matte\");\n  v.sphere(-15, 20, 10, 10, \"#444444\", \"matte\");\n  v.box(-20, 30, -20, 20, 10, 20, \"#666666\", \"matte\");\n  // Coastal grass patches on top\n  v.box(-15, 35, -15, 15, 5, 15, \"#3b5323\", \"matte\");\n\n  // --- Lighthouse Tower (centered at x=25, z=15) ---\n  // Base tower (White)\n  v.cylinder(25, 35, 15, 5, 50, \"#ffffff\", \"matte\");\n  // Bold Red Stripes (overwriting white)\n  v.cylinder(25, 40, 15, 5, 5, \"#cc3322\", \"matte\");\n  v.cylinder(25, 60, 15, 5, 5, \"#cc3322\", \"matte\");\n  v.cylinder(25, 80, 15, 5, 5, \"#cc3322\", \"matte\");\n\n  // Observation Gallery\n  v.hollowBox(20, 85, 10, 30, 88, 20, \"#333333\", \"metal\");\n  // Lantern Housing (Glass)\n  v.hollowBox(20, 88, 11, 30, 94, 19, \"#ccaaaa\", \"glass\");\n  // Beacon Core (Emissive)\n  v.sphere(25, 91, 15, 2, \"#ffcc00\", \"emissive\");\n  // Lantern Cap\n  v.box(20, 94, 11, 30, 97, 19, \"#222222\", \"metal\");\n\n  // Recessed Doorway (at the base)\n  v.clear(24, 36, 13);\n  v.clear(25, 36, 13);\n  v.clear(26, 36, 13);\n  v.clear(24, 37, 13);\n  v.clear(25, 37, 13);\n  v.clear(26, 37, 13);\n\n  // --- Keeper's Cottage ---\n  // Stone walls\n  v.box(0, 32, 5, 10, 40, 15, \"#888888\", \"matte\");\n  // Timber-style pitched roof\n  v.box(0, 40, 4, 10, 43, 16, \"#443322\", \"matte\");\n  // Warm lit window\n  v.box(4, 35, 10, 6, 38, 13, \"#ffffaa\", \"emissive\");\n\n  // --- Jetty ---\n  // Weathered wooden structure extending into the sea\n  v.box(-2, 0, 20, -1, 2, 50, \"#5c4033\", \"matte\");\n  v.box(-1, 0, 20, 0, 2, 50, \"#5c4033\", \"matte\");\n  v.box(0, 0, 20, 1, 2, 50, \"#5c4033\", \"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

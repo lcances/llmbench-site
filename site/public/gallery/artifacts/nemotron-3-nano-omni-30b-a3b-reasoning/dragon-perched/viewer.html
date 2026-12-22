@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>nemotron-3-nano-omni-30b-a3b-reasoning — Dragon on a Castle Ruin</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Tower column\n  v.cylinder(0, 0, 0, 5, 45, \"#8b8b8b\", \"matte\");\n  // Crenellations (broken battlements) at top\n  for (let x = -6; x <= 6; x++) {\n    for (let z = -6; z <= 6; z++) {\n      if (Math.abs(x) === 6 || Math.abs(z) === 6) {\n        for (let y = 45; y <= 48; y++) {\n          v.set(x, y, z, \"#8b8b8b\", \"matte\");\n        }\n      }\n    }\n  }\n  // Fixed rubble at base\n  v.set(-8, 1, -6, \"#a9a9a9\", \"matte\");\n  v.set(-5, 1, -4, \"#a9a9a9\", \"matte\");\n  v.set(0, 1, -7, \"#a9a9a9\", \"matte\");\n  v.set(6, 1, -2, \"#a9a9a9\", \"matte\");\n  v.set(2, 1, 5, \"#a9a9a9\", \"matte\");\n  // Vines climbing the tower\n  v.cylinder(0, 20, 10, 2, 10, \"#2e8b57\", \"matte\");\n  v.cylinder(0, 20, -10, 2, 10, \"#2e8b57\", \"matte\");\n  // Dragon torso (main body)\n  v.cylinder(0, 55, 0, 4, 20, \"#a0522d\", \"matte\");\n  // Spine ridges along the back\n  v.line(-8, 57, 0, 8, 57, 20, \"#5c3a21\", \"matte\");\n  // Tail base (straight) then curved segment\n  v.cylinder(5, 55, -10, 3, 20, \"#8b5a2b\", \"matte\");\n  for (let i = 0; i < 6; i++) {\n    v.set(5 + i, 56 + i, -i, \"#8b5a2b\", \"matte\");\n  }\n  // Left wing (asymmetric)\n  v.box(-8, 55, 0, 8, 70, 15, \"#a0522d\", \"matte\");\n  // Right wing (dramatic)\n  v.box(0, 55, 0, 12, 65, 12, \"#a0522d\", \"matte\");\n  // Neck arch\n  v.cylinder(12, 60, -5, 2, 25, \"#a0522d\", \"matte\");\n  // Head sphere\n  v.sphere(15, 85, 0, 5, \"#a0522d\", \"matte\");\n  // Horns\n  v.cylinder(15, 85, -2, 1, 5, \"#8b0000\", \"matte\");\n  v.cylinder(17, 85, 2, 1, 5, \"#8b0000\", \"matte\");\n  // Eyes (emissive)\n  v.set(15, 84, -1, \"#ffcc00\", \"emissive\");\n  v.set(17, 84, 1, \"#ffcc00\", \"emissive\");\n  // Flame breath (emissive cone)\n  for (let dz = 0; dz <= 4; dz++) {\n    const radius = 4 - Math.floor(dz / 2);\n    if (radius <= 0) continue;\n    const x0 = 15 - radius;\n    const x1 = 15 + radius;\n    const y0 = 85 - radius;\n    const y1 = 85 + radius;\n    const z = dz;\n    for (let y = y0; y <= y1; y++) {\n      for (let x = x0; x <= x1; x++) {\n        v.set(x, y, z, \"#ff6600\", \"emissive\");\n      }\n    }\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

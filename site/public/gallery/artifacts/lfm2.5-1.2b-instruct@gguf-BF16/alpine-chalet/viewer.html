@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-1.2b-instruct@gguf-BF16 — Alpine Snow Chalet</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const { x, z, y, mat = \"matte\" } = v;\n  const boxWidth = 128, boxHeight = 150, voxels = Boxes(x, z, y, boxWidth, boxHeight);\n  \n  const colors = [\n    \"#cc3322\", \"#f5e6c8\", \"0xcc3322\", // stones, wood, etc.\n    \"#e0a0f8\", \"#8f7a9a\", // earth tones\n    \"#ffc107\", // fire/smoke\n    \"#00FFFF\", // glass windows\n    \"#4fd34f\", \"#ff7f00\" // flames/lighting\n  ];\n  \n  const geometry = [\n    /* Create ground patch (snow + stone) */\n    { obj: v, x: -30, y: 0, z: -4, scale: 5, material: y === 'stone' },\n    // ...add stepped foundation voxels\n    { obj: v, x: 0, y: -32, z: -8, scale: 2, material: 'stone' },\n    // ...steep gabled roof voxels\n  ];\n\n  // Material stacks (simple labels)\n  function getMaterialKey(m) {\n    if (m === \"matte\") return '#cc3322';\n    if (m === \"glass\") return '#ffffff6';\n    if (m === \"fire\") return '#8f7a9a';\n    return '';\n  }\n  \n  geometry.forEach((geo) => {\n    const c = [x, math.floor(y), z];\n    if ((y >= -32 && y <= 128) && (z >= -64 && z <= 64)) {\n      const color = colors[Math.floor(Math.random()*colors.length)];\n      v.set(c[0], c[1], c[2], color, getMaterialKey(color));\n    }\n  });\n\n  // Carve doorway & steps on ground\n  const steps = [];\n  const ySteps = [0, 20]; // 20 cutouts for wooden steps\n  steps.push({\n    obj: v,\n    x: -30,\n    y: 0,\n    z: -4,\n    color: \"#00ffff\",\n    shape: \"box\",\n    radius: 1.5,\n    depth: 0.5\n  });\n\n  geometry.forEach(geo => {\n    if (geo.obj.x === -30 && geo.obj.y === 0 && geo.obj.z >= -64) {\n      geo.obj.carve(steps.map(st => ({ ...st, color: \"#f5e6c8\" })));\n    } else if (geo.obj.objType === 'fire') {\n      geo.obj.setScale(1+Math.random()*0.3, 1, 1);\n    }\n  });\n\n  // Chimney + smoke stream\n  const emitters = [\n    { obj: v, x: boxWidth/2, y: -0.8, z: -10, color: \"#ffd700\", radius: 3 }\n  ];\n  emitters.forEach(el => el.setGeom(boxWidth, boxHeight, 0, boxWidth-1, 0, 200));\n\n  // Snowy pine backdrop\n  const pines = [{ obj: v, x: boxWidth-3, y: 12, z: -5, material: 'pine_leaf', size: 8 }];\n  pines.forEach(p => p.setGeom(boxWidth, 15, p.y, boxWidth, p.z+0));\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

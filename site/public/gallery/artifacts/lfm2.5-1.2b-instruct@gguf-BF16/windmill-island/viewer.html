@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-1.2b-instruct@gguf-BF16 — Floating Island Windmill</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const width = 300, height = 300, depth = 150;\n  const islandRadius = 8;\n  const islandHeight = -20;\n  const rootScale = 0.25;\n  const waterfallHeight = height + 25;\n  const windmillHeight = 10;\n\n  const colors = [\n    \"0xb2d5a7\",       // rustic stone\n    \"0xf3e6d1\",       // wood\n    \"0x4c6eb2\",       // earth\n    \"0x32b0ee\",       // foliage\n    \"#333333\",       // dark shadow\n    \"#f5e6c8\",        // light rock\n    \"0xff4444\",       // gloss\n    \"#2193d7\",       // sky\n  ];\n\n  const shapeMethods = {\n    set: (x, y, z, color, mat = \"matte\") => v.set(\n      Math.max(0, Math.min(x - 6, width - 6)) * islandRadius,\n      Math.max(0, Math.min(y, height - 32)) * islandHeight,\n      Math.max(0, Math.min(z + islandHeight, depth + 64)),\n      color,\n      mat\n    ),\n    clear: (x, y, z) => v.clear(x, y, z),\n    box: (x0, y0, z0, x1, y1, z1, color, mat) => v.box(\n      x0 * width - 6, y0 * height, z0 * depth - 6,\n      x1 - x0, y1 - y0, z1 - z0, color, mat\n    ),\n    hollowBox: (x0, y0, z0, x1, y1, z1, color, mat) => {\n      v.clear(x0 * width - 6, y0 * height, z0 * depth - 6);\n      v.box(\n        x0 * width - 6, y0 * height, z0 * depth - (z1 - z0),\n        x1 - x0, y1 - y0, z1 - z0,\n        color, mat\n      );\n    },\n    cylinder: (cx, y0, cz, radius, height, color, mat) => \n      v.cylinder(\n        cx * width - 6,\n        x0 * width - 6, y0 * height - 6,\n        Math.max(0, Math.max(-radius, Math.ceil((height - radius) / 3))),\n        height - 1,\n        color, mat\n      ),\n    },\n    sphere: (cx, cy, cz, radius, color, mat) => \n      v.sphere(cx * width - 6, cy * height - 6, radius, color, mat),\n    line: (x0, y0, z0, x1, y1, z1, color, mat) => {\n      for (let s = 0; s < 4; s++) {\n        const x = Math.round(Math.random() * width - 6);\n        const y = Math.round(Math.random() * height - 32);\n        const z = Math.round(Math.random() * depth - 20);\n        v.set(x, y, z, color, mat);\n      }\n    },\n    box: (x0, y0, z0, x1, y1, z1, color, mat) => {\n      const step = (z1 - z0) / 3;\n      for (let y = y0; y <= z0; y += step) v.set(x0 * width, y * height, y0, x1 * width, y1 * height, z0, color, mat);\n      for (let z = z0; z <= z1; z += step) v.set(x0 * width, y0 * height, z0, x1 * width, z1 * height, z, color, mat);\n    }\n  };\n\n  shapeMethods.set(10, 50, -20, 0, colors[Math.floor(Math.random() * colors.length)]);\n  // ... add more procedural elements as needed\n\n  return v;\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

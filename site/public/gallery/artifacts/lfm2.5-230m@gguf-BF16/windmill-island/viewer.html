@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-230m@gguf-BF16 — Floating Island Windmill</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n    const grid = v.create[3]; // Example grid layout\n    const boundingBounds = [-64, 64];  // [Y = 0, Z = 0] for ground level\n    const maxVoxels = 150000;  // Custom limit\n    const color = \"#cc3322\";  // Color string\n    const mat = \"matte\";   // Default material\n    const tools = [\n        \"v.set(x, y, z, color, mat)\",\n        \"v.clear(x, y, z)\",\n        \"v.box(x0, y0, z0, x1, y1, z1, color, mat)\",\n        \"v.hollowBox(x0, y0, z0, x1, y1, z1, color, mat)\",\n        \"v.cylinder(cx, y0, cz, radius, height, color, mat)\",\n        \"v.sphere(cx, cy, cz, radius, color, mat)\",\n        \"v.line(x0, y0, z0, x1, y1, z1, color, true)\"\n    ];\n\n    v.set(boundingBounds, v.create);\n    v.box(boundingBounds, v.create);\n    v.cylinder(v.create, v.create, v.create, v.create, v.create, v.create);\n    v.line(v.create, v.create);\n    // Additional tools can be defined here\n    tools.forEach((tool) => tool.v(grid));\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

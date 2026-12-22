@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-1.2b-instruct@gguf-Q4_K_M — Alpine Snow Chalet</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const { x, z } = [Math.floor(Math.random() * 129), Math.floor(Math.random() * 165)];\n  const y = Math.floor(Math.random() * 129);\n\n  let color = '#cc3322';\n  const materials = ['#f5e6c8', '#4c7c3e', '#ffcc00', '#1a0d18'];\n  const themes = ['matte', 'stone', 'wood', 'glass', 'ice'];\n  const plyCount = Math.floor(Math.random() * 20) + 3;\n\n  const snowY = z + y * 5;\n  const treeDepth = Math.floor(Math.random() * 15) + 1;\n\n  // Snowy terrain and stone base\n  for (let i = -treeDepth; i <= treeDepth; i++) {\n    for (let z = -32; z <= 128; z++) {\n      v.set(x, y, z, color, materials[Math.floor(Math.random() * materials.length)]);\n      v.hollowBox(x, y, z, 1, z + 1, 32, color, themes['stone']);\n    }\n  }\n\n  // Chalet structure \u2013 timber & stone elements\n  for (let y = -64; y <= 64; y += 4) {\n    if (y >= yMinY) {\n      // Wooden steps\n      v.box(x - 40, y, z, x + 40, 64, '#f5e6c8', themes['wood']);\n      // Stone foundation\n      v.set(x, y - 14, z, x + 10, z, '#cc3322', materials['stone']);\n    } else {\n      // Timber framing\n      for (let l = -5; l <= 5; l++) {\n        for (let y = 0; y <= yMinY; y++) {\n          v.cylinder(-7, x, z - y - 40, 5, 0.8, '#fff', materials['timber'], plyCount);\n        }\n      }\n    }\n  }\n\n  // Chimney stack\n  const chimneyStart = { x: x, y: 0, z: z - 30 };\n  v.box(chimneyStart.x, chimneyStart.y, chimneyStart.z, chimney.end.x, chimney.end.y, chimney.end.z, '#e1cc77', materials['matte'], 5);\n\n  // Snow-dusted pines\n  for (let y = 0; y < 32; y++) {\n    for (let z = 0; z <= zMaxY; z++) {\n      v.cylinder(x + 10, y, z, zMaxY, 16, '#fff', materials['pine'], plyCount);\n    }\n  }\n\n  // Firewood pile\n  const woodPile = [];\n  for (let x = -15; x <= 15; x++) {\n    for (let y = -32; y <= 128; y++) {\n      const v = v.getVoxel(x, y, z); // Simplified access\n      if (woodPile.length < 50) v.set(x, y, z, '#b74a2b', true);\n      if (Math.random() < 0.3) v.set(x, y, z, '#6a1b25', 0);\n    }\n  }\n\n  // Smoke chimney trail\n  v.line(chimney.start.x, chimney.start.y, chimney.fin.x, 20, '#e0a8fd', xDirection = [1,0,0], mat=['#ffccbb']);\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

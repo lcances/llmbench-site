@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm2.5-230m@gguf-BF16 — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const grid = v.x.map(point => point.x);\n  const ys = v.y.length === 0 ? [...].sort((a, b) => a - b) : v.y;\n  const bounds = v.x >= -64;\n  const vertices = Array.from({length: grid.length}, () => Array(ys.length)(1));\n  const colors = ['white', '#cc3322', '#f5e6c8'];\n  const materials = ['stone', 'wood', 'earth', 'foliage', 'plaster', 'brick'];\n  const map = {\n    'matte': 'matte',\n    'metal': 'metal',\n    'glass': 'glass',\n    'emissive': 'emissive'\n  };\n  const method = '.';\n  const directions = [\n    {x: 0, y: 0, z: -1}, // front camera\n    {x: 1, y: 0, z: -1}, // down\n    {x: 0, y: 0, z: 1}, // right\n    {x: 1, y: 1, z: 0}, // up\n    {x: 0, y: v.y - 1, z: 0}, // vertical up\n    {x: 1, y: v.y, z: 0}\n  ];\n\n  method(grid, ys, bounds, vertices, colors, materials, map, method)\n    .push(v);\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

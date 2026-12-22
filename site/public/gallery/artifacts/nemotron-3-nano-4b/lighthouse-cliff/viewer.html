@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>nemotron-3-nano-4b — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Ocean translucent water layers at y=0\n  v.box(-32, 0, -32, 32, 0, 32, \"0x0aaf9f\", \"glass\");\n  v.box(-16, 0, -16, 16, 0, 16, \"0x00c8cc\", \"glass\");\n  v.box(-8, 0, -8, 8, 0, 8, \"0x00b3d5\", \"glass\");\n\n  // Sea foam crest at y=0\n  v.box(-16, 0, -16, 16, 0, 16, \"0xffffff\", \"matte\");\n  v.box(-8, 0, -8, 8, 0, 8, \"0xffffff\", \"matte\");\n\n  // Rocky cliff foundation\n  v.box(-48, 0, -48, 48, 0, 48, \"0x5c4a3a\", \"matte\");\n\n  // Lighthouse cylinder\n  v.box(-8, 20, 32, 8, 20 + 60 - 1, 32, \"0xcc3322\", \"glass\");\n\n  // Upper red stripe\n  v.box(-8, 20 + 56, 32, 8, 20 + 56, 32, \"0xcc3322\", \"glass\");\n\n  // White top cap\n  v.box(-8, 20 + 59, 32, 8, 20 + 59, 32, \"0xffffff\", \"glass\");\n\n  // Lantern glass housing\n  v.box(-4, 20 + 58, 36, 4, 20 + 58, 36, \"0xffffff\", \"glass\");\n\n  // Metal cap (bottom of housing)\n  v.box(-4, 20 + 58, 36, 4, 20 + 58, 36, \"0x333333\", \"metal\");\n\n  // Emissive beacon core\n  v.set(0, 20 + 59, 36, \"0xffd700\", \"emissive\");\n\n  // Two glass windows inside lighthouse\n  v.box(-1, 20 + 58, 35, 1, 20 + 58, 35, \"0xffffff\", \"glass\");\n  v.box(1, 20 + 58, 35, 1, 20 + 58, 35, \"0xffffff\", \"glass\");\n\n  // Observer gallery wall and windows\n  v.hollowBox(-8, 20 + 57, 32, 8, 20 + 58, 32, \"0x666666\", \"matte\");\n  v.box(-2, 20 + 57, 34, 1, 20 + 58, 29, \"0xffffff\", \"glass\");\n  v.box(2, 20 + 57, 34, 1, 20 + 58, 29, \"0xffffff\", \"glass\");\n\n  // Keeper's cottage\n  v.box(-32, 40, 30, -28, 45, 34, \"0x9b6d76\", \"matte\");\n  v.hollowBox(-32, 44, 30, -28, 44, 34, \"0xffffff\", \"matte\");\n  v.set(-30, 43, 32, \"0xffcc00\", \"emissive\");\n\n  // Weathered wooden dock/jetty\n  v.box(-36, -2, 0, 36, -1, 6, \"0x5c4a3a\", \"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>
