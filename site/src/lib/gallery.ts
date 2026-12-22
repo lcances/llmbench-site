@@ -391,17 +391,20 @@ export function rowTitle(model: GalleryModel): string {
 
 /**
  * A model's family and its size in billions of parameters, read from its name:
- * "Qwen3.5" and 35 for "Qwen3.5-35B-A3B", "gemma-4" and 2 for "gemma-4-E2B-it".
+ * "Qwen3.5" and 35 for "Qwen3.5-35B-A3B", "gemma-4" and 2 for "gemma-4-E2B-it",
+ * "LFM2.5" and 0.23 for "LFM2.5-230M", "Nemotron" for all Nemotron variants.
  */
 export function familyAndSize(model: GalleryModel): { family: string; size: number | null } {
   const name = model.hf_repo?.split('/').pop() ?? model.label;
   const parts = name.split('-');
-  const at = parts.findIndex((p) => /^e?\d+(\.\d+)?b$/i.test(p));
-  if (at <= 0) return { family: name, size: null };
-  return {
-    family: parts.slice(0, at).join('-'),
-    size: Number.parseFloat(parts[at].replace(/^e/i, '')),
-  };
+  const at = parts.findIndex((p) => /^e?\d+(\.\d+)?[bm]$/i.test(p));
+  const rawFamily = at <= 0 ? name : parts.slice(0, at).join('-');
+  const family = /nemotron/i.test(rawFamily) ? 'Nemotron' : rawFamily;
+  if (at <= 0) return { family, size: null };
+  const token = parts[at].replace(/^e/i, '');
+  const value = Number.parseFloat(token);
+  const size = /m$/i.test(token) ? value / 1000 : value;
+  return { family, size };
 }
 
 /** Size groups of the gallery's filter, smallest first. */
