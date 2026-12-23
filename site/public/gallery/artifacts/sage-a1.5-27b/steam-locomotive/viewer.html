@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>sage-a1.5-27b — Vintage Steam Locomotive</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"// frame\nv.box(-8,3,-27,8,4,-15,\"#18181b\",\"metal\");\n// bin walls\nv.box(-7,5,-27,-7,10,-15,\"#242428\",\"metal\");\nv.box(7,5,-27,7,10,-15,\"#242428\",\"metal\");\nv.box(-6,5,-27,6,10,-27,\"#242428\",\"metal\");\nv.box(-6,5,-15,6,10,-15,\"#242428\",\"metal\");\n// bottom\nv.box(-7,4,-27,7,4,-15,\"#242428\",\"metal\");\n// corner posts\nv.box(-7,5,-27,-7,11,-27,\"#242428\",\"metal\");\nv.box(7,5,-27,7,11,-27,\"#242428\",\"metal\");\nv.box(-7,5,-15,-7,11,-15,\"#242428\",\"metal\");\nv.box(7,5,-15,7,11,-15,\"#242428\",\"metal\");\n// coal\nlet coalCols = [\"#0f0f10\",\"#161618\",\"#1f1f22\",\"#26262a\",\"#0a0a0b\"];\nfor (let x=-6;x<=6;x++) {\n  for (let z=-26;z<=-16;z++) {\n    for (let y=5;y<=8;y++) {\n      let c = coalCols[Math.floor(Math.random()*coalCols.length)];\n      v.set(x,y,z,c,\"matte\");\n    }\n    // heap\n    if (Math.random() < 0.7) {\n      v.set(x,9,z,coalCols[Math.floor(Math.random()*coalCols.length)],\"matte\");\n    }\n    if (Math.random() < 0.35) {\n      v.set(x,10,z,coalCols[Math.floor(Math.random()*coalCols.length)],\"matte\");\n    }\n  }\n}\n// add coal chunks (spheres)\nfor (let i=0;i<12;i++) {\n  let x = -5 + Math.floor(Math.random()*11);\n  let z = -25 + Math.floor(Math.random()*10);\n  let y = 8 + Math.floor(Math.random()*3);\n  v.sphere(x,y,z,1,coalCols[Math.floor(Math.random()*coalCols.length)],\"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

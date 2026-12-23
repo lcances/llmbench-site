@@ -1,0 +1,2014 @@
+We need to produce a single fenced js code block defining function build(v) { ... } only. Need to carefully design a detailed 3D vintage steam locomotive + coal tender on track, using voxel API. Max 150k voxels. Need likely within bounds x,z in [-64,64], y in [-32,128].
+
+Need think about scene coordinate: track along Z axis. Camera front maybe +z? "front camera" probably views from positive z? Need locomotive facing camera, so front of locomotive toward +z. Tender behind at negative z. Track extends along z.
+
+Need include ballast at y=0, sleepers, rails metal along Z. Cowcatcher & chassis, boiler cylindrical along Z? Usually locomotive boiler is horizontal cylinder along Z axis (front to back). Need use v.cylinder(cx,y0,cz,radius,height,...). That's vertical cylinder; can't directly make horizontal cylinder. Could build horizontal cylinder with spheres/cylinders? We can approximate boiler with stacked discs using v.cylinder at each z, or v.sphere and boxes. Since cylinder only vertical, to make horizontal boiler we can place a series of vertical cylinders along z with radius ~4 and height 1 at each z. Or use a series of boxes and spheres. Better: use v.cylinder at each z slice with radius 4, height 1; this creates a stepped cylinder shape. Or use a rounded shape: for each z in range, place a ring/box. Need detailed.
+
+Could also use v.hollowBox to make boiler as rounded? No.
+
+Let's plan dimensions:
+- Track: ballast at y=0 across x maybe -16..16, z from -40 to 40. Gravel color maybe gray-brown, matte. Could add variation with random.
+- Sleepers: wooden crossties at y=1? Track bed y=0 means ballast at y=0; sleepers at y=1; rails at y=2 or 3. Need rails twin parallel along Z, maybe x = -4 and +4, with gauge ~8 voxels. Rails metal, color "#6b6b6b" or "#8a8a8a". Add rail head at y=2 maybe.
+- Locomotive:
+  - chassis dark iron frame: box x -7..7, y 1..4, z front maybe -10..8? Need wheels below? Let's set ground y=0, track top maybe y=2 or 3. The locomotive frame sits above rails.
+  - Wheels: driving wheels red spoked, radius maybe 5, centered at y=5? Since track top y=2, axle y=5? Actually wheels radius 5, center y=5 means bottom at y=0 (ground) if center 5, radius 5. But rails are at y=2, wheel should rest on rails. Let's define wheel center y=6, radius 5 => bottom at y=1 maybe; with rail top y=2? Hmm. Could set rails at y=1..2 (height 2), wheel center y=6, radius 5 => bottom 1, overlapping rail top 2? That's okay visually. Let's use radius 5, center y=6.
+  - Front bogie wheels smaller radius 3, center y=4 maybe.
+  - Driving wheels: two pairs (4-wheel? 4-4-2? "driving wheels & rods" spoked red driving wheels and smaller front bogie wheels). Maybe 4 driving wheels (two axles per side? typical 4-4-2: 4 driving axles, 2 front bogie, 2 rear? Actually 4-4-2 means 4 driving wheels (2 axles), 4 front bogie wheels (2 axles), 2 rear trailing wheels. Simpler: two large driving wheels per side (4-2-2?). We can do 3 driving axles? Let's keep two driving axles per side (each side wheels at z positions), plus front bogie with 2 small wheels per side, plus rear tender separate.
+  - Driving wheel radius 5, at z maybe 0 and -8? Wait locomotive facing +z, front bogie near +z, driving wheels behind. Let's define:
+    - Cowcatcher at z ~ 14.
+    - Front buffer beam z 13..12.
+    - Boiler from z 10 back to -8.
+    - Smokestack near front z ~ 8.
+    - Cab at z -10..-14.
+    - Tender behind z -16..-26.
+    - Driving wheels axles at z 2 and -4? But boiler occupies above. Hmm.
+  Let's map z axis: front at +16, rear tender at -30.
+  - Cowcatcher z=16..18 (angled front).
+  - Buffer beam z=15..16.
+  - Boiler front at z=14 to z=-4 (length 18).
+  - Smokestack near z=10.
+  - Steam dome maybe z=6.
+  - Headlamp at front z=15 above boiler.
+  - Cab z=-5..-12.
+  - Tender z=-14..-26.
+  - Driving wheels: maybe axles at z=2, -3? But cab starts at -5, so driving wheels in front of cab, under boiler. Front bogie at z=10..12.
+  Actually typical locomotive: front bogie near smokebox, driving wheels under boiler, cab behind, tender behind cab. Let's set:
+    - Boiler front z=14, rear z=-4.
+    - Smokebox front at z=14..16 (cylinder maybe shorter at front).
+    - Cab z=-5..-12.
+    - Tender z=-14..-26.
+    - Front bogie wheels at z=10 and 12, small radius 3, center y=4? (top rail y=2, center y=5? radius 3 => bottom y=2). Good.
+    - Driving wheels radius 5, center y=6, at z=2 and -4? But cab starts -5, so -4 under cab? Could be okay if cab floor above wheels. Better driving axles at z=3 and -3, both under boiler. Cab from -6 to -12. Hmm.
+  Let's choose:
+    - Front bogie axles z=10 and 13.
+    - Driving axles z=3 and -3.
+    - Cab z=-6..-13.
+    - Tender z=-15..-27.
+  Track length maybe z=-35..25.
+
+Need ensure not exceeding 150k voxels. Let's estimate.
+
+Ballast: box x -18..18, y 0, z -35..25 = 37*61 ~ 2257 voxels if just y=0. Could make thicker: y=0 only maybe plus y=-1? Bounds allow. Use v.box with one layer. Add random color variation by iterating? That could be many voxels, each set individually. But set count maybe okay. To add texture, can do ballast with two colors using nested loops and Math.random. 2257 sets fine. Or use v.box for base then random darker voxels. We need not overdo.
+
+Sleepers: wooden crossties under rails. If rails at x=-4 and +4, sleepers span x=-7..7 at y=1, every 4 z. Number ~ (track z range 60/4=15) * 15 x = 225. Fine.
+
+Rails: twin parallel along Z. Rail cross-section: maybe box x=-5..-3, y=2..3, z=-35..25 plus x=3..5. That's 2*3*61=366 voxels. Add rail head maybe y=3. Metal.
+
+Locomotive structure: lots of voxels. Need detailed.
+
+Need consider voxel count. Let's estimate major boxes:
+- Chassis: box 13*4*20 = 1040.
+- Frames etc.
+- Boiler: approx cylinder radius 4, length 19 => area π*16≈50 *19 ≈ 950 voxels, but we build with disks maybe more. If cylinder slice uses v.cylinder radius 4 height 1, each slice uses ~50 voxels, 19 slices ~950. Good. But to make a rounded front maybe sphere at front.
+- Cab: hollow box? Box 10*6*8 = 480.
+- Tender: box 12*6*12 = 864, plus coal heap ~ maybe 500.
+- Wheels: each wheel radius 5 => ~78 voxels if solid; spoked red means we need carve. 4 wheels => 300. Bogie 4 wheels radius 3 => ~28 each = 112.
+- Steam plume: many voxels maybe 800.
+- Details: maybe 500.
+Total under 10k perhaps. Plenty.
+
+But the requirement says "detailed" and "rich silhouettes, color contrast, layered...". We should include many details: handrails, steps, rods, coupling rods, side rods, pistons, smoke deflector, firebox door, cab windows, lamp, etc. Use materials appropriately.
+
+Need ensure no imports, no DOM. Only function build(v).
+
+Potential issue: `v.cylinder(cx, y0, cz, radius, height, color, mat?)` vertical cylinder from y0 to y0+height-1. To make boiler horizontal, could call v.cylinder for each z with height 1. This will create circular cross-section at y0..y0. But if we call v.cylinder(cx, y0, cz, radius, 1, ...), it creates a vertical disc at one y level only. To fill a horizontal cylinder of radius R across y and x, we can call at each z for each y? Wait vertical cylinder with height 1 at y0 creates a circle in x-z plane? Actually vertical cylinder centered at (cx, cz) and extends in y from y0 to y0+height-1. So at height=1 it's a single horizontal disk at y0: circle in x-z plane. If we want a horizontal cylinder along z with radius R, we need for each z, for each y in the vertical cross-section? The disk is in x-z plane, not x-y. Hmm, vertical cylinder at y0 has x-z cross-section circle. That's not right for boiler cross-section in x-y. We need horizontal cylinder along z: cross-section should be in x-y plane, circle x and y. v.cylinder only gives circle in x-z, which would be like a vertical pipe? Let's think: A vertical cylinder's side wall is vertical, cross-section in horizontal plane is circle. Calling it with height 1 gives a single layer circle in x-z. If we stack multiple y layers, we get a cylinder standing vertically, not horizontal.
+
+To create a horizontal cylinder along z, we could use spheres at each z? Or use a technique: use v.cylinder for each x? No, cylinder extends in y with circular x-z cross-section. If we take a vertical cylinder with radius R and height 1, that's a disk in x-z. If we then sweep it along x? Actually if we call v.cylinder at different x with same y0 and cz, each is a disk in x-z; union of disks along x? Not a horizontal cylinder along z; union would be shape. Better approach: build horizontal boiler using spheres (v.sphere) along z and boxes? Or use many vertical cylinders oriented along x? Hmm.
+
+Alternative: The boiler is a horizontal cylinder along Z. We can approximate by placing a series of vertical cylinders with radius R and height 1, each at same y? No, vertical cylinder with height 1 at (cx, y0, cz) gives a circle in x-z at fixed y. If we iterate y from y0 to y0+2R, and for each y compute radius sqrt(R^2 - (y-y_center)^2), and call v.cylinder(cx, y, cz, radius_y, 1), then each layer is a disk in x-z with varying radius. Actually wait: each call at single y produces a disc in x-z plane, which is a horizontal slice of a vertical cylinder. Union over y gives a vertical cylinder (standing up), not horizontal boiler. To make horizontal cylinder along z, we need each layer to be a disk in x-y plane, not x-z. The API doesn't support horizontal cylinders directly. Could build using v.sphere at each z and then boxes fill. Or use v.cylinder with radius R along x? Actually if we call v.cylinder with center at (cx, y0, cz) and height H, it's vertical. We can create a horizontal cylinder by using many vertical cylinders whose axes are along Z? Not possible.
+
+We can approximate a horizontal cylinder as a sequence of spheres at each z along the axis, with radius R. Each sphere is a filled ball. Then fill between spheres with boxes? Overlap of spheres at adjacent integer z may leave gaps? If spheres radius R and centers 1 apart along z, they overlap heavily, forming roughly a cylinder with bumpy cross-section. But if we fill with boxes too, we can get a smooth silhouette. Better: for each z in boiler range, for each y in -R..R, compute dx = floor(sqrt(R^2 - dy^2)), then use v.box(cx-dx, y, z, cx+dx, y, z, color, mat) to create a horizontal disc in x-y plane. That's essentially building a horizontal cylinder using boxes. That works and gives exact circular cross-section in x-y, extruded along z. We can even do loops. This is a good method.
+
+Similarly for vertical smokestack: use v.cylinder directly (vertical cylinder). For flared smokestack, we can use stacked cylinders of varying radius at each y: v.cylinder(cx,y,cz,radius,1). That is a vertical cylinder with one-layer height, giving disc in x-z. Stack them to make a cone/flare. Good.
+
+Boiler: use horizontal cylinder builder function inside build. Could define helper functions inside build, like function boiler(x0,z0,x1,z1,radius,yCenter,color,mat). But API only methods; we can write loops.
+
+Need be careful with performance and voxel count. Looping fine.
+
+We should perhaps use v.box for structural elements, v.cylinder for smokestack and maybe dome, v.sphere for wheels? Wheels need spoked red. We can construct wheels as torus-ish: outer rim, inner hub, spokes. Since wheels are vertical discs in x-z plane at fixed x? Actually wheels are vertical discs whose plane is perpendicular to X (track along Z, wheels rotate around X axis). Each wheel occupies x position near side of locomotive, y range center ± radius, z range center ± radius. We can build wheels with loops: for each y in -R..R, compute dx = floor(sqrt(R^2 - dy^2)), then set voxels at (x, yCenter+dy, zCenter±dx). That's a disc in y-z plane, correct. Add rim thicker, hub, spokes. Good.
+
+We can create a helper `wheel(x, zc, yc, radius, color)` that builds a spoked wheel in y-z plane at x. For each y offset, dx = floor(sqrt(r^2 - dy^2)); set rim voxels at outer dx and maybe inner. Spokes at specific angles. Since voxel art, we can do:
+- Outer rim: for each dy, set (x, y, zc±dx)
+- Inner rim? Maybe set at dx-1.
+- Hub: sphere or box at center.
+- Spokes: 4 or 6 lines from center to rim. Use v.line from center (x, yc, zc) to rim point? But line might be diagonal and fill. Better compute spoke angles and set voxels along line using Bresenham? v.line available. We can use v.line(x, yc, zc, x, yEnd, zEnd, color, mat) for each spoke. But v.line at fixed x gives line in y-z plane. Good. Use 6 spokes.
+- Wheel face maybe add inner disks? But spoked means open.
+Need side rods connecting driving wheels: rods along z between axles at y around center, x offset just outside wheels. Use v.box or v.line. Add connecting rod from front drive axle to rear drive axle on each side, plus piston rod from cylinder to front drive wheel? Could include.
+
+Need front bogie wheels smaller, maybe 2 per side at z=10,13, radius 3. They are connected by bogie side rods? Not necessary but can add.
+
+Need "side rods on both sides" connecting driving wheels. Add boxes at y = center, z between axles.
+
+Need "open coal tender heaped with dark textured coal": Tender box with walls? An open top coal tender: a rectangular bin maybe sides and bottom, filled with coal. Use v.hollowBox for walls? Or build box and then clear interior top? Let's think: open tender with heaped coal. Could build a base box x -?; y 2..6; z -26..-15. Then add coal: fill interior up to maybe y=5 with dark voxels, plus a heap rising to y=7. To make open, we need sides. We can use v.hollowBox(x0,y0,z0,x1,y1,z1,color) but that creates shell; if we set y1 high enough and fill coal inside, then clear top? Actually hollowBox is 1-voxel-thick shell; we can fill inner volume with coal below top, leaving top open. Let's define tender bin x -7..7, y 2..8, z -27..-16. Use hollowBox to make walls, but bottom too. Then fill interior x -6..6, y 3..6, z -26..-17 with coal (dark). Then heap: add random coal mounds and a top layer at y=7 maybe. But hollowBox walls only 1 thick; okay. Need support under tender, maybe frame. Add wheels under tender? Could add two tender trucks (small wheels) at rear. "coal tender" usually has wheels; maybe add 4 wheels radius 3. But requirements only mention driving wheels and front bogie wheels, tender can have wheels too. Add small tender wheels.
+
+Need track: ballast y=0, sleepers maybe y=1, rails y=2..3. Need the track extends beyond locomotive and tender. Could make z from -40 to 30.
+
+Need front camera likely +z. We should orient locomotive front toward +z. Good.
+
+Need "angled front cowcatcher": Build triangular wedge at front, sloping back. Could use boxes or lines. Let's make a V-shaped cowcatcher with metal bars. Place at x maybe -6..6, z front ~16..19. Angle: use multiple boxes at decreasing z and x widths. Simpler: create a wedge using v.box slices: for each z, width shrinks as z increases. Or use v.line from apex? We can build a triangular pyramid? Let's create a cowcatcher with vertical bars fanning out, plus angled plates. Use v.line from front bottom center to upper sides? Maybe:
+- Central wedge: from z=15 to 20, fill x in [-w,w], y in [2,4], with w increasing as z decreases (wider at back). Use per-z boxes.
+- Add diagonal bars from front center bottom to sides.
+- Add side "girders".
+- Use metal material.
+
+Need "front buffer beam": A horizontal beam at front, maybe dark iron, at y=3..4, z=15..16, x -7..7. Add buffer posts at x=-5,+5 and red buffer caps? Actually buffers are usually red/black. Use "emissive"? No. Could add red buffer caps. Good.
+
+Need "dark iron frame": chassis under locomotive. Use boxes at y=1..2 maybe, x -7..7, z -12..12. But wheels occupy y=1..11 at x near ±7? Let's define locomotive body x -8..8 (width 16), wheels at x=±9 maybe outside body? Actually locomotive frame width maybe 14, wheels protrude slightly. Let's set body x -7..7, wheels center x = ±9, with radius 5, so wheel extends to x=14. But bounding box x up to 14 fine. Frame x -8..8 maybe. Need wheels attached. Could use x=±8.
+
+Let's design more concretely.
+
+Coordinate plan:
+- Ground y=0.
+- Ballast: y=0, x -20..20, z -40..30. Maybe add y=-1? Not necessary.
+- Sleepers: y=1, x -8..8, z from -40 to 30 step 5, wood #6b4a2f, matte.
+- Rails: y=2..3. Rail width x: maybe inner x=-4..-2 and +2..4? Gauge 8. Let's use x=-5..-3 and 3..5 (width 3). Add rail head y=3 with x one voxel narrower? Could make:
+  - Rail base: x=-5..-3, y=2..3, z track; x=3..5, y=2..3.
+  - Rail foot maybe x=-6..-2 y=2. But keep simple.
+  - color "#7a7a7a", metal.
+- Locomotive front at z ~ 18, rear tender ends ~ -28. Track z maybe -40..30.
+
+Locomotive body:
+- Boiler: horizontal cylinder along z from z=14 (front smokebox) to z=-4 (rear), radius R=5, y center = 7? Let's set center y=7. Then boiler bottom at y=2, top at y=12. That sits above rails (rail top y=3) and chassis. Good.
+  - Body color "#1d1d1f" (charcoal). Material metal? Iron boiler maybe metal, but requirement says cylindrical black/charcoal iron boiler with metal brass bands. Use maybe "matte" for black iron? But "metal" for steel/iron. Use metal for boiler? Could use matte for dark iron, metal for brass. Let's use "matte" for dark boiler? The requirement says "metal" brass bands, "emissive" headlamp. For boiler use "metal" maybe dark iron. Use "#1b1b1e" metal.
+  - Boiler bands: at z positions maybe 11, 7, 3, -1, brass color "#b08a2e", metal. Build each band as a short horizontal cylinder slice with radius 5? We can make bands as a ring around boiler: for each y in ycenter±R, dx = floor(sqrt(R^2 - dy^2)); set (cx-dx, y, zBand) and (cx+dx, y, zBand), plus maybe a full short ring by setting a box? Actually a band around cylinder should be a short extruded ring, maybe 1 voxel thick in z. At each z band, we can set a circle in x-y: for each dy, dx = floor(sqrt(R^2 - dy^2)); set voxels at x=cx-dx and cx+dx. But to make it thick, maybe fill x from cx-dx to cx+dx? That would be a solid disc, not a band; we need just outer surface. Could use v.cylinder? Wait cylinder vertical disc gives x-z circle; not x-y. For a horizontal cylinder cross-section in x-y, we can loop over dy and set at ±dx. That's a hollow circle outline. To make it thick in z, set at zBand-1 and zBand. That's a band. But at each dy, setting only two voxels leaves the sides? Since the boiler is filled inside, if band voxels are darker, the outer surface is replaced by brass at those x positions. Good. For each dy, we might also set x from cx-dx to cx-dx+? no, just outer perimeter. We can set two voxels at ±dx for each dy; that covers all y and all x extremes. But the circle also has extreme x at y=center; there dx=R, we set ±R. At other y, dx less. So the outline is correct. But we need to ensure the band wraps around the curved surface; yes, the outermost x for each y. So brass band appears as a ring around the boiler. Good.
+  - Alternatively use a slightly larger radius for band, e.g., R+0? Just use R. It will be flush.
+- Smokebox front: At z=14..16 maybe a larger cylinder or box to create front face. Boiler radius 5, y center 7; the front face should be a circular disc. We can fill a disc at z=14 using loops (x-y circle). Add smokebox door? Maybe front plate. Use sphere? Let's build a front disc at z=14 from y=2..12, x=-5..5? The boiler cross-section is circle; front face is a circle in x-y plane. But we can also extend smokebox as a box? Real smokebox is cylindrical too. We can make a short cylinder at z=14..16 radius 5. Then front face at z=16? Hmm. Let's define boiler body from z=-4 to z=13, radius 5. Smokebox front from z=14 to 17, radius 5 maybe slightly larger. Then cowcatcher at z=18+. We'll fill front face at z=17.
+- Boiler bands at z=11,7,3,-1, maybe -?
+- Steam dome: on top of boiler near front, at z=7, y=12..15, a rounded dome? Use v.sphere radius 3 at (0,13,7) maybe color dark iron with brass? Or a small dome: v.cylinder at (0,12,7,2,3) plus sphere. Use metal dark.
+- Safety valve maybe small cylinder on dome.
+- Sand dome maybe another smaller dome at z=3.
+- Smokestack: near front z=10, base radius 2, flared to radius 4 at top, height from y=12 (boiler top) to y=20. Use stacked vertical cylinders: v.cylinder(0, y, 10, radius, 1, color, metal). Flare: radius = 2 + (y-12)*0.2 maybe. Build y from 12..20. Add a top ring.
+- Steam plume: billowing 3D plume of white and light-gray steam drifting backward and upward. Start near smokestack top (z=10, y=21) and drift toward negative z and +y. Use spheres of white/light gray, maybe some transparent? Use "matte" for white/gray? Or "glass"? Steam is not glass. Use matte. We can build clusters of spheres at decreasing z and increasing y with random offsets. Need 3D, visible from all angles. Use v.sphere with radii 2-4, colors "#ffffff", "#f2f2f2", "#e0e0e0", maybe "#cfcfcf". Ensure it looks like plume. Since material matte, spheres are solid. Good.
+- Headlamp: front above boiler, near smokebox, at z=17, y=13 maybe. Use emissive warm color "#ffb347" or "#ffcc66". Build a small housing: cylinder or sphere? "emissive warm front headlamp." Create a brass housing (metal) and an emissive lens (sphere or box). Use v.sphere(0,13,17,2,"#ffcc66","emissive") plus maybe a rim. But if sphere overlapping boiler front? Place forward z=18. Need a bracket.
+- Cab: enclosed engineer's cab with glass windows and arched roof. Build at z=-6..-13, x=-6..6, y=2..12 maybe. Cab interior dark. We can use hollowBox for walls with windows? But hollowBox creates shell, need windows glass. Approach:
+  - Build cab as hollowBox x=-6,y0=3,z0=-13,x1=6,y1=11,z1=-6 with dark color "#222222", matte. This creates walls 1 thick, floor and ceiling included. But hollowBox may not have floor? "1-voxel-thick hollow shell" includes all six faces. Then we can replace window faces with glass. Need carve windows: clear rectangular regions on cab sides and back, then place glass voxels there. Or build walls using boxes and leave window openings, then glass panes.
+  - Arched roof: build an arched top using cylinders or spheres. Could use v.cylinder at each x? Let's think. Cab roof should be arched, maybe a half-cylinder along z. We can build using horizontal cylinder-like shape: for each z, for each y above base, compute dx = sqrt(R^2 - dy^2), set x from -dx to dx. Or simpler: use v.box for roof, but "arched roof" requirement. We can approximate with a row of cylinders? Another method: use v.cylinder(cx,y0,cz, radius, height) vertical: If we place vertical cylinders at each z with radius decreasing? Wait vertical cylinder gives disc in x-z; not arched in x-y. We need arched roof in x-y cross-section. Could build via loops: for each z in cab range, for each y from roofBase to roofTop, dx = floor(sqrt(roofRadius^2 - (y - roofCenter)^2)), fill x from -dx to dx. That creates a half-cylinder along z, i.e., arched roof. Perfect. Use loops.
+  - Cab walls: use v.box for each side maybe with window openings. We can build back wall with windows, side walls with windows. Use v.box for wall segments around windows, plus glass panes.
+  - Cab floor: box y=3.
+  - Roof: arched shape.
+  - Add roof ribs maybe.
+- Tender: open coal tender behind cab, z=-15..-27, x=-7..7, y=2..8. Build:
+  - Frame/base: box x=-8..8,y=1..2,z=-28..-14 dark iron.
+  - Bin walls: hollowBox x=-7,y0=3,z0=-27,x1=7,y1=8,z1=-15 color dark "#2a2a2a", maybe metal.
+  - Coal: interior fill x=-6..6,y=3..6,z=-26..-16 with dark coal. Use random colors "#111111", "#1a1a1a", "#222222", maybe "#0f0f0f". Add texture with Math.random. Then heap on top: random spheres and boxes at y=7, maybe some at y=8. Ensure top open (walls top at y=8 maybe, coal below or slightly above). Could add coal protrusions through top? Since open, yes.
+  - Tender wheels: 4 small wheels radius 3 at x=±8, z=-18,-24, center y=4? Add side rods? Not necessary.
+  - Coupling: a piston coupling between locomotive and tender, maybe a horizontal rod at y=4 z=-14..-15? Use metal.
+  - Tender roof? Open tender, no roof. Add side stakes maybe.
+- Chassis/frame: dark iron frame under locomotive. Build beam along z from -12..14 at y=1..2, x=-8..8. But wheels are under. Need ensure chassis visible around wheels. Add side frames at x=-9..-7 and 7..9, y=2..4? Actually frame should support boiler. Use box x=-8..8, y=2..4, z=-10..12 as frame. But boiler bottom at y=2, so frame at y=2..4 overlapping. Better set frame at y=1..2 and side rails y=1..4. Let's define:
+  - Main frame: box x=-8..8, y=1..2, z=-12..14 dark iron #1a1a1a, metal.
+  - Side sills: box x=-9..-7 and 7..9, y=2..4, z=-10..12 dark iron.
+  - Boiler saddle: maybe box x=-5..5, y=3..4, z=-4..10 to support boiler, but boiler bottom y=2; maybe not needed.
+  - Running board: maybe along sides at y=4? Add.
+  - Cowcatcher support.
+- Driving wheels: 2 axles per side? Two driving wheels per side at z=3 and -3. Radius 5, center y=6. Red "#b3202c" maybe metal? Spoked red. Build with helper. Add hubs brass? Could use "#d9a441" metal at center. Add wheel bearings: small cylinders? Use v.cylinder at axle x positions? The wheel center at x=±9, but axle is along x; we can add axle rods between wheels at y=6, z=3 and -3 using v.box or v.line. Use dark metal.
+- Front bogie wheels: 2 axles per side at z=10 and 13, radius 3, center y=4. But if rails top y=3 and wheel center y=4 radius 3 => bottom y=1, overlapping rail. Add bogie side frames and springs maybe.
+- Side rods: "smaller front bogie wheels connected by metal side rods on both sides." Actually side rods connect driving wheels. We'll add rods between driving wheels and maybe bogie wheels. Use v.box x at outer side x=±10, y=6, z=-3..3, color brass? Use metal "#b08a2e". Add a connecting rod between front and rear drive wheels, plus a piston rod from cylinder near z=10 to front wheel? Maybe add a crank pin.
+- Piston/cylinder: front cylinder near z=10 under boiler, dark metal, with piston rod to front driving wheel. Add.
+- Handrails and steps: add metal handrails along sides, steps near cab.
+- Firebox door: front? Actually firebox at rear of boiler behind cab? Not visible. Could add firebox arch in cab? Not necessary.
+
+Need also add some scenery maybe trees? Not required. Focus on locomotive and tender.
+
+Need make sure build is robust and no errors. Since we cannot run code? We have no tools available besides reasoning. Need write carefully.
+
+Need ensure API method names and arguments exact. `v.set(x,y,z,color,mat?)`, `v.clear`, `v.box`, `v.hollowBox`, `v.cylinder`, `v.sphere`, `v.line`. Use correct order.
+
+Potential issue with v.hollowBox: if x0>x1 etc? Ensure ordered.
+
+Need perhaps use `Math.random()` seeded. We can use to vary colors.
+
+Need maybe add "metal" material for rails, brass, rods, wheels maybe metal? Wheels red but "metal"? The requirement says spoked red driving wheels; material could be metal for iron/steel but color red. Use "metal" perhaps to give metal sheen. But red metal may look weird. Use "matte" for painted wheels? "metal" for iron. We can use "metal" for structural iron and "matte" for painted surfaces. But requirement explicitly says "metal" steel rails, brass, side rods. For red wheels maybe metal.
+
+Need consider the phrase "metal" material optional and default matte. So for dark iron frame, use "metal". For painted boiler black, maybe "matte" or "metal". The requirement says cylindrical black/charcoal iron boiler with "metal" brass bands. I'd use "matte" for black boiler to contrast with "metal" brass and steel. But "iron" is metal; could use metal. However black metal might appear dark. Fine.
+
+Need ensure color strings valid CSS hex or named or numbers. Use hex.
+
+Need think about performance and voxel count. Let's estimate loops. If we fill coal with nested loops x ~13, y ~4, z ~11 => ~572 voxels, fine. If we vary colors per voxel, 572 sets. Fine.
+
+Potential issue: `v.box(x0,y0,z0,x1,y1,z1,color,mat?)` endpoints inclusive. Good.
+
+Need maybe avoid v.hollowBox for cab because windows tricky. Let's design cab manually with boxes.
+
+Design cab in detail:
+- Cab located z=-6..-13 (8 units long), x=-6..6 (13 wide), y=3..11 (walls), roof y=12..14.
+- Floor: v.box(-6,3,-13,6,4,-6,"#2a2a2a","metal") maybe.
+- Rear wall: z=-13..-12, y=5..11, x=-6..6. But need a rear window maybe. Build:
+  - side walls: x=-6..-5 and 5..6, y=5..11, z=-13..-6. Use box.
+  - back wall: z=-13..-12, y=5..7 lower, and y=9..11 upper, leaving window x=-3..3, y=8..10? Actually rear window maybe. Build lower and upper boxes, plus window glass in between.
+  - front of cab open to boiler? Usually cab front is open with a door? Actually cab front is open (firebox door?) The cab has front opening toward boiler. We can leave front open.
+- Windows: glass panes. For side walls, window openings x=-6..-5? Wait side walls are at x=-6..-5; window in wall means replace wall voxels with glass. For side window at z=-10..-8, y=7..10. We can first build wall box, then clear window region (x=-6..-5 for left; x=5..6 for right), then set glass at exact positions. Since side wall thickness 2? Could be 2 voxels thick; window clearing both x? Better set wall thickness 1: x=-6 and x=6. Then windows are at x=-6 or 6. Use glass voxels at x=-6. That works.
+  - Build side walls: v.box(-6,5,-13,-6,11,-6,"#222226","matte") and v.box(6,5,-13,6,11,-6,...). This is 1 thick.
+  - Then clear windows: v.clear(-6,7,-10), etc. Or simply build wall segments around window. But clear is fine.
+  - Add glass: v.box(-6,7,-10,-6,10,-8,"#a8d4e8","glass") etc. But if we clear a region and then set glass, the glass has same footprint. Good.
+  - Back wall: v.box(-6,5,-13,6,11,-13,"#222226","matte"). Then clear rear window: v.clear(-3,7,-13) to (3,10,-13)? Use loop or v.clear each voxel? v.clear only one voxel. Could use a loop. Or build back wall in segments. Better build back wall with lower and upper boxes:
+    - lower: x=-6..6, y=5..7, z=-13..-13.
+    - upper: x=-6..6, y=9..11, z=-13..-13.
+    - glass window: x=-3..3, y=8..9, z=-13..-13. Use v.box.
+  - Cab roof arched: base at y=11, arch radius 6 (x -6..6), z=-13..-6. For each y from 12 to 16? Actually center y? Let's define roof as half-cylinder along z with radius 6, centered at y=11? If we fill y from 12 to 17 with dx=sqrt(36-(y-11)^2), that's an arch. But cab walls go to y=11, so roof sits above. Use y=12..17. At y=12, dx≈5.9, at y=17 dx=0. That's an arch. Fill x from -dx to dx. Use color dark iron or maybe green? Vintage locomotive could be black with brass trim. Use "#1f1f22" metal. Add roof rib lines maybe.
+  - Add a small cab roof light? Maybe a lamp at cab roof? Not required.
+- Cab side windows glass material, plus mullions? The wall remains around.
+- Add cab steps: on side near front? Use small boxes.
+- Add handrails along cab sides? Use metal lines.
+
+Tender design detail:
+- Base frame: box x=-8..8, y=1..2, z=-28..-14, dark iron.
+- Bin walls: We could make walls 1 thick:
+  - left wall x=-7, y=3..8, z=-27..-16
+  - right wall x=7, y=3..8, z=-27..-16
+  - back wall z=-27, x=-7..7, y=3..8
+  - front wall z=-16, x=-7..7, y=3..8
+  - bottom y=3? But coal fills.
+  - Use v.hollowBox(-7,3,-27,7,8,-16, "#242426","metal") then fill inside? That gives walls and floor and ceiling. Need open top, so clear the top interior. Could simply not use hollowBox; build walls individually and bottom. For open bin, build:
+    - bottom: v.box(-7,3,-27,7,3,-16,...)
+    - walls: left x=-7, y=4..8, z=-27..-16; right x=7; back z=-27, x=-6..6, y=4..8; front z=-16, x=-6..6, y=4..8.
+    - top open.
+  - Add corner posts maybe.
+  - Coal fill: interior x=-6..6, y=4..6, z=-26..-17. Fill with dark random. Add heap: random spheres/voxels at y=7 and perhaps 8, within x=-6..6, z=-26..-17.
+  - To ensure coal doesn't overflow sides, keep within.
+  - Add coal texture: random darker/lighter voxels. Use Math.random. Since Math.random deterministic seeded. We can assign colors from palette. Could do v.set individually.
+  - Add tender wheels: use wheel helper radius 3 at x=±8, z=-19,-24, y center=4. Add side rods? Maybe not.
+  - Add a tender roof? No open.
+  - Add side stakes: vertical boxes at x=-7..7? Maybe.
+  - Add a coupling rod between tender and locomotive at y=4, z=-15..-13, x=0? Use metal.
+
+Need track maybe add gravel texture with random colors. Use loops to set ballast.
+
+Need maybe add a station or background? Not required. The instruction says scene photographed from front/back/side/top. Need build full 3D. We should ensure no hidden interior? "build in full 3D from every side, with rich silhouettes, color contrast, and layered architectural or organic detail." So we should add details on all sides: wheel detail, rods both sides, cab windows both sides, rear windows, tender sides, etc.
+
+Potential issue: If we place locomotive directly on track at y=0, wheels bottom at y=1 (center 6 radius 5). Rails top at y=3. The wheels would sink into rails: wheel bottom y=1 is below rail top y=3, so wheels intersect rails. That's okay visually (wheel rests on rails). But if we want wheels to sit on top of rails, center y = railTop + radius? With radius 5 and rail top y=3, center y=8 => bottom y=3. But then wheels are high. Let's recalc. If rails top at y=3, wheel radius 5, center y=8, wheel top y=13. Body maybe y=8..15. This is okay. But chassis at y=1..2 then wheels center y=8. Wheel bottom y=3 exactly on rail top. Good. Let's shift locomotive up accordingly. However front bogie radius 3, center y=6 (bottom y=3). Good.
+- Boiler center y maybe 10? Boiler radius 5 => bottom y=5, top y=15. But chassis at y=1..3, wheels top y=13; boiler bottom y=5, so chassis supports it. Good.
+- Cab roof y=15..20 maybe. Smokestack y=15..24. Steam plume up to y=35. All within bounds 128.
+Let's update vertical layout:
+- Ground y=0.
+- Ballast y=0.
+- Sleepers y=1.
+- Rails y=2..3 (top y=3).
+- Chassis frame y=1..3? Actually frame can be at y=1..3, under body. Wheels center y=8, radius 5 => bottom 3, top 13.
+- Body floor y=5? Let's define boiler center y=10, radius 5 => bottom 5, top 15.
+- Cab floor y=6, walls y=6..14, roof y=15..20.
+- Tender floor y=4, walls y=5..11, coal up to y=10, heap to 12.
+- Smokestack from y=15 to 23.
+- Headlamp y=16..18.
+- Cowcatcher at front bottom y=3..5.
+- Buffer beam y=5.
+- Front bogie center y=6, radius 3 => bottom 3, top 9.
+- Driving wheels center y=8, radius 5 => bottom 3, top 13.
+- Side rods at y=8.
+- Chassis y=1..3 maybe.
+- Running board y=5? Wheels top 13, so running board at y=5 might be below wheel top; okay.
+Need ensure boiler sits at y=10, center; bottom y=5. Chassis y=1..3 leaves gap 5..3? Actually chassis top y=3, boiler bottom y=5, gap 1-2. Need side frames/saddles to reach boiler. Add frame side boxes y=1..5 at x edges and a central saddle y=5? Or lower boiler center to y=9, bottom y=4, top y=14. Then chassis y=1..4 fills gap? Let's set:
+  - Boiler center y=9, radius 5 => bottom y=4, top y=14.
+  - Chassis/frame y=1..4, so boiler bottom at 4, supported. Good.
+  - Driving wheels center y=8, radius 5 => bottom 3, top 13.
+  - Front bogie center y=6, radius 3 => bottom 3, top 9.
+  - Cab floor y=6, walls y=6..13, roof y=14..19.
+  - Smokestack base y=14, top 23.
+  - Headlamp y=15..17.
+  - Steam plume y=24..36.
+  - Tender floor y=4, walls y=5..10, coal up to y=9, heap to 11.
+  - Cowcatcher bottom y=3, top y=5.
+  - Buffer beam y=5.
+This is cohesive.
+
+Need track length z -40..30. Locomotive front at z~18, tender rear at -30.
+
+Let's define z positions:
+- Cowcatcher: apex at z=18, width at z=15 maybe x ±5, at z=18 x ±1? Actually angled front: The cowcatcher is a wedge sloping back from front. The front edge lower and pointy, rear edge wider. So at z=18 (frontmost), x maybe 0, y=3; at z=15, x ±6, y=5. We'll build slices.
+- Front buffer beam: z=15..16, x=-7..7, y=5..6.
+- Boiler body: z=-4..13 (cylinder). smokebox maybe z=13..16.
+- Smokestack z=9.
+- Steam dome z=5.
+- Cab z=-6..-13.
+- Tender z=-15..-27.
+Wait boiler rear at -4, cab starts -6, overlap 2 units. Good.
+- Driving wheels z=2 and -3 (both under boiler).
+- Front bogie z=10 and 13 (under smokebox/front).
+- Tender wheels z=-19 and -24.
+- Coupling between cab and tender? Locomotive rear at -6 (cab rear), tender front at -15, there is a gap -15..-6? Actually cab ends at -13, tender starts -15; maybe coupling at -14. Good.
+
+Need ensure front bogie wheels at z=10,13; smokestack at z=9; boiler front z=16. Fine.
+
+Let's create helper functions inside build:
+- `function fillRect(...)` maybe not needed.
+- `function horizontalCylinder(cx, cy, z0, z1, radius, color, mat)`:
+  - for (let z=z0; z<=z1; z++) {
+    - for (let dy=-radius; dy<=radius; dy++) {
+      - let r = Math.floor(Math.sqrt(radius*radius - dy*dy));
+      - v.box(cx-r, cy+dy, z, cx+r, cy+dy, z, color, mat);
+    }
+  }
+  - But this fills full circle cross-section at each z. Good. If we call with `radius` integer. Need ensure cy+dy within bounds.
+  - This is O((z1-z0+1)*(2r+1)) voxels. For boiler 18*11*? Actually v.box with width up to 10, so per z ~ (2r+1)^2? Wait v.box at each dy sets width 2r+1 and height 1, z 1. So per z ~ (2r+1)^2 = 121 for r=5, times 18 = 2178. That's fine. But it fills a solid cylinder, which is what we want for boiler. Good.
+  - However this method fills each cross-section as a filled circle. Good.
+- `function horizontalCylinderShell(cx, cy, z0, z1, radius, color, mat)`: maybe for bands? Not needed.
+- `function buildWheel(x, yCenter, zCenter, radius, color, mat)`: spoked wheel.
+  - rim: for dy=-radius..radius:
+      - dx = Math.floor(Math.sqrt(rad^2 - dy^2))
+      - set (x, yCenter+dy, zCenter-dx)
+      - set (x, yCenter+dy, zCenter+dx)
+      - maybe set both x positions? Since wheel plane at x. But we want wheel thickness maybe 2 voxels? Could set at x and x+1? If locomotive side at x=±9, wheel should be thick. We can build wheel thickness 2 by calling at x and x+1 (inner side) or at x and x-1? Actually wheel is vertical disc; thickness along x. If we set only one x, wheel is 1 voxel thick, thin. Better build 2 voxels thick. We can call wheel at x and x+1 for left side? For left side x=-9, inner side x=-8 maybe. But body extends to x=-7, so wheel thickness from -9 to -8, outside body. Good. For right side x=8, inner x=9? Body to 7, so wheel from 8..9. Good. We can call buildWheel with thickness parameter.
+  - Spokes: 6 spokes from center to rim. For each angle maybe compute endpoints. Use v.line(x, yCenter, zCenter, x, yEnd, zEnd, color, mat). But v.line with x fixed? v.line(x0,y0,z0,x1,y1,z1) can have x0=x1. This gives 3D line in y-z plane. Good.
+  - Need ensure spoke endpoints at rim: for angle a, yEnd = yCenter + Math.round(rad*Math.cos(a)), zEnd = zCenter + Math.round(rad*Math.sin(a)). But line from center to rim may not hit exact rim due to rounding. Fine.
+  - Hub: v.sphere(x, yCenter, zCenter, 2, color, mat) maybe for both x positions. Or box.
+  - Add axle: v.box(x-3, yCenter-1, zCenter-1, x+3, yCenter+1, zCenter+1...)? That would be inside wheel and maybe connect to other side. Better add axle beam between wheels at yCenter, zCenter: v.box(-x? Let's handle separately).
+  - Rim maybe also add inner rim at dx-1? Could set to same color. But spoked wheel with rim only outer edge; inner edge open. Good.
+  - Add "spoked" by 6 lines. If we use v.line with thickness? v.line sets voxels along line; okay.
+  - Add hub: box x from x to x, y center±2, z center±2? v.box(x,yCenter-2,zCenter-2,x,yCenter+2,zCenter+2,...).
+  - Add wheel tread maybe outer rim thicker.
+  - Add red spokes and rim; hub brass maybe.
+- `function buildBogieWheel(x, yCenter, zCenter, radius, color, mat)`: same but no spokes? Smaller. Could use wheel helper with spokes.
+- `function buildSteamPlume(...)`: cluster of spheres. Since Math.random seeded, but deterministic. Use loops with random offsets. Need avoid too many? Fine.
+- `function buildBoiler...` maybe use horizontalCylinder.
+- `function buildBrassBand(z, radius)`: for each dy, set voxels at extremes. But if we want thickness in z, set at z and z+1. Use loops.
+- `function buildArchRoof(cx, z0,z1,radius,yBase,color,mat)`: for each z, for each y from yBase+1 to yBase+radius, dx=sqrt(radius^2-(y-yBase)^2), fill x from cx-dx to cx+dx. Actually if radius=6, center y=yBase, y from yBase+1 to yBase+radius. At y=yBase+radius, dx=0. Good. But this fills a half-cylinder above yBase inclusive? We can start at yBase+1. Use color.
+  - However if roof base at y=14, radius 6, top at y=20. Good.
+- `function buildWindow` etc.
+
+Need be careful with v.box with x0 > x1? Ensure order. We can write loops with cx-dx <= cx+dx.
+
+Potential problem: using `v.box(cx-dx, cy+dy, z, cx+dx, cy+dy, z, color, mat)` for horizontal cylinder: if dx=0, box from cx to cx, fine. If dy negative, y may be below ground. Ensure radius/center chosen so bottom >= 2. For boiler center 9, radius 5 => bottom 4, okay.
+
+Potential problem: v.cylinder with height 1? It's fine. But we can avoid using it except smokestack/domes. Smokestack: for y=14..23, v.cylinder(0,y,9, radius,1,...). Since cylinder vertical base at y, height 1, it's a disc in x-z. Stacking gives varying radius in x-z, which is what we want for smokestack (vertical cone). Good.
+- Steam dome: v.sphere at (0,14,5,3,...), plus maybe cylinder above? Use metal dark.
+- Sand dome: v.sphere at (0,14,0? maybe 2,3,...). Need place above boiler. Boiler top y=14. A sphere radius 3 centered y=14 extends down to y=11, overlapping boiler, and up to 17. Good.
+- Smokestack base at y=14, but if boiler top y=14 and smokestack base y=14, fine.
+- Headlamp: front at z maybe 17 beyond smokebox. Use sphere at (0,16,17,2) emissive plus a metal housing. But smokebox front at z=16; headlamp protrudes to z=18. Good.
+
+Need add "boiler bands" as brass around body. We need ensure they are visible from side and top. If we use the method setting outermost x for each y at a given z, the band wraps around in x-y plane. But because the boiler cross-section is a circle in x-y, the outermost x for each y is a ring. The band at a single z is a thin vertical line around the cylinder, visible as a ring around the circumference. Good. If we set at z and z+1, it's 2 thick. But the ring is only at x extremes; the surface is curved, so at each y, the outermost x is right. The cylinder surface at a given y only has two x extremes. So the band indeed covers the entire circumference when combined over y. Good.
+
+But wait the boiler cross-section is in x-y plane, yes. For each y, there are two x values (left/right), giving a circle. So brass band at a z slice is a circle in x-y plane. That's correct.
+
+Could also add brass bands as slightly larger radius to stand out. Use radius 5 maybe. If band at radius 5 flush with boiler, might be hidden if boiler color same? It's different color so visible. To make it protrude, use radius 6? But then band would stick out from boiler surface; we could build a short cylinder of radius 6 with a hole? But if we just set voxels at radius 6 around the circumference, they'd float outside the boiler, connected at y? They would be at x extremes relative to boiler; since boiler radius 5, a band at radius 6 would be one voxel outside, connected to boiler only at some points? Actually at every y, the boiler surface is at radius 5; a band at radius 6 would be one voxel removed from surface, and not connected except if we also fill the space between? We could fill a short annulus at radius 6? But not needed. Keep flush.
+
+Maybe use a brass band thickness of 2 in z.
+
+Need add "steam dome" and "brass fittings" maybe a brass front smokebox door? Add brass front ring, front plate with rivets? Could add brass rim on smokebox front, brass bands on boiler, brass handrails.
+
+Need add "cowcatcher & chassis": dark iron frame with angled front cowcatcher and front buffer beam. We'll do.
+
+Need maybe add "coal tender heaped with dark textured coal": Coal texture using random colors. Good.
+
+Need maybe add "metal side rods on both sides". We'll add side rods connecting driving wheels at y=8, x=±10 maybe. But wheels at x=±9, thickness 2. Side rods should be outside wheels, x=±10 or 11. Use v.box(x=10,y=8,z=-3..3) etc. Also a connecting rod between front bogie? Could add rods at y=6.
+
+Need ensure "smaller front bogie wheels connected by 'metal' side rods on both sides." Actually the phrase "Driving wheels & rods: spoked red driving wheels and smaller front bogie wheels connected by 'metal' side rods on both sides." This implies driving wheels and bogie wheels connected by side rods. So we should add rods connecting the front bogie wheels to the driving wheels? Usually side rods connect driving wheels, not bogie, but requirement says both. We can add rods between front bogie axles (z=10,13) at y=6, x=±10. But those are bogie wheels on both sides. Add side rods for bogie. Also side rods for driving wheels at y=8. Good.
+
+Need maybe add coupling rod from piston to front drive wheel. Could add.
+
+Need "emissive warm front headlamp": use emissive. Maybe add a second lamp on cab roof? Not required but nice.
+
+Need "metal" brass bands and side rods: use "metal".
+
+Need "glass" windows: use "glass".
+
+Need "matte" for stone/wood/earth, "metal" for iron/brass/steel, "glass" for windows, "emissive" for lamp and maybe fire? Good.
+
+Need maybe add fire in firebox? Not required. But "emissive" for headlamp only. Could add a firebox door glow? Not necessary.
+
+Need ensure `v.clear` used to carve windows, maybe doorways. Good.
+
+Let's think about the exact geometry and ensure no glaring issues.
+
+Detailed build plan in code:
+
+```
+function build(v) {
+  // Helpers
+  function fillBox(x0,y0,z0,x1,y1,z1,color,mat){ v.box(x0,y0,z0,x1,y1,z1,color,mat); }
+  function horizontalCylinder(cx, cy, z0, z1, radius, color, mat) {
+    for (let z = z0; z <= z1; z++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+        v.box(cx-dx, cy+dy, z, cx+dx, cy+dy, z, color, mat);
+      }
+    }
+  }
+  function cylinderShellSlice(cx, cy, z, radius, color, mat) { ... } // for bands
+  function wheel(x, yc, zc, r, color, mat, hubColor) { ... }
+  function archRoof(cx, z0, z1, radius, yBase, color, mat) { ... }
+  function steamPlume(centerX, centerY, centerZ) { ... }
+  ...
+}
+```
+
+Need ensure helper names not conflict.
+
+Potential issue: For `horizontalCylinder`, using v.box for each dy with a single z. If radius=5 and dy=0, dx=5, box from cx-5 to cx+5 at z. For dy=5, dx=0, box at cx. This creates a circle. But v.box is filled axis-aligned; each row is a line of voxels. Good. It will fill the entire cross-section. Fine.
+
+But if we want a hollow boiler interior? Not necessary; solid is fine. We could clear interior to reduce voxels, but not needed.
+
+Voxel count for boiler: z -4..13 = 18, dy 11, each row width 2dx+1 average ~ maybe 8, so ~18*11*8 ≈ 1584. Fine.
+
+Could add a "smokebox" front at z=13..16:
+- Use horizontalCylinder(0,9,13,16,6,...)? Radius 6 maybe slightly larger. But if we fill a solid cylinder at radius 6, it overlaps boiler. Fine.
+- Front face at z=16? Actually horizontal cylinder from z=13 to 16; the end face at z=16 is the front. We can add a brass ring on the front face: a circle outline in x-y at z=16. But to create a front face, the horizontal cylinder loop fills only x-y cross-sections at each z; the last slice at z=16 is a filled circle. Good. Add a brass circle outline at z=16 maybe.
+- Add smokebox door? Not needed.
+- Add front deflector? Maybe.
+
+We need "brass bands, steam dome, and an emissive warm front headlamp." We'll include.
+
+Let's decide exact body layout:
+- Boiler body: cyan? No, black/charcoal. `horizontalCylinder(0,9,-4,13,5,"#1c1c1f","metal")`. Material metal for iron. Maybe use "matte"? Let's use "metal" for dark iron.
+- Smokebox: `horizontalCylinder(0,9,13,16,6,"#232327","metal")`.
+- Boiler bands at z=10, 6, 2, -2: brass. Use `brassBand(z, radius)`.
+- Boiler front brass ring at z=16: `brassRing(16,6)`.
+- Steam dome: at z=6, y=14? Boiler top at y=14. Use sphere radius 3 at (0,14,6) or cylinder. Let's use `v.cylinder(0,14,6,2,3,"#2a2a2e","metal")` maybe creates vertical cylinder from y=14 to 16. Then `v.sphere(0,16,6,2,"#2a2a2e","metal")` for dome. But vertical cylinder at radius 2, height 3 creates a cylinder in x-z plane; good. Add a brass cap maybe.
+- Sand dome at z=1, y=14, similar smaller.
+- Safety valve: v.cylinder(0,17,6,1,2,"#8a6f2f","metal") maybe.
+- Steam dome should be near front; z=6 okay.
+- Smokestack: at z=10? But steam dome at 6; smokestack near front z=10, base radius 2, top radius 4. Base at y=14, top y=23. Use loop:
+  - for y=14; y<=23; y++:
+    - radius = Math.round(2 + (y-14)*0.25) maybe at y=23 radius=4.25 => 4.
+    - v.cylinder(0,y,10,radius,1,"#252529","metal")
+  - Add a rim at top maybe v.cylinder(0,23,10,5,1,"#252529","metal").
+- Steam plume: starts near y=24, z=10, drift backward. We'll generate clusters.
+
+Need note: vertical cylinder at y=14 with radius 2 creates a disc in x-z at y=14; stacked upward forms a cone. Fine.
+
+Cab:
+- Let's build around z=-6..-13. Body width x=-6..6.
+- Floor: v.box(-6,6,-13,6,6,-6,"#232327","metal") maybe.
+- Left wall: x=-6, y=7..13, z=-13..-6. Right wall x=6 same.
+- Rear wall segments: back z=-13, lower y=7..9, upper y=11..13, glass y=10? Actually let's define rear window y=9..11 maybe. We can build:
+  - lower: v.box(-6,7,-13,6,8,-13,...)
+  - upper: v.box(-6,11,-13,6,13,-13,...)
+  - glass: v.box(-3,9,-13,3,10,-13,"#a8d4e8","glass")
+  - mullions? maybe vertical posts x=-4,4 at window.
+- Side windows:
+  - left window: we can clear a rectangle in side wall: for z=-11..-8, y=9..12? Let's define side wall y=7..13. Window y=9..12, z=-11..-8.
+    - clear each voxel at x=-6, y=9..12, z=-11..-8. Use loop.
+    - set glass at x=-6, y=9..12, z=-11..-8. But if we then set glass box at x=-6 only, that's a 1-thick glass pane. Good.
+    - Add window frame: maybe leave wall around.
+  - right window similarly.
+- Cab roof: arched across x. Use `archRoof(0, -13, -6, 6, 13, "#1f1f23","metal")`. This will fill from y=14 to y=19.
+  - But the roof base at y=13; walls go to y=13. Good.
+- Cab roof ribs: maybe add small boxes along z.
+- Cab front: open? The front z=-6 is open between walls, allowing view of boiler. Could add a front shelf/running board.
+- Cab door: maybe a door on side? not necessary.
+- Handrails: along cab sides, metal.
+
+Need ensure side windows glass are visible from side and top. Good.
+
+Tender:
+- z=-15..-27, x=-7..7.
+- Base/frame: v.box(-8,3,-27,8,3,-15,"#1c1c1f","metal") maybe.
+- Bin walls:
+  - bottom: v.box(-7,4,-27,7,4,-15,"#242428","metal")
+  - left: v.box(-7,5,-27,-7,10,-15,...)
+  - right: v.box(7,5,-27,7,10,-15,...)
+  - back: v.box(-6,5,-27,6,10,-27,...)
+  - front: v.box(-6,5,-15,6,10,-15,...)
+  - Maybe add corner posts: v.box(-7,5,-27,-7,11,-27,...) etc.
+- Coal fill:
+  - base layer: for x=-6..6, y=5..8, z=-26..-16:
+      - if random? fill dark.
+  - But we should ensure coal doesn't fill the front wall at z=-15 (we exclude z=-15 by starting -26..-16). Good.
+  - Add a heap: random spheres at y=9..10. Use v.sphere(x, 9, z, radius, color). But if we fill random spheres within interior, they may protrude above walls? Walls top y=10, so heap at y=9 inside. To show heap above wall? Could let some coal at y=10, but walls at y=10 too. We can have a few voxels at y=10. To make "heaped" maybe we want coal mound rising above the bin walls? Real tender coal often mounds above sides. We can add coal protrusions at y=11 within x=-6..6, z=-26..-16 but not over walls? The bin walls top y=10, so a heap at y=11 would sit above walls, visible. But if we put voxels above walls, they might be floating unless connected to interior coal below. Since we fill interior up to y=9, adding y=10 and y=11 inside x=-6..6 will be supported by interior coal and walls? Actually the interior coal fills up to y=9; adding y=10 and y=11 above interior, but walls at y=10 only at x=±7 and z ends. The coal heap at y=10 above interior is connected to y=9 below, so okay. The heap may stick above the top edge of walls, which is fine visually. But if we fill the entire interior cross-section at y=10 and y=11, it would look like a flat block above walls. Better use random spheres/voxels to make uneven mound. Use loops with random thresholds.
+  - We can fill coal interior:
+    - for x=-6..6, z=-26..-16:
+      - base height = 5..8 maybe. Use v.set for each.
+      - if random < 0.5, add y=9.
+      - if random < 0.2, add y=10.
+      - Maybe add heap spheres at y=9 with radius 2 randomly.
+  - To add texture: random colors from palette.
+  - Need ensure coal color dark, perhaps "#0f0f10", "#161618", "#1f1f22", "#26262a".
+- Tender wheels: 4 wheels at x=±8, z=-19,-24, radius 3, center y=6. But walls at y=5..10, so wheels under base y=4? The tender base at y=3..4, wheels center y=6? Wait wheels should rest on rails y=3. Center y=6 with radius 3 => bottom 3. Good. Build wheels at x=±8, y=6, z=-19,-24. But if base y=3..4 and walls start y=5, there is space for wheels? Wheels at x=±8, walls at x=±7, so wheels outside walls. Good.
+- Tender side rods: maybe not needed.
+- Coupling: v.box(-1,4,-15,1,4,-13,"#5a5a5e","metal")? Wait tender front at z=-15, cab rear at -13. Coupling between z=-14..-15? Actually cab ends at -13, tender front at -15. Gap z=-14. So coupling from z=-15 to -13? Could be a rod at y=4 x=0 connecting. Use v.line(0,4,-15,0,4,-13,...). Good. Add a coupling piston maybe.
+- Tender roof? No.
+
+Chassis:
+- main frame under locomotive: v.box(-8,1,-12,8,3,13,"#18181b","metal") maybe. But this box would fill where wheels and body are; okay.
+- side sills: v.box(-9,3,-10,-9,5,12) and v.box(9,3,-10,9,5,12) maybe.
+- running boards: v.box(-9,5,-4,-9,5,12) and v.box(9,5,-4,9,5,12) maybe along sides.
+- steps: at x=-10 or 10? maybe.
+- front buffer beam: v.box(-7,5,15,7,6,16,"#1c1c1f","metal"). Add buffer posts at x=-5,5, y=5..7, z=15..16, plus red caps v.sphere or box.
+- cowcatcher: build wedge.
+  - Let's create a function for a slice:
+    - for z=15..19:
+      - width = maybe 2*(19-z)+1? At z=19 frontmost, width 1; at z=15, width 9.
+      - height maybe y=3..5.
+      - v.box(-width,3,z,width,5,z,"#1a1a1d","metal")
+    - But this makes a wedge with front at z=19. We need also angled side plates. Add diagonal bars from front top to back bottom? Maybe use v.line:
+      - v.line(-widthBack,5,15, -widthFront,3,19,...)
+    - Simpler: use a set of boxes at increasing z and decreasing width, plus vertical bars.
+  - Let's design:
+    - Main wedge: for z=15 to 19:
+      - let w = 6 - (z-15)*1.5? At z=15 w=6; z=19 w=0.
+      - v.box(-w,3,z,w,5,z,"#1b1b1f","metal")
+    - But at z=19, w=0, only x=0; a thin tip. Good.
+    - Add angled side plates: for z=15..18, set voxels at x=-w-1 and x=w+1 at y=3..5? Actually to make V shape.
+    - Add vertical cowcatcher bars: lines from front tip to back edges.
+  - Since voxel art, a wedge made of boxes looks fine.
+  - Add a "catcher" V: maybe add two diagonal plates using v.line from (0,3,19) to (-6,5,15) and (0,3,19) to (6,5,15). But line at varying x and z with y maybe? v.line(0,3,19, -6,5,15) will interpolate x,y,z. It creates a diagonal line, good. Add color.
+  - Add lower crossbars? Maybe.
+- Front buffer beam should be at z=15..16, y=5..6, x=-7..7. Cowcatcher behind it? Actually cowcatcher is in front of buffer beam. We set wedge z=15..19, buffer beam at z=15..16; overlapping. Could put buffer beam at z=15..16 and wedge at z=16..20. Let's set wedge z=16..20, buffer beam z=14..15. Good.
+- Front deflector maybe behind cowcatcher.
+
+Boiler details:
+- Add steam dome and sand dome.
+- Add brass bands.
+- Add a brass front rim.
+- Add a "smoke deflector" in front? Not necessary.
+- Add a front headlamp with emissive lens.
+
+Steam plume design:
+- We need "billowing 3D plume of white and light-gray steam drifting backward and upward."
+- Use multiple spheres with decreasing size and offset backward/upward. Could do:
+  - clusters at (0,25,10) r=3, (0,27,8) r=4, (0,30,5) r=5, (0,33,1) r=6, (0,36,-4) r=7? But drifting backward means z decreasing. Add random x offsets.
+  - Use colors: "#ffffff", "#f7f7f7", "#eaeaea", "#e0e0e0", "#d8d8d8".
+  - To make 3D, add spheres at different x,z. Use random offsets within radius.
+  - Since Math.random seeded, but we can use a simple pattern.
+  - We must ensure no floating disconnected? Steam can float.
+  - Maybe add a plume of small spheres with varying radii and random offsets. We can loop i from 0..maybe 20, with z decreasing and y increasing.
+- But if we use v.sphere many times, each sphere is filled. Good.
+- Need avoid using too many voxels? Each sphere radius up to 7 gives ~1231 voxels; 10 spheres ~5k, fine.
+
+Need maybe add smoke from smokestack before it drifts: a vertical column of steam at z=10, y=14..23, maybe using spheres. But that could obscure smokestack. Add a little.
+
+Need maybe add "steam plume" also visible from top: 3D clusters at different x. Good.
+
+Rail and ballast details:
+- Ballast: use v.box base at y=0, then random variation. Could also add a second layer y=-1? Not necessary. But "gravel ballast bed at y=0". Use v.box.
+- Sleepers: wooden crossties at y=1. Need maybe sleepers under rails, spanning x=-8..8, z at intervals. Use v.box(-8,1,z,8,1,z,"#5a3d25","matte"). But they are 1 thick in z; if z increments 5, they will be visible.
+- Rails: twin parallel steel rails along Z. Let's make rail cross-section:
+  - Rail foot: y=2, x=-6..-2 and 2..6.
+  - Rail web: y=2..3, x=-5..-3 and 3..5.
+  - Rail head: y=3, x=-5..-3 and 3..5.
+  - Use v.box for each.
+  - Add rail joints maybe at every 10 z with darker metal.
+  - Add fasteners? Could add small dark voxels between sleepers and rails.
+- Track length z=-40..30. Ballast covers x=-20..20.
+- Add some gravel variation: loop over x,z at y=0, set random gray/brown colors. But if we use v.box first, then random sets overwrite. Could do random only. Let's create ballast loop:
+  - for x=-20..20, z=-40..30:
+    - pick color from ["#7a7268","#8a8276","#6f675d","#857d70","#9a9285"] maybe.
+    - v.set(x,0,z, color, "matte")
+  - Then for some random spots add lighter/darker.
+  - This is 41*71=2911 voxels, fine.
+- Sleepers: at z=-40; z<=30; z+=5:
+  - v.box(-8,1,z,8,1,z,"#5a3d25","matte")
+  - maybe random color variation by setting a few.
+- Rails:
+  - for z=-40..30:
+    - v.box(-6,2,z,-2,2,z,"#8a8a8a","metal") // foot
+    - v.box(-5,3,z,-3,3,z,"#8a8a8a","metal") // head
+    - v.box(2,2,z,6,2,z,"#8a8a8a","metal")
+    - v.box(3,3,z,5,3,z,"#8a8a8a","metal")
+  - This creates rail top at y=3, foot at y=2. Web at y=2..3 width x=-5..-3 etc. Good.
+  - Add rail joint plates maybe at z every 12: set x=-6..-2, y=2, z maybe darker.
+  - Add spikes: small dark voxels at y=1 under rails on sleepers? Not necessary.
+
+- Add some "scenery" maybe not required. But to improve top view, track is enough.
+
+Need ensure front camera sees track extending. Good.
+
+Potential issue: The scene might be very large in x/z range; ballast x=-20..20, z=-40..30, within bounds. Fine.
+
+Need maybe add a small "station platform" or "signal"? Not required; avoid clutter.
+
+Let's now think about wheel construction in detail, to ensure spoked red wheels visible.
+
+Wheel helper:
+```
+function wheel(x, yc, zc, r, color, mat, hubColor) {
+  // Outer rim (2 voxels thick)
+  for (let dy = -r; dy <= r; dy++) {
+    let dx = Math.floor(Math.sqrt(r*r - dy*dy));
+    for (let i = 0; i < 2; i++) {
+      let xx = x + i;
+      v.set(xx, yc + dy, zc - dx, color, mat);
+      v.set(xx, yc + dy, zc + dx, color, mat);
+    }
+    // Also maybe inner rim at dx - 1?
+    // For spoke ends, the rim only has outer edge. But to make wheel look solid at rim, add thickness by also setting at zc-dx+1 and zc+dx-1 for y near center? Hmm.
+  }
+  // Hub
+  for (let dy=-2; dy<=2; dy++) {
+    for (let dz=-2; dz<=2; dz++) {
+      let dx = Math.floor(Math.sqrt(2*2 - dy*dy - dz*dz)); // no
+    }
+  }
+  // Better hub as sphere: v.sphere(x, yc, zc, 2, hubColor, mat) and x+1.
+  // Spokes:
+  for (let s=0; s<6; s++) {
+    let a = (s/6)*Math.PI*2;
+    let yEnd = yc + Math.round(r*Math.cos(a));
+    let zEnd = zc + Math.round(r*Math.sin(a));
+    v.line(x, yc, zc, x, yEnd, zEnd, color, mat);
+    v.line(x+1, yc, zc, x+1, yEnd, zEnd, color, mat);
+  }
+  // Hub:
+  v.sphere(x, yc, zc, 2, hubColor, mat);
+  v.sphere(x+1, yc, zc, 2, hubColor, mat);
+  // axle:
+  // add small box at center:
+  v.box(x, yc-1, zc-1, x+1, yc+1, zc+1, hubColor, mat);
+}
+```
+But this wheel has rim only one voxel thick in the y-z plane (outer perimeter). That's fine as a disc. But the spokes lines may not connect well because the rim only has outer perimeter voxels, and lines end at exact rounded rim point; if line ends at a point that wasn't set due to rounding, there could be a gap. To ensure connection, we can set a small cluster at each spoke end: for each spoke endpoint, set voxels at (x, yEnd, zEnd) and maybe around. But the rim already has voxels at all y values with dx. The rounded endpoint (yEnd,zEnd) may not be exactly on the rim due to rounding. We can just set line endpoints as well, which adds voxels. But then the line may extend slightly outside. Fine.
+- We should make rim thicker: set at zc-dx and zc+dx for x and x+1. Also maybe set at zc-dx+1 and zc+dx-1 for y values? We could compute inner radius r-1 and set rim inner as well? Let's build a torus-like rim with thickness 2 in the plane:
+  - For each dy, dxOuter = floor(sqrt(r^2 - dy^2)); dxInner = floor(sqrt((r-2)^2 - dy^2)) maybe; set x from zc-dxOuter to zc-dxInner? But that would fill a thick ring. Good. However if we use v.set only, we can loop z from zc-dxOuter to zc-dxInner and set both? Actually we need both sides: z from zc-dxOuter to zc-dxInner and z from zc+dxInner to zc+dxOuter. For each dy, set at x and x+1. This creates a filled annulus rim with thickness ~2. That may be better.
+  - But then the wheel has a solid rim ring and open interior. Spokes fill interior. Good.
+- Let's implement rim as:
+```
+for (let dy=-r; dy<=r; dy++) {
+  let dOut = Math.floor(Math.sqrt(r*r - dy*dy));
+  let rIn = Math.max(0, r-2);
+  let dIn = Math.floor(Math.sqrt(rIn*rIn - dy*dy));
+  for (let xx=x; xx<=x+1; xx++) {
+    for (let dz = zc-dOut; dz <= zc-dIn; dz++) v.set(xx, yc+dy, dz, color, mat);
+    for (let dz = zc+dIn; dz <= zc+dOut; dz++) v.set(xx, yc+dy, dz, color, mat);
+  }
+}
+```
+But if dIn >= dOut for some dy (near top/bottom), then loop from low to high and other loop maybe overlap. Ensure rIn = r-2. At dy near ±r, dOut=0, dIn maybe 0 or negative? If rIn=3, dy=5 >3 => sqrt(negative). Need clamp: if (Math.abs(dy) <= rIn) compute dIn else dIn = dOut (so no inner ring). Simpler:
+```
+if (Math.abs(dy) <= rIn) {
+  let dIn = Math.floor(Math.sqrt(rIn*rIn - dy*dy));
+  ... set z from zc-dOut to zc-dIn and zc+dIn to zc+dOut
+} else {
+  set outer only
+}
+```
+This creates a rim with thickness 2 near the sides and 1 near top/bottom. Good.
+- Spokes: from near hub to rim. Use v.line. Add line endpoints maybe.
+- Hub: v.sphere radius 2. Add a central axle box.
+- Add wheel backing maybe.
+- To make spokes visible from side, red color.
+
+Need maybe use `v.line` for spokes but line might not be thick enough. Fine.
+
+Need ensure wheel material: use "metal" with red color. Could use "matte" for painted red. The requirement says "spoked red driving wheels"; not specifying material. Use "metal" maybe.
+
+Need maybe add "red" color like "#c1272d" or "#a3202a". Use "#b31b25".
+
+Need side rods: use v.box at x=±10, y=8, z=-3..3. But wheel at x=±9, thickness 2 (x=9,10 for right; x=-10,-9 for left). Side rod at x=±11 maybe outside. Let's define:
+- Left wheel x=-10 (outer) and x=-9 (inner). Right wheel x=9 and x=10.
+- Side rod at x=-11 and x=11, y=8 (center), z=-3..3, color brass #b08a2e, metal. This will be visible outside wheels.
+- Add crank pins at wheel centers? Side rods connect to driving wheels at y=8; but wheel center y=8. The rod should attach at crank pin maybe offset. For simplicity, a rod along z.
+- Connect rods to wheels: add a small box from rod x=11 to wheel x=10? At z maybe 0, y=8. Use v.box(10,8,-1,11,8,1,...). But this would be at same y. Could add.
+- Add piston rod from cylinder at z=10? Let's design cylinder near front:
+  - Under boiler at z=9..12, y=8, x=±6? Actually cylinders are on sides. We can add two cylinders at x=±8, y=8, z=8..11, dark metal. But wheels at x=±10..9. Piston rod from cylinder to front driving wheel (z=3? Wait front driving axle at z=3? Actually front driving axle at z=3 (rearmost? hmm). Let's set driving axles at z=-3 (rear) and z=3 (front). The piston rod should connect from cylinder near z=10 to the front driving wheel at z=3. Add a rod at y=8 from x=±8 to x=±10, z=3? Hmm.
+  - Simplify: add a metal rod at y=8, x=10, z=-3..3 (side rod). Add another rod at y=9 maybe connecting to a crank pin? Not necessary.
+  - Add a "cylinder" box at x=±8, y=7..9, z=8..11, color dark iron, and a piston rod to front wheel? Could use v.line(8,8,10, 10,8,3,...). This line goes through z, x; might look like a connecting rod. But it might pass through boiler? Boiler bottom y=4, so below. Fine.
+- Add "side rods on both sides" for bogie wheels too:
+  - bogie axles z=10,13, wheel x=±10? Actually bogie wheels radius 3, center y=6. Build at x=±10, thickness 2? But body frame to x=±9, bogie wheels maybe outside x=±10. Rod at x=±11, y=6, z=10..13. Good.
+
+Need maybe add front bogie side frame and springs. Could add boxes.
+
+Need maybe add rear tender wheels at x=±8, z=-19,-24. Side rods? Not necessary.
+
+Let's decide exact x widths:
+- Locomotive body x=-7..7.
+- Wheels at x=±9..10 (right), x=-10..-9 (left). So wheels stick out 2 voxels beyond body.
+- Side rods at x=±11.
+- Chassis frame x=-8..8.
+- Tender x=-7..7.
+
+Potential issue: Wheel x positions might exceed bounds? x=11 is within 64. Fine.
+
+Need maybe add a "running board" at y=7 outside wheels? Not necessary.
+
+Now let's think about "full 3D from every side" and "rich silhouettes, color contrast, and layered architectural or organic detail." We should include:
+- Ballast texture.
+- Sleepers.
+- Rails with contrast.
+- Locomotive with multiple colors: black boiler, red wheels, brass bands, dark iron frame, glass windows, white/gray steam, dark coal.
+- Tender side stakes, wheels.
+- Steam plume with varied gray/white.
+- Cab roof arch.
+- Cowcatcher wedge.
+- Buffer beam and red buffers.
+- Handrails and steps.
+- Maybe a small "cinder" or "firebox."
+- Add "rivets" on boiler: small dark voxels along bands? Could add.
+- Add "brass handrails" along boiler sides? Maybe.
+- Add "smoke deflector" in front of cab? Not necessary.
+
+Need maybe add a "firebox door" at rear? Not visible.
+- Add "cab interior" dark; maybe visible through windows.
+- Add "engineer's cab arched roof" with color contrast.
+
+Potential issue: The boiler horizontal cylinder is a filled solid; the front face and side view show a circle. But the top view will show a rectangular body (because extruded cylinder). Good.
+- Need maybe add a "smokebox front" disc with a brass ring and headlamp.
+- Add "steam dome" and "sand dome" on top.
+- Add "brass bands" around boiler.
+- Add "rivets" maybe as small dark voxels on boiler surface. Could add along the boiler length on sides. But if we use horizontalCylinder, the surface outermost x for each y. Rivets could be small boxes on side? Hard. Could add dark spots on the boiler surface at x=±5 or near. Maybe not necessary.
+
+Need maybe add "front headlamp" with emissive warm color. Ensure it's visible from front and top. Use a sphere at (0,16,17) radius 2, but if the smokebox front at z=16 and headlamp at z=17, it protrudes. Add a metal bracket from boiler front to lamp: v.box(-1,15,15,1,17,16,"#2a2a2e","metal"). Then emissive sphere at (0,16,17,2,"#ffcc66","emissive"). Add a brass rim around lens: maybe v.sphere(0,16,17,2,"#ffcc66","emissive") plus v.box(-2,14,16,2,18,16,...)? Hmm. Could add a "bell" on front? Not required.
+
+Need maybe add a "whistle" on smokestack? Could add.
+- Add a "brass handrail" on boiler: v.line(-5,13,12,-5,13,-4,...) maybe, but that would be on side. Use metal.
+
+Need maybe add "coal textured" with random colors and chunks.
+
+Let's write code in a structured way, using helper functions.
+
+Potential pitfalls:
+- Using `Math.random()` inside loops can make scene non-deterministic but it's seeded per spec, fine.
+- Must not exceed 150k voxels. Our estimated count well below.
+- Must ensure all coordinates within bounds. Locomotive x -12..12, y 0..36, z -40..30. All good.
+- Must ensure no `undefined` color; use strings.
+
+Need maybe avoid using `Math.round` on negative etc. Fine.
+- Ensure `Math.sqrt` argument non-negative. In arch roof, for y from yBase+1 to yBase+radius, dy = y - yBase, dx = sqrt(radius^2 - dy^2). Since dy <= radius, okay.
+- In wheel helper, for inner rim compute dIn only if abs(dy) <= rIn.
+- In horizontalCylinder, dy from -radius to radius, sqrt nonnegative.
+- In brassBand, same.
+
+Let's design the code in detail.
+
+Pseudo:
+
+```
+function build(v) {
+  // ---------- helpers ----------
+  function hCyl(cx, cy, z0, z1, radius, color, mat) {
+    for (let z = z0; z <= z1; z++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+        v.box(cx - dx, cy + dy, z, cx + dx, cy + dy, z, color, mat);
+      }
+    }
+  }
+
+  function hCylDisc(cx, cy, z, radius, color, mat) {
+    for (let dy = -radius; dy <= radius; dy++) {
+      let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+      v.box(cx - dx, cy + dy, z, cx + dx, cy + dy, z, color, mat);
+    }
+  }
+
+  function brassBand(cx, cy, z, radius, color) {
+    for (let dy = -radius; dy <= radius; dy++) {
+      let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+      v.set(cx - dx, cy + dy, z, color, "metal");
+      v.set(cx + dx, cy + dy, z, color, "metal");
+      // maybe second thickness
+      if (z + 1 <= ???) { ... }
+    }
+  }
+
+  function brickRing(cx,cy,z,radius,color) {
+    // outline in x-y at z
+    for (let dy=-radius; dy<=radius; dy++) {
+      let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+      v.set(cx-dx, cy+dy, z, color, "metal");
+      v.set(cx+dx, cy+dy, z, color, "metal");
+    }
+  }
+```
+But for brassBand, to make thickness 2 in z, we can call brassRing at z and z+1. We'll define `ringSlice(cx,cy,z,radius,color,mat)` that sets the two x extremes for each dy. But if we only set extremes, the ring is a thin circle. For thickness 2, call twice.
+```
+  function ringSlice(cx, cy, z, radius, color, mat) {
+    for (let dy=-radius; dy<=radius; dy++) {
+      let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+      v.set(cx-dx, cy+dy, z, color, mat);
+      v.set(cx+dx, cy+dy, z, color, mat);
+    }
+  }
+```
+But this ring is only at the extremes; if the boiler is solid, these voxels overwrite the surface. Good.
+- To make a brass band that stands out, maybe also set a ring at radius+1? But then it floats. Could set a ring at radius and also fill the gap between radius and radius+1? Hmm. Flush is fine.
+
+- Wheel:
+```
+  function wheel(x, yc, zc, radius, color, mat, hubColor) {
+    // rim
+    let innerR = Math.max(0, radius - 2);
+    for (let dy = -radius; dy <= radius; dy++) {
+      let dOut = Math.floor(Math.sqrt(radius*radius - dy*dy));
+      for (let xx = x; xx <= x + 1; xx++) {
+        v.set(xx, yc + dy, zc - dOut, color, mat);
+        v.set(xx, yc + dy, zc + dOut, color, mat);
+        if (Math.abs(dy) <= innerR) {
+          let dIn = Math.floor(Math.sqrt(innerR*innerR - dy*dy));
+          for (let dz = zc - dOut + 1; dz <= zc - dIn; dz++) v.set(xx, yc + dy, dz, color, mat);
+          for (let dz = zc + dIn; dz <= zc + dOut - 1; dz++) v.set(xx, yc + dy, dz, color, mat);
+        }
+      }
+    }
+    // spokes
+    for (let s = 0; s < 6; s++) {
+      let a = (s / 6) * Math.PI * 2;
+      let ey = yc + Math.round(radius * Math.cos(a));
+      let ez = zc + Math.round(radius * Math.sin(a));
+      v.line(x, yc, zc, x, ey, ez, color, mat);
+      v.line(x + 1, yc, zc, x + 1, ey, ez, color, mat);
+      v.set(x, ey, ez, color, mat);
+      v.set(x + 1, ey, ez, color, mat);
+    }
+    // hub
+    v.sphere(x, yc, zc, 2, hubColor, mat);
+    v.sphere(x + 1, yc, zc, 2, hubColor, mat);
+    v.box(x, yc - 1, zc - 1, x + 1, yc + 1, zc + 1, hubColor, mat);
+  }
+```
+But the inner rim loop may overwrite some spokes? It sets color, not hub, so fine. The hub spheres overwrite center.
+- Need maybe add wheel backing/axle:
+  - After building wheels, add axles: v.box(x-2,yc-1,zc-1,x+2,yc+1,zc+1,..) maybe.
+  - But for left wheel x=-10, x-2=-12; right wheel x=9, x+2=11. Fine.
+
+- Arch roof:
+```
+  function archRoof(cx, z0, z1, radius, yBase, color, mat) {
+    for (let z = z0; z <= z1; z++) {
+      for (let dy = 1; dy <= radius; dy++) {
+        let dx = Math.floor(Math.sqrt(radius*radius - dy*dy));
+        v.box(cx - dx, yBase + dy, z, cx + dx, yBase + dy, z, color, mat);
+      }
+    }
+  }
+```
+- This fills a half-cylinder above yBase. Good.
+- But the cab walls go to y=13, roof yBase=13; at dy=1, y=14, dx≈5.9 -> fill x -5..5. At dy=6, y=19, dx=0. Good.
+- Add roof ribs: maybe at z positions, add lines? Could add v.box(cx, yBase+1, z, cx+1, yBase+radius, z,...)? Not necessary.
+
+- Steam plume:
+```
+  function steamPlume(x0,y0,z0) {
+    let cols = ["#ffffff","#f7f7f7","#eaeaea","#e2e2e2","#d8d8d8"];
+    // vertical column near stack
+    for (let i=0;i<5;i++) {
+      let r = 1.5 + i*0.2;
+      v.sphere(x0 + (Math.random()-0.5), y0 + i*0.6, z0 - i*0.2, r, cols[i%cols.length], "matte");
+    }
+    // billows drifting backward and upward
+    for (let i=0;i<16;i++) {
+      let t = i/15;
+      let cy = y0 + 2 + t*14 + Math.random()*2;
+      let cz = z0 - 2 - t*18 - Math.random()*2;
+      let cx = x0 + (Math.random()-0.5)*(2+t*6);
+      let r = 2.5 - t*1.0 + Math.random()*0.8;
+      if (r < 1) r = 1;
+      v.sphere(cx, cy, cz, r, cols[Math.floor(Math.random()*cols.length)], "matte");
+    }
+  }
+```
+But v.sphere radius arg maybe expects integer? The API says `v.sphere(cx, cy, cz, radius, color, mat?)`; doesn't specify integer radius. It likely expects number. Coordinates integer grid; radius can be float? It probably floors? To be safe, use integer radius. Since voxel art, radii should be integer. Use Math.max(1, Math.round(...)). For spheres, use integer radius. Let's do that.
+- Spheres with radius 1 are okay.
+- Need maybe add steam particles at lower z.
+- Add a "plume" of white and light gray. Good.
+- Ensure it drifts backward (negative z) and upward.
+
+- Ballast:
+```
+  let grav = ["#7a7268","#8a8276","#6f675d","#857d70","#9a9285","#6a6258"];
+  for (let x=-20;x<=20;x++) for (let z=-40;z<=30;z++) {
+    let c = grav[Math.floor(Math.random()*grav.length)];
+    v.set(x,0,z,c,"matte");
+  }
+  // darker patches
+  for (let i=0;i<200;i++) {
+    let x = -18 + Math.floor(Math.random()*36);
+    let z = -38 + Math.floor(Math.random()*68);
+    v.set(x,0,z,"#5a534a","matte");
+  }
+```
+- This sets ballast y=0.
+
+- Sleepers:
+```
+  for (let z=-40; z<=30; z+=5) {
+    v.box(-8,1,z,8,1,z,"#5a3d25","matte");
+    // wood grain variation
+    for (let x=-8;x<=8;x++) {
+      if (Math.random()<0.3) v.set(x,1,z, Math.random()<0.5 ? "#6a4a30" : "#4a3320", "matte");
+    }
+    // rail seat notches maybe
+  }
+```
+
+- Rails:
+```
+  for (let z=-40;z<=30;z++) {
+    v.box(-6,2,z,-2,2,z,"#8a8a8a","metal");
+    v.box(2,2,z,6,2,z,"#8a8a8a","metal");
+    v.box(-5,3,z,-3,3,z,"#9a9a9a","metal");
+    v.box(3,3,z,5,3,z,"#9a9a9a","metal");
+  }
+  // rail joints
+  for (let z=-38; z<=28; z+=12) {
+    v.box(-6,2,z,-2,2,z,"#5a5a5e","metal");
+    v.box(2,2,z,6,2,z,"#5a5a5e","metal");
+  }
+```
+Need ensure rail foot at y=2 and head at y=3; the web between y=2 and 3 could be filled with box x=-5..-3, y=2..3. Let's add:
+```
+v.box(-5,2,z,-3,3,z,"#7a7a7e","metal");
+v.box(3,2,z,5,3,z,"#7a7a7e","metal");
+```
+But then foot x=-6..-2 at y=2 and web x=-5..-3 y=2..3; rail head x=-5..-3 y=3. Good.
+- Add rail base maybe.
+
+- Chassis:
+```
+v.box(-8,1,-12,8,3,13,"#18181b","metal");
+v.box(-9,3,-10,-9,5,12,"#1b1b1f","metal");
+v.box(9,3,-10,9,5,12,"#1b1b1f","metal");
+```
+- Add side sills maybe at x=-9,9.
+- Add running boards: v.box(-10,5,-3,-10,5,12,...), v.box(10,5,-3,10,5,12,...). But x=10 is wheel thickness. Maybe at y=7? Let's add a "running board" at y=7 on outer side, x=-11..-9 and 9..11, z=-3..12. However wheels at x=-10..-9 and 9..10; a board at x=-11..-9 would overlap wheels. Better add at x=-11 and 11 only. Use v.box(-11,7,-3,-11,7,12,...). Might be hidden by wheels. Not necessary.
+
+- Cowcatcher:
+```
+  // wedge
+  for (let z=16; z<=20; z++) {
+    let w = Math.max(0, Math.round(7 - (z-16)*1.6));
+    if (w < 0) w = 0;
+    v.box(-w,3,z,w,5,z,"#1b1b1f","metal");
+  }
+  // diagonal bars
+  v.line(-6,5,16,-1,3,20,"#232327","metal");
+  v.line(6,5,16,1,3,20,"#232327","metal");
+  v.line(-3,5,16,0,3,20,"#232327","metal");
+  v.line(3,5,16,0,3,20,"#232327","metal");
+  // side plates
+  v.line(-7,5,16,-2,3,20,"#232327","metal");
+  v.line(7,5,16,2,3,20,"#232327","metal");
+  // upper rail
+  v.box(-5,5,16,5,6,17,"#1b1b1f","metal");
+```
+- But at z=20, w maybe 0, only x=0. The wedge tip is at z=20. Good.
+- Could add a "V" by making width shrink and also height drop? Currently all z have y=3..5. The top is flat. We can vary height: at front z=20 only y=3; at back z=16 y=3..5. Use loop:
+```
+for (let z=16; z<=20; z++) {
+  let w = Math.max(0, Math.round(7 - (z-16)*1.6));
+  let h = Math.max(3, Math.round(5 - (z-16)*0.4));
+  v.box(-w,3,z,w,h,z,"#1b1b1f","metal");
+}
+```
+But if h=3 at front, then front tip only y=3. Good.
+- Add a "front buffer beam" separate:
+```
+v.box(-7,5,14,7,6,15,"#1b1b1f","metal");
+```
+- Buffer posts:
+  - left: v.box(-5,5,14,-5,8,15,"#1b1b1f","metal"); cap v.sphere(-5,8,14.5? can't fractional? Use integer center. v.sphere(-5,8,14,1,"#a3202a","metal") maybe.
+  - right similarly.
+- Add a front "smoke deflector"? Not needed.
+
+- Boiler:
+```
+hCyl(0,9,-4,13,5,"#1c1c1f","metal");
+hCyl(0,9,13,16,6,"#232327","metal"); // smokebox
+```
+But the second hCyl overwrites some of the first at overlapping z=13..13? Fine.
+- Brass bands:
+```
+for (let z of [11,7,3,-1]) {
+  ringSlice(0,9,z,5,"#b08a2e","metal");
+  ringSlice(0,9,z+1,5,"#b08a2e","metal");
+}
+// front brass ring
+ringSlice(0,9,16,6,"#b08a2e","metal");
+```
+But the ring at z=16 with radius 6 overwrites the front face of smokebox at z=16 with brass ring. Good.
+- Add rivets along bands? Not necessary.
+
+- Steam dome:
+```
+v.cylinder(0,14,6,2,3,"#2a2a2e","metal");
+v.sphere(0,16,6,2,"#2a2a2e","metal");
+v.cylinder(0,17,6,1,2,"#b08a2e","metal"); // brass cap
+v.cylinder(0,18,6,1,1,"#b08a2e","metal");
+```
+Wait boiler top y=14, dome base at y=14. But if cylinder starts at y=14, it's a disc at y=14, which overlaps boiler top y=14. Fine.
+- Sand dome:
+```
+v.cylinder(0,14,1,2,2,"#2a2a2e","metal");
+v.sphere(0,15,1,2,"#2a2a2e","metal");
+```
+- Safety valve maybe.
+
+- Smokestack:
+```
+for (let y=14;y<=23;y++) {
+  let r = Math.round(2 + (y-14)*0.25);
+  v.cylinder(0,y,10,r,1,"#252529","metal");
+}
+v.cylinder(0,23,10,3,1,"#252529","metal");
+```
+- But boiler front at z=16, smokestack at z=10, inside. Good.
+- Add a "smoke deflector" bar? no.
+
+- Steam plume:
+```
+steamPlume(0,24,10);
+```
+- Ensure the plume doesn't obscure the smokestack from front? It starts above y=24 and drifts back; visible.
+
+- Headlamp:
+```
+v.box(-2,14,16,2,20,16,"#2a2a2e","metal"); // housing on front face
+v.sphere(0,17,17,2,"#ffcc66","emissive");
+v.box(-2,15,17,2,19,17,"#2a2a2e","metal"); // maybe frame
+```
+Wait if we set v.sphere at z=17, it protrudes in front of z=16. Good. But the sphere radius 2 at (0,17,17) overlaps the boiler front at z=16? The sphere extends to z=15, which is inside boiler. Good.
+- Add a brass rim around the lamp: maybe v.sphere(0,17,17,2,"#ffcc66","emissive") plus v.box(-2,15,16,2,19,16,"#b08a2e","metal")? That would be a brass plate on front face. Good.
+- Add a lamp bracket: v.box(-1,14,15,1,15,16,"#2a2a2e","metal").
+
+- Cab:
+```
+// floor
+v.box(-6,6,-13,6,6,-6,"#232327","metal");
+// side walls
+v.box(-6,7,-13,-6,13,-6,"#222226","matte");
+v.box(6,7,-13,6,13,-6,"#222226","matte");
+// rear wall with window
+v.box(-6,7,-13,6,8,-13,"#222226","matte");
+v.box(-6,11,-13,6,13,-13,"#222226","matte");
+v.box(-3,9,-13,3,10,-13,"#a8d4e8","glass");
+// side windows: clear rectangular areas then glass
+for (let z=-11;z<=-8;z++) {
+  for (let y=9;y<=12;y++) {
+    v.clear(-6,y,z);
+    v.clear(6,y,z);
+  }
+}
+v.box(-6,9,-11,-6,12,-8,"#a8d4e8","glass");
+v.box(6,9,-11,6,12,-8,"#a8d4e8","glass");
+// window mullions? maybe add small metal crossbars
+v.box(-6,10,-11,-6,10,-8,"#3a3a3e","metal"); // horizontal bar
+v.box(6,10,-11,6,10,-8,"#3a3a3e","metal");
+// roof
+archRoof(0,-13,-6,6,13,"#1f1f23","metal");
+// roof ribs
+for (let z=-12;z<=-7;z+=2) {
+  v.box(-1,14,z,1,19,z,"#2a2a2e","metal"); // maybe a ridge
+}
+```
+- Wait archRoof radius 6, yBase=13 => y=14..19. At y=14, dx≈5.9 => fill x -5..5. But cab walls at x=-6..6 y=7..13. So roof at y=14 is inset by 1 from wall edge; there is a gap at the edge? The wall top is y=13; roof at y=14 starts at x=-5..5, leaving x=±6 empty. The cab roof overhangs not; maybe we want roof to cover walls. To make a nice arch, we could set yBase=12 so roof starts at y=13 with dx≈5.9, still inset. Or radius 7 and yBase=12, roof starts at y=13 with dx≈6.9, close to 6. But then top at y=19. We can use radius 7, yBase=12: at y=13 dy=1, dx=sqrt(48)=6.92 -> fill x -6..6. At y=19, dx=0. Good. So use archRoof(0,-13,-6,7,12,...). This covers x=±6 at the base. But the roof at y=13 might overwrite wall top? The wall top is y=13; roof at y=13 covers x -6..6, so overwrites top wall row? That's fine; it becomes roof bottom.
+- Actually if we want the roof to sit on top of walls, yBase should be 13, i.e., first roof row y=14. The gap at walls x=±6 is not a big issue, but to avoid gap, we can add a "roof edge" box at y=13 around perimeter:
+```
+v.box(-7,13,-13,7,13,-6,"#1f1f23","metal");
+```
+But that would be a flat edge. Or set roof radius 7, yBase=12 to cover x=±6 at y=13. Let's use radius 7, yBase=12.
+- Then roof top y=19, above cab. Good.
+- The cab walls go to y=13; roof base y=13 covers wall tops. Good.
+- Add roof ribs maybe.
+
+- Cab details:
+  - Add a door? Not necessary.
+  - Add handrails along cab sides: v.line(-7,12,-13,-7,12,-6,...) maybe outside walls. Use metal.
+  - Add a cab step: v.box(-7,5,-10,-8,5,-8,...) etc.
+  - Add a roof vent? no.
+  - Add a lamp on cab roof? Maybe not.
+
+- Tender:
+```
+// frame
+v.box(-8,3,-27,8,4,-15,"#18181b","metal");
+// bin walls
+v.box(-7,5,-27,-7,10,-15,"#242428","metal");
+v.box(7,5,-27,7,10,-15,"#242428","metal");
+v.box(-6,5,-27,6,10,-27,"#242428","metal");
+v.box(-6,5,-15,6,10,-15,"#242428","metal");
+// bottom
+v.box(-7,4,-27,7,4,-15,"#242428","metal");
+// corner posts
+v.box(-7,5,-27,-7,11,-27,"#242428","metal");
+v.box(7,5,-27,7,11,-27,"#242428","metal");
+v.box(-7,5,-15,-7,11,-15,"#242428","metal");
+v.box(7,5,-15,7,11,-15,"#242428","metal");
+// coal
+let coalCols = ["#0f0f10","#161618","#1f1f22","#26262a","#0a0a0b"];
+for (let x=-6;x<=6;x++) {
+  for (let z=-26;z<=-16;z++) {
+    for (let y=5;y<=8;y++) {
+      let c = coalCols[Math.floor(Math.random()*coalCols.length)];
+      v.set(x,y,z,c,"matte");
+    }
+    // heap
+    if (Math.random() < 0.7) {
+      v.set(x,9,z,coalCols[Math.floor(Math.random()*coalCols.length)],"matte");
+    }
+    if (Math.random() < 0.35) {
+      v.set(x,10,z,coalCols[Math.floor(Math.random()*coalCols.length)],"matte");
+    }
+  }
+}
+// add coal chunks (spheres)
+for (let i=0;i<12;i++) {
+  let x = -5 + Math.floor(Math.random()*11);
+  let z = -25 + Math.floor(Math.random()*10);
+  let y = 8 + Math.floor(Math.random()*3);
+  v.sphere(x,y,z,1,coalCols[Math.floor(Math.random()*coalCols.length)],"matte");
+}
+```
+But `v.sphere` with radius 1 adds a small cluster; okay.
+- The heap at y=10 is above the bin walls y=10? Walls top y=10, so heap at y=10 is at same level as wall top. That's fine; it may look flush. To make it heaped above, add some at y=11. But then they'd float above walls if not supported. The coal interior at y=10 supports. We can add a few voxels at y=11 in the middle:
+```
+if (Math.random()<0.2 && y??? ) v.set(x,11,z,...)
+```
+But if at y=11, it's above walls; but connected to y=10 below. Good. Add maybe.
+- However adding random y=11 voxels within interior but not on walls may look like a mound. Fine.
+- Need ensure coal doesn't fill the front wall at z=-15; we loop z=-26..-16, so front wall at z=-15 remains. Good.
+- Need ensure coal doesn't fill left/right walls at x=-7,7; x loop -6..6. Good.
+- Need add a "tender roof" maybe not; open.
+- Add side stakes maybe: v.box(-8,5,-27,-8,11,-27) etc. Could add vertical stakes at corners. Already corner posts.
+- Add tender wheels:
+```
+wheel(-10,6,-19,3,"#7a7a7e","metal","#b08a2e"); // left rear? Actually x=-10, but tender width x=-7..7, wheels outside at x=±8? Let's use x=-8 and 8.
+wheel(-8,6,-19,3,...)
+wheel(7,6,-19,3,...)
+wheel(-8,6,-24,3,...)
+wheel(7,6,-24,3,...)
+```
+But tender wheels should be under the tender, maybe at x=±8. Use x=-8 and x=7 (right wheel x=7, thickness 2 -> x=7,8). Body x=-7..7, so right wheel at x=7..8 overlaps the wall? The right wall at x=7, y=5..10. Wheel x=7..8, y=6, z=-19..-24; wheels outside. Good.
+- Add tender side rods: maybe at x=±9, y=6, z=-19..-24. Use v.box(9,6,-24,9,6,-19,"#b08a2e","metal") and x=-9.
+- Add axle beams: v.box(-9,6,-19,-9,6,-24,..) maybe.
+- Add a coupling rod between locomotive and tender:
+```
+v.line(0,5,-15,0,5,-13,"#5a5a5e","metal");
+```
+But the tender front wall at z=-15, cab rear at -13. Coupling rod from z=-15 to -13. Good.
+- Add a buffer? Maybe tender has a buffer beam at rear? Not required.
+
+- Chassis and frame details:
+```
+// side sills
+v.box(-9,3,-10,-9,5,12,"#1b1b1f","metal");
+v.box(9,3,-10,9,5,12,"#1b1b1f","metal");
+// running boards (step)
+v.box(-10,5,3,-10,5,12,"#1b1b1f","metal");
+v.box(10,5,3,10,5,12,"#1b1b1f","metal");
+```
+But x=10 is wheel plane; running board at x=10 would overlap wheels. Maybe put at y=7, x=11? Let's skip or add a small step at cab.
+- Add a "firebox door" on side? no.
+
+- Side rods for driving wheels:
+```
+v.box(-11,8,-3,-11,8,3,"#b08a2e","metal");
+v.box(11,8,-3,11,8,3,"#b08a2e","metal");
+// connect to wheels
+v.box(-10,8,-2,-10,8,2,"#b08a2e","metal");
+v.box(10,8,-2,10,8,2,"#b08a2e","metal");
+```
+- Add crank pins? Not needed.
+- Add a "piston rod" from cylinder to front driving wheel:
+```
+v.line(-8,8,9,-10,8,3,"#8a8a8e","metal");
+v.line(8,8,9,10,8,3,"#8a8a8e","metal");
+```
+But line will interpolate x,y,z. Good.
+- Add cylinders:
+```
+v.box(-8,7,8,-8,9,11,"#2a2a2e","metal");
+v.box(8,7,8,8,9,11,"#2a2a2e","metal");
+```
+- Add bogie side rods:
+```
+v.box(-11,6,10,-11,6,13,"#b08a2e","metal");
+v.box(11,6,10,11,6,13,"#b08a2e","metal");
+```
+- Add bogie side frames:
+```
+v.box(-10,3,9,-10,6,14,"#1b1b1f","metal");
+v.box(10,3,9,10,6,14,"#1b1b1f","metal");
+```
+But this could conflict with wheels. Fine.
+
+- Front bogie wheels:
+```
+wheel(-10,6,10,3,"#b31b25","metal","#b08a2e");
+wheel(-10,6,13,3,...)
+wheel(9,6,10,3,...)
+wheel(9,6,13,3,...)
+```
+Wait wheel thickness 2: for left wheel x=-10, inner x=-9. For right wheel x=9, inner x=10. Body frame to x=±9, so right wheel at x=9..10 overlaps body at x=9? Body frame x=-8..8; side sills x=±9. So right wheel at x=9..10 is outside side sill x=9; okay. Left wheel x=-10..-9 is outside side sill x=-9. Good.
+- Driving wheels:
+```
+wheel(-10,8,-3,5,"#b31b25","metal","#b08a2e");
+wheel(-10,8,3,5,...)
+wheel(9,8,-3,5,...)
+wheel(9,8,3,5,...)
+```
+- Add axles:
+```
+v.box(-12,8,-4,-8,8,-2,"#5a5a5e","metal"); // left rear axle? maybe
+v.box(-12,8,2,-8,8,4,"#5a5a5e","metal");
+v.box(8,8,-4,12,8,-2,"#5a5a5e","metal");
+v.box(8,8,2,12,8,4,"#5a5a5e","metal");
+```
+But these boxes might be inside wheels; okay.
+- Add wheel bearings? no.
+
+- Add "front bogie wheels connected by side rods" maybe bogie rods at x=±11.
+- Add "side rods on both sides" for driving wheels at x=±11.
+
+Need maybe add "tender wheels" and rods. Good.
+
+- Add "brass handrails":
+  - Along boiler sides: v.line(-6,13,12,-6,13,-3,...) etc. But this would be just a line 1 voxel thick. Add two parallel? Maybe.
+  - Along cab sides: v.line(-7,12,-12,-7,12,-7,...).
+  - Use metal "#b08a2e".
+- Add "engineer's cab" details.
+
+Potential issue: If we fill the boiler with a solid cylinder and then add a smokebox at z=13..16, the front face is a flat circle at z=16. Good.
+
+Potential issue: The horizontal cylinder function uses v.box with a single z and a row in x. That's fine. But the color material "metal" may cause specular? Fine.
+
+Potential issue: "maximum 150,000 voxels". Our loops maybe:
+- Ballast 2911.
+- Sleepers: 15*17=255.
+- Rails: 71*4 boxes ~ each box width 4? Let's count: for each z, boxes: v.box(-6,2,z,-2,2,z) 5 voxels; (2,2,z,6,2,z) 5; (-5,3,z,-3,3,z) 3; (3,3,z,5,3,z) 3; web boxes maybe 2*2*71=284. Total ~2911. Fine.
+- Boiler hCyl: 18 z * per y rows of width up to 11. Average width maybe 8 => 1584.
+- Smokebox hCyl: 4 z * maybe 12 average => ~? small.
+- Cab roof: 8 z * per y row widths maybe average 6 => ~ 8*6*7=336.
+- Coal: 13*11*4=572 plus heap ~300.
+- Wheels: each wheel rim and spokes maybe ~200; 8 wheels ~1600.
+- Steam: ~5000.
+- Other details: maybe 2000.
+Total maybe < 20k. Good.
+
+Need maybe add more detail to meet "detailed". We can add:
+- Boiler rivets: add small dark voxels along sides. But this could be a lot of sets. We can add a few.
+- Brass band thickness and rivets.
+- Cab roof ribs.
+- Tender side stakes.
+- Cowcatcher bars.
+- Handrails.
+- Steps.
+- A "smoke deflector" at front? Not necessary.
+- A "firebox" under cab? Not visible.
+- A "cinder trap"? no.
+
+Let's think about the appearance from front/back/side/top:
+- Front: cowcatcher wedge, buffer beam, boiler front circle, headlamp emissive, steam plume above. Good.
+- Back: cab rear with window, tender rear with coal? Wait from back, the tender is at the back, so we see the tender rear wall and coal heap behind the locomotive. Cab rear maybe hidden behind tender? Actually cab is between boiler and tender; from back, we see tender rear and maybe cab roof above tender? The tender is lower than cab? Cab roof y=19, tender walls y=10, so from back, cab roof visible above tender. Good.
+- Side: boiler, wheels, rods, cab, tender, coal.
+- Top: track, ballast, boiler cylinder, cab roof, tender with coal. Good.
+
+Need ensure the locomotive is not too low/high. Let's check vertical proportions:
+- Rails top y=3.
+- Wheels radius 5 center y=8 => top y=13.
+- Boiler center y=9 radius 5 => top y=14, bottom y=4.
+- Cab floor y=6, walls to y=13, roof to 19.
+- Smokestack y=14..23.
+- Steam plume up to ~36.
+- Tender walls y=5..10, coal to y=11.
+- All good.
+
+Potential issue: The boiler bottom y=4 sits above the chassis (y=1..3). There's a gap of y=4? Actually chassis top y=3, boiler bottom y=4, no gap. Good.
+- Side sills at y=3..5 maybe fill gap.
+
+Need maybe add "dark iron frame" visible under boiler. Use dark metallic boxes.
+
+Potential issue: The cab floor at y=6, but boiler bottom y=4. The cab is behind boiler; there is a gap between boiler bottom and cab floor? The cab floor at y=6, so cab interior below y=6 is open (the chassis). That's okay; a cab is enclosed above y=6. But the requirement says "enclosed engineer's cab". We should enclose from floor to roof. The floor at y=6; okay. The cab interior is enclosed.
+- But the cab walls from y=7..13, floor at y=6. The front of cab is open toward boiler; is that "enclosed"? Usually cab front is open for firebox. We can add a front wall with a door or a partial opening. Could add a front wall at z=-6 with a door opening. But since boiler rear at z=-4, there is a gap z=-5? Actually boiler ends at -4, cab starts at -6; there is a 2-voxel gap. Add a "firebox" at z=-5..-4 maybe connecting. The cab front at z=-6 could be open or have a door. The requirement says enclosed, so add a front wall with a door opening? Let's add a front wall at z=-6, y=7..13, x=-6..6, with a door opening? That would block the view of the boiler from behind, but that's okay. But the cab is at the back of the boiler; a front wall would be between cab and boiler. Real locomotive cabs have an open front or a door. We can add a front wall with a door opening (clear a rectangle) and glass? But "enclosed" implies walls all around. Let's add a front wall with a door opening:
+  - v.box(-6,7,-6,6,13,-6,"#222226","matte")
+  - clear a door at x=-2..2, y=7..12, z=-6? Then add glass? No, door opening. But "enclosed" maybe still.
+  - Alternatively add a small front wall with a door.
+But the boiler rear at z=-4; cab front at z=-6; there's a 2-voxel gap. We can add a firebox/bridge at z=-5..-4. The cab front wall at z=-6 would close the cab. Good.
+- But if we add a front wall, the cab is fully enclosed with windows on sides and back. Good.
+- Add a cab door on one side maybe.
+
+Let's include:
+```
+v.box(-6,7,-6,6,13,-6,"#222226","matte");
+// door opening (carve)
+for (let y=7;y<=12;y++) for (let x=-2;x<=2;x++) v.clear(x,y,-6);
+```
+But if we clear the front wall, the cab interior is visible from the gap, but still "enclosed" except for the door. Real engineer's cab has a door. Good.
+However, the front wall at z=-6, x=-6..6, y=7..13; clearing x=-2..2, y=7..12 leaves a top lintel at y=13 and side jambs. Good.
+- Add a door handle? no.
+- But if the front wall is present, the cab interior is dark and windows show. Good.
+
+Need maybe add a "cab roof" that extends beyond front wall. Good.
+
+Potential issue: The front wall blocks the view from back to boiler, but that's fine.
+
+Let's think about the tender coal. The tender is open; from top we see dark coal with texture. Good. But the coal may be too dark to see. Use a few lighter gray specks. Add variation.
+
+Need maybe add "brass" details on tender: side stakes painted with brass? Or a brass plaque? Could add a "number" on tender? Not necessary.
+
+Need maybe add "steam plume" with 3D shape; ensure it doesn't look like random blobs. We can arrange clusters systematically:
+- Start at y=24,z=10 with small spheres.
+- Then larger spheres at z=8,6,3,0,-3,-6,-9,-12, etc., drifting back.
+- Add x offsets alternating left/right to create a billowy shape.
+- Use colors from white to light gray, maybe outer spheres darker gray.
+- Add "steam" material maybe "matte". Good.
+- Could add some "glass" for translucent steam? The spec says materials: glass semi-transparent water/crystal; steam could be glass? But "white and light-gray steam" probably matte. Use matte.
+
+Need maybe add "smokestack" with flared top and a "brass" rim at top. Good.
+
+Let's think about "cowcatcher & chassis" more:
+- The chassis dark iron frame under the locomotive should be visible. We'll add:
+  - Main frame box x=-8..8, y=1..3, z=-12..13.
+  - Side sills x=-9..-9 and 9..9, y=3..5.
+  - Front buffer beam y=5..6.
+  - Cowcatcher wedge.
+  - Maybe rear "tender drawbar".
+- Add "front buffer beam" at z=14..15.
+- Add buffers (red caps) at ends.
+- Add "coupling hooks"? no.
+
+Need maybe add "metal" side rods connecting the driving wheels "on both sides". We'll do.
+
+Need maybe add "spoked red driving wheels" with visible spokes. Our wheel helper creates rim and spokes. Good.
+
+Let's test wheel helper mentally:
+- radius=5, innerR=3.
+- For dy=-5..5:
+  - dOut = floor(sqrt(25-dy^2)).
+  - Set outer voxels at zc-dOut and zc+dOut for x and x+1.
+  - For inner: if |dy| <=3, dIn=floor(sqrt(9-dy^2)); set z from zc-dOut+1 to zc-dIn (maybe a range) and zc+dIn to zc+dOut-1.
+  - E.g., dy=0: dOut=5, dIn=3; inner loops set z from -4 to -3 and +3 to +4. Outer at ±5. So rim is a ring with thickness 2.
+  - dy=3: dOut=4, dIn=0; inner loops set z from -3 to 0? Wait zc-dOut+1 = zc-4+1 = zc-3, to zc-dIn = zc-0 => z from -3 to 0. And z from zc+0 to zc+4-1=zc+3. So inner loops set a lot, almost filling the wheel at dy=3. That's not a ring; it's a thick filled area. Actually because innerR=3 and dy=3 is the max, dIn=0, so the "inner" loop sets from zc-dOut+1 to zc, effectively a half ring? For dy=3 (near top), the rim should just be the outermost point; our inner loop sets many voxels across the interior, which would fill the wheel there. At dy=0, inner loops set z from -4..-3 and 3..4, leaving the interior open. At dy=3, the disc cross-section is small; setting from -3..0 and 0..3 fills nearly the full width. That's actually okay because the wheel near top is narrow; the "rim" includes the top region. But it might make the wheel look solid near top/bottom. Hmm.
+  - Better approach: use two circles (outer and inner) and only set voxels at outer and inner boundaries, not fill the area between. For a ring of thickness 2, we can set:
+    - outer boundary: zc-dOut and zc+dOut.
+    - inner boundary: zc-dIn and zc+dIn.
+  - This would create a thin ring with a gap between outer and inner boundaries. That's more spoked-like. The rim is two concentric circles. Good.
+  - Let's implement rim as two boundaries:
+```
+for dy:
+  dOut = ...
+  v.set(xx, yc+dy, zc-dOut); v.set(xx, yc+dy, zc+dOut);
+  if (abs(dy) <= innerR) {
+    dIn = ...
+    v.set(xx, yc+dy, zc-dIn); v.set(xx, yc+dy, zc+dIn);
+  }
+```
+  - This gives a ring with an inner and outer boundary. The spokes connect at center to the inner boundary maybe. Good.
+- Spokes: line from center to rim inner boundary or outer? Use line from center to a point on outer rim; it will cross the inner boundary. Fine.
+- Hub: sphere radius 2.
+- This looks spoked.
+- Add wheel face maybe a thin disc? No, keep open.
+- Add a "rim" on the outer side maybe two voxels thick in x (we have x and x+1). Good.
+- Add a "tire" maybe by setting outer boundary at x and x+1.
+
+Let's adjust wheel helper accordingly.
+
+Potential issue: v.line for spokes may create a line that doesn't align with the wheel plane exactly because x fixed. Since x0=x1, it's in y-z plane. Good.
+
+- Add a "crank pin" at wheel center? not necessary.
+
+Now think about the "side rods" connecting driving wheels. If we add v.box at x=±11, y=8, z=-3..3, it's a rod along z. It should be visible outside the wheels. Good.
+- Add "connecting rod" to piston? Could add v.line from x=±8,y=8,z=10 to x=±11,y=8,z=3 (the rod). But the line might pass through the wheel? It's outside? Actually wheel at x=9..10, rod at x=11. So line from x=8 to 11 at y=8, z from 10 to 3 passes through x=9..10 at some z; but z near 3..10. That could visually connect a cylinder to the front wheel and then to the rod. Good.
+
+Need maybe add "piston" and "cylinder" boxes. Good.
+
+Need maybe add "brass handrails" along boiler. Use v.line(-6,12,12,-6,12,-2,...). Since boiler radius 5, side at x=±5? The outer surface at y=9 is x=±5; at y=12, dx=floor(sqrt(25-9))=4; so handrail at x=±6 might float slightly outside the boiler. But it can be a handrail attached with brackets. Use x=±6.
+- Add brackets: small boxes at x=±6, y=11, z=... connecting to boiler.
+
+Need maybe add "steam dome" at z=6 and "sand dome" at z=1. Good.
+
+Need maybe add "brass bands" and "brass front ring".
+
+Need maybe add "metal" rails.
+
+Need maybe add "glass" windows. Use glass material. Good.
+
+Need maybe add "emissive" headlamp. Use emissive material.
+
+Need maybe add "matte" for wood sleepers and ballast. Good.
+
+Need maybe add "metal" for wheels? Could use "metal" for red wheels, but maybe "matte" for painted wheels. Let's use "metal" for red wheels to give metallic sheen. The requirement says "spoked red driving wheels" not material. Fine.
+- Hub brass uses metal.
+- Side rods use metal.
+
+Need maybe add "firebox" under cab? Not required.
+
+Let's think about "top view" silhouette: The track is a rectangle of ballast with rails; the locomotive has a cylindrical boiler (a rectangle in top view), cab roof arch (a rectangle with rounded edges), tender rectangle with coal. The steam plume is a cluster. Good.
+
+Need maybe add "shadow"? No.
+
+Need maybe add "background" like a wooden fence or signal? Not required.
+
+Potential issue: The front camera may view from +z slightly above; the steam plume drifting backward (negative z) will be behind the locomotive, perhaps not visible from front. But from front, the plume above the smokestack is visible. Good.
+- Add a small steam cloud near the smokestack top in front? Could add.
+
+Potential issue: The tender is behind the locomotive; from front, it's hidden behind the locomotive? The locomotive is only ~20 voxels long, tender ~12; from front, tender is behind and lower, might be partially visible behind the cab? The cab is tall (y=19), tender lower (y=10). From a front view, the tender might be hidden by the locomotive. But that's fine; it's still in 3D. The back view shows tender.
+
+Need maybe ensure the locomotive and tender are coupled but not overlapping. Cab rear at z=-13, tender front at z=-15, gap z=-14. Coupling rod connects. Good.
+
+Let's consider adding a "rear tender wheels" and "side rods" maybe visible from side/back. Good.
+
+Potential issue: "open coal tender heaped with dark textured coal." The coal should look heaped. Our random fill with y=9 and 10 and spheres makes a mound. Good.
+
+Need maybe add "coal texture" with random colors and maybe small lighter specks. Use random palette.
+
+Need maybe add "brass" on tender: side stakes painted? Could add a brass band around tender? Or a brass "water tank"? Not required.
+
+Now let's think about the exact code structure and potential syntax issues.
+
+We need output exactly one fenced js code block defining function build(v) { ... } and nothing else outside it. So final answer must be:
+```
+```js
+function build(v) {
+  ...
+}
+```
+```
+No extra text. The instructions say "Reply with exactly one fenced js code block defining function build(v) { ... } and nothing else outside it." So we should provide only that.
+
+Need ensure the code doesn't use any external variables or imports. It can define helper functions inside build. Good.
+
+Let's write the code in full. We need be careful with loops and commas.
+
+We'll structure:
+1. Helpers.
+2. Ballast, sleepers, rails.
+3. Chassis/frame.
+4. Cowcatcher & buffer.
+5. Boiler, bands, domes, smokestack, headlamp.
+6. Cab.
+7. Tender, coal, tender wheels.
+8. Wheels (driving, bogie).
+9. Side rods, cylinders, handrails, details.
+10. Steam plume.
+
+Let's draft the actual code.
+
+```
+function build(v) {
+  // ===== helpers =====
+  function hCyl(cx, cy, z0, z1, radius, color, mat) {
+    for (let z = z0; z <= z1; z++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        let dx = Math.floor(Math.sqrt(radius * radius - dy * dy));
+        v.box(cx - dx, cy + dy, z, cx + dx, cy + dy, z, color, mat);
+      }
+    }
+  }
+
+  function ringSlice(cx, cy, z, radius, color, mat) {
+    for (let dy = -radius; dy <= radius; dy++) {
+      let dx = Math.floor(Math.sqrt(radius * radius - dy * dy));
+      v.set(cx - dx, cy + dy, z, color, mat);
+      v.set(cx + dx, cy + dy, z, color, mat);
+    }
+  }
+
+  function wheel(x, yc, zc, radius, color, mat, hubColor) {
+    let innerR = Math.max(0, radius - 2);
+    for (let dy = -radius; dy <= radius; dy++) {
+      let dOut = Math.floor(Math.sqrt(radius * radius - dy * dy));
+      for (let xx = x; xx <= x + 1; xx++) {
+        v.set(xx, yc + dy, zc - dOut, color, mat);
+        v.set(xx, yc + dy, zc + dOut, color, mat);
+        if (Math.abs(dy) <= innerR) {
+          let dIn = Math.floor(Math.sqrt(innerR * innerR - dy * dy));
+          v.set(xx, yc + dy, zc - dIn, color, mat);
+          v.set(xx, yc + dy, zc + dIn, color, mat);
+        }
+      }
+    }
+    // spokes
+    for (let s = 0; s < 6; s++) {
+      let a = (s / 6) * Math.PI * 2;
+      let ey = yc + Math.round(radius * Math.cos(a));
+      let ez = zc + Math.round(radius * Math.sin(a));
+      v.line(x, yc, zc, x, ey, ez, color, mat);
+      v.line(x + 1, yc, zc, x + 1, ey, ez, color, mat);
+      v.set(x, ey, ez, color, mat);
+      v.set(x + 1, ey, ez, color, mat);
+    }
+    // hub
+    v.sphere(x, yc, zc, 2, hubColor, mat);
+    v.sphere(x + 1, yc, zc, 2, hubColor, mat);
+    v.box(x, yc - 1, zc - 1, x + 1, yc + 1, zc + 1, hubColor, mat);
+  }
+
+  function archRoof(cx, z0, z1, radius, yBase, color, mat) {
+    for (let z = z0; z <= z1; z++) {
+      for (let dy = 1; dy <= radius; dy++) {
+        let dx = Math.floor(Math.sqrt(radius * radius - dy * dy));
+        v.box(cx - dx, yBase + dy, z, cx + dx, yBase + dy, z, color, mat);
+      }
+    }
+  }
+
+  function steamPlume(x0, y0, z0) {
+    let cols = ["#ffffff", "#f7f7f7", "#eaeaea", "#e2e2e2", "#d8d8d8"];
+    // initial column
+    for (let i = 0; i < 4; i++) {
+      v.sphere(x0, y0 + i, z0 - i * 0.2, 1, cols[i % cols.length], "matte");
+    }
+    // billows
+    for (let i = 0; i < 18; i++) {
+      let t = i / 17;
+      let cy = Math.round(y0 + 1 + t * 13 + Math.random() * 2);
+      let cz = Math.round(z0 - 1 - t * 16 - Math.random() * 2);
+      let cx = Math.round(x0 + (Math.random() - 0.5) * (2 + t * 7));
+      let r = Math.max(1, Math.round(2.6 - t * 1.2 + Math.random() * 0.8));
+      v.sphere(cx, cy, cz, r, cols[Math.floor(Math.random() * cols.length)], "matte");
+    }
+  }
+```
+Wait: `v.sphere(x0, y0 + i, z0 - i * 0.2, ...)` uses fractional z (z0 - 0.2). Is that allowed? The coordinates are integer grid. Probably v.sphere takes integer coordinates? It says coordinates integer 3D grid. We should keep all coordinates integer. So no fractional. Use z0 - i maybe or z0 - Math.round(i*0.2). Better avoid fractional. Use z0 - i (drifting back). Similarly Math.round returns integer.
+- `v.sphere(x0, y0 + i, z0 - i, 1, ...)` maybe too much drift but okay.
+- In steamPlume, `cy` and `cz` are Math.round, integer. Good. `cx` integer. Good.
+- For `i` from 0 to 17, cy up to y0+1+13+2 = y0+16. Starting y0 maybe 24, top y=40. Within bounds 128. Good.
+- `cz` down to z0-1-16-2 = z0-19. If z0=10, down to -9. Good.
+- `r` uses Math.round, integer.
+- `cols[...]` maybe undefined if Math.random()*length returns length? Math.random() <1 so floor < length. Good.
+
+Need maybe add a "steam column" near smokestack; but `v.sphere(x0,y0+i,z0-i,1)` at y0=24, z0=10 gives a small sphere every y; okay.
+
+Now ballast:
+```
+  // ===== track =====
+  let gravels = ["#7a7268", "#8a8276", "#6f675d", "#857d70", "#9a9285", "#6a6258"];
+  for (let x = -20; x <= 20; x++) {
+    for (let z = -40; z <= 30; z++) {
+      v.set(x, 0, z, gravels[Math.floor(Math.random() * gravels.length)], "matte");
+    }
+  }
+  for (let i = 0; i < 250; i++) {
+    let x = -18 + Math.floor(Math.random() * 37);
+    let z = -38 + Math.floor(Math.random() * 69);
+    v.set(x, 0, z, "#5a534a", "matte");
+  }
+```
+Need ensure x max: -18+36=18, within 20. z max: -38+68=30, within 30. Good.
+
+Sleepers:
+```
+  for (let z = -40; z <= 30; z += 5) {
+    v.box(-8, 1, z, 8, 1, z, "#5a3d25", "matte");
+    for (let x = -8; x <= 8; x++) {
+      if (Math.random() < 0.35) {
+        v.set(x, 1, z, Math.random() < 0.5 ? "#6a4a30" : "#4a3320", "matte");
+      }
+    }
+  }
+```
+
+Rails:
+```
+  for (let z = -40; z <= 30; z++) {
+    // foot
+    v.box(-6, 2, z, -2, 2, z, "#8a8a8a", "metal");
+    v.box(2, 2, z, 6, 2, z, "#8a8a8a", "metal");
+    // web
+    v.box(-5, 2, z, -3, 3, z, "#7a7a7e", "metal");
+    v.box(3, 2, z, 5, 3, z, "#7a7a7e", "metal");
+    // head
+    v.box(-5, 3, z, -3, 3, z, "#9a9a9a", "metal");
+    v.box(3, 3, z, 5, 3, z, "#9a9a9a", "metal");
+  }
+  for (let z = -38; z <= 28; z += 12) {
+    v.box(-6, 2, z, -2, 2, z, "#5a5a5e", "metal");
+    v.box(2, 2, z, 6, 2, z, "#5a5a5e", "metal");
+  }
+```
+Wait rail web and foot at y=2; head at y=3. The web box x=-5..-3 y=2..3 fills a block; foot x=-6..-2 y=2. The head at y=3 x=-5..-3. Good.
+- But rail web at y=2 and foot at y=2 both set same area? The web x=-5..-3, foot x=-6..-2; overlap okay.
+- Add rail joint plates at z intervals. Good.
+
+Chassis:
+```
+  // ===== chassis & frame =====
+  v.box(-8, 1, -12, 8, 3, 13, "#18181b", "metal");
+  v.box(-9, 3, -10, -9, 5, 12, "#1b1b1f", "metal");
+  v.box(9, 3, -10, 9, 5, 12, "#1b1b1f", "metal");
+  // rear drawbar
+  v.box(-2, 4, -12, 2, 5, -10, "#1b1b1f", "metal");
+```
+Wait the rear drawbar at z=-12..-10 maybe inside cab? It's behind boiler, under cab; okay.
+- Add side sills maybe.
+
+Cowcatcher:
+```
+  // ===== cowcatcher & buffer =====
+  for (let z = 16; z <= 20; z++) {
+    let w = Math.max(0, Math.round(7 - (z - 16) * 1.6));
+    let h = Math.max(3, Math.round(5 - (z - 16) * 0.4));
+    v.box(-w, 3, z, w, h, z, "#1b1b1f", "metal");
+  }
+  v.line(-7, 5, 16, -2, 3, 20, "#232327", "metal");
+  v.line(7, 5, 16, 2, 3, 20, "#232327", "metal");
+  v.line(-3, 5, 16, 0, 3, 20, "#232327", "metal");
+  v.line(3, 5, 16, 0, 3, 20, "#232327", "metal");
+  v.line(-1, 5, 16, 0, 3, 20, "#232327", "metal");
+  v.line(1, 5, 16, 0, 3, 20, "#232327", "metal");
+  // buffer beam
+  v.box(-7, 5, 14, 7, 6, 15, "#1b1b1f", "metal");
+  v.box(-5, 5, 14, -5, 8, 15, "#1b1b1f", "metal");
+  v.box(5, 5, 14, 5, 8, 15, "#1b1b1f", "metal");
+  v.sphere(-5, 8, 14, 1, "#a3202a", "metal");
+  v.sphere(5, 8, 14, 1, "#a3202a", "metal");
+```
+Wait v.sphere at (5,8,14) radius 1; buffer post at x=5, y=5..8, z=14..15. The sphere extends to z=13..15, okay. But the sphere overlaps the buffer beam. Good.
+- Cowcatcher wedge from z=16..20; buffer beam at z=14..15; front tip at z=20. Good.
+- But the wedge at z=16 width 7 (x -7..7), at z=20 width 0. Good.
+- The lines from back to front create a V. Good.
+- Add a "cowcatcher frame" maybe.
+
+Boiler:
+```
+  // ===== boiler =====
+  hCyl(0, 9, -4, 13, 5, "#1c1c1f", "metal");
+  hCyl(0, 9, 13, 16, 6, "#232327", "metal");
+  for (let z of [11, 7, 3, -1]) {
+    ringSlice(0, 9, z, 5, "#b08a2e", "metal");
+    ringSlice(0, 9, z + 1, 5, "#b08a2e", "metal");
+  }
+  ringSlice(0, 9, 16, 6, "#b08a2e", "metal");
+  // rivets along bands? maybe
+```
+Wait `for (let z of [11, 7, 3, -1])` is valid JS. Good.
+- hCyl at z=13..16 radius 6 may overwrite the front face of the first cylinder at z=13? Actually the first cylinder ends at z=13; the second starts at z=13, overlapping. Fine.
+- Brass band at z=-1? That's near rear; good.
+- Add rivets maybe along the boiler surface. Could add small dark voxels along the sides? But we need to compute surface x. For each z, at y=9 (center), x=±5. We can add rivets at x=±5, y=9, z positions maybe every 2. But these voxels would overwrite the boiler surface with dark spots. Good.
+```
+for (let z = -3; z <= 12; z += 2) {
+  v.set(-5, 9, z, "#101012", "metal");
+  v.set(5, 9, z, "#101012", "metal");
+}
+```
+But this might be hidden inside the boiler if the surface at y=9 is x=±5; we set at x=±5, which is the surface. Good.
+- Add rivets on front face maybe.
+- Add a front door? maybe.
+
+Steam dome:
+```
+  v.cylinder(0, 14, 6, 2, 3, "#2a2a2e", "metal");
+  v.sphere(0, 16, 6, 2, "#2a2a2e", "metal");
+  v.cylinder(0, 17, 6, 1, 2, "#b08a2e", "metal");
+  v.cylinder(0, 18, 6, 1, 1, "#b08a2e", "metal");
+```
+Wait v.cylinder(0,14,6,2,3,...) creates a vertical column from y=14 to y=16. The sphere at y=16 radius 2 extends y=14..18, overlapping. Good.
+- `v.cylinder(0,17,6,1,2,...)` creates a small brass disc at y=17, radius 1. But we set it on top of the sphere; maybe a brass cap. Good.
+- `v.cylinder(0,18,6,1,1,...)` creates a tiny brass disc at y=18. Good.
+- But the steam dome should be on the boiler top y=14. Good.
+
+Sand dome:
+```
+  v.cylinder(0, 14, 1, 2, 2, "#2a2a2e", "metal");
+  v.sphere(0, 15, 1, 2, "#2a2a2e", "metal");
+  v.cylinder(0, 16, 1, 1, 1, "#b08a2e", "metal");
+```
+
+Smokestack:
+```
+  for (let y = 14; y <= 23; y++) {
+    let r = Math.round(2 + (y - 14) * 0.25);
+    v.cylinder(0, y, 10, r, 1, "#252529", "metal");
+  }
+  v.cylinder(0, 23, 10, 3, 1, "#252529", "metal");
+  v.cylinder(0, 24, 10, 3, 1, "#b08a2e", "metal");
+```
+Wait adding a brass rim at top y=24. Good.
+- But the smokestack base at y=14 overlaps boiler top. Fine.
+- `v.cylinder(0, 24, 10, 3, 1,...)` is a disc at y=24, radius 3. Good.
+
+Headlamp:
+```
+  v.box(-2, 14, 16, 2, 20, 16, "#2a2a2e", "metal");
+  v.box(-2, 15, 17, 2, 19, 17, "#b08a2e", "metal");
+  v.sphere(0, 17, 17, 2, "#ffcc66", "emissive");
+  v.box(-1, 14, 15, 1, 15, 16, "#2a2a2e", "metal");
+```
+Wait the brass box at z=17 from y=15..19 might be behind the emissive sphere; we want a brass housing around the lens. If we place a box at z=17, it overwrites the sphere at z=17? The sphere at (0,17,17,r=2) has voxels at z=15..19; the box at z=17 will fill a square at z=17, overwriting the sphere at that z. The sphere still exists at other z. The emissive lens would be a cross-section. Maybe better:
+- Place a metal housing at z=17 around the lens, then emissive sphere at z=17 with radius 2. But if we draw housing first, then sphere, the sphere overwrites the housing at z=17. Good.
+- Or draw sphere then a thin brass ring around it.
+Let's do:
+```
+  v.box(-2, 14, 15, 2, 20, 16, "#2a2a2e", "metal"); // housing behind (front face)
+  v.sphere(0, 17, 17, 2, "#ffcc66", "emissive");
+  v.box(-2, 15, 17, -2, 19, 17, "#b08a2e", "metal");
+  v.box(2, 15, 17, 2, 19, 17, "#b08a2e", "metal");
+  v.box(-2, 19, 17, 2, 19, 17, "#b08a2e", "metal");
+  v.box(-2, 15, 17, 2, 15, 17, "#b08a2e", "metal");
+```
+But that may overdraw the sphere. We can simply place a brass ring around the sphere at z=17 using box edges; but the sphere overwrites interior. The ring edges at x=-2 and x=2, y=15..19, z=17 would remain as a square frame around the sphere. Good.
+- Add a brass plate on front face of smokebox: v.box(-3,14,16,3,20,16,"#b08a2e","metal")? This would be a large brass plate. Maybe not.
+- Keep simple: emissive sphere with a metal housing.
+
+Cab:
+```
+  // ===== cab =====
+  v.box(-6, 6, -13, 6, 6, -6, "#232327", "metal"); // floor
+  v.box(-6, 7, -13, -6, 13, -6, "#222226", "matte");
+  v.box(6, 7, -13, 6, 13, -6, "#222226", "matte");
+  // front wall with door opening
+  v.box(-6, 7, -6, 6, 13, -6, "#222226", "matte");
+  for (let y = 7; y <= 12; y++) {
+    for (let x = -2; x <= 2; x++) {
+      v.clear(x, y, -6);
+    }
+  }
+  // rear wall with window
+  v.box(-6, 7, -13, 6, 8, -13, "#222226", "matte");
+  v.box(-6, 11, -13, 6, 13, -13, "#222226", "matte");
+  v.box(-3, 9, -13, 3, 10, -13, "#a8d4e8", "glass");
+  // side windows
+  for (let z = -11; z <= -8; z++) {
+    for (let y = 9; y <= 12; y++) {
+      v.clear(-6, y, z);
+      v.clear(6, y, z);
+    }
+  }
+  v.box(-6, 9, -11, -6, 12, -8, "#a8d4e8", "glass");
+  v.box(6, 9, -11, 6, 12, -8, "#a8d4e8", "glass");
+  // window mullions
+  v.box(-6, 10, -11, -6, 10, -8, "#3a3a3e", "metal");
+  v.box(6, 10, -11, 6, 10, -8, "#3a3a3e", "metal");
+  // roof
+  archRoof(0, -13, -6, 7, 12, "#1f1f23", "metal");
+  for (let z = -12; z <= -7; z += 2) {
+    v.box(-1, 13, z, 1, 18, z, "#2a2a2e", "metal");
+  }
+```
+Wait clearing side windows: We build side walls at x=-6, y=7..13, z=-13..-6. Then clear at x=-6, y=9..12, z=-11..-8. Then set glass. Good.
+- Rear wall: we build lower and upper, leaving y=9..10 open. Then set glass x=-3..3, y=9..10, z=-13. Good.
+- Front wall: build x=-6..6, y=7..13, z=-6. Then clear x=-2..2, y=7..12, leaving a door opening. But the front wall is 1 thick. The door opening is 5 voxels wide and 6 high. Good.
+- Side windows: side wall is 1 thick. Clearing and setting glass. Good.
+- The glass panes at x=-6 and 6 are 1 thick. Good.
+- The roof uses radius 7, yBase=12 => top y=19. At y=13, dx=sqrt(49-1)=6.92 -> 6, so covers x=-6..6. Good.
+- Roof ribs at x=-1..1, y=13..18, z every 2. Good.
+- The cab front wall may block the view of the boiler from behind, but that's fine.
+
+Need maybe add a cab door on side? Not necessary.
+
+Add cab handrails:
+```
+  v.line(-7, 12, -13, -7, 12, -6, "#b08a2e", "metal");
+  v.line(7, 12, -13, 7, 12, -6, "#b08a2e", "metal");
+```
+These are outside walls (x=±7). Good.
+- Add steps:
+```
+  v.box(-7, 5, -10, -8, 5, -8, "#b08a2e", "metal");
+  v.box(7, 5, -10, 8, 5, -8, "#b08a2e", "metal");
+```
+But x=-8 is outside; okay.
+
+Tender:
+```
+  // ===== tender =====
+  v.box(-8, 3, -27, 8, 4, -15, "#18181b", "metal"); // base
+  v.box(-7, 4, -27, 7, 4, -15, "#242428", "metal"); // bottom
+  v.box(-7, 5, -27, -7, 10, -15, "#242428", "metal"); // left
+  v.box(7, 5, -27, 7, 10, -15, "#242428", "metal"); // right
+  v.box(-6, 5, -27, 6, 10, -27, "#242428", "metal"); // back
+  v.box(-6, 5, -15, 6, 10, -15, "#242428", "metal"); // front
+  // corner posts
+  v.box(-7, 5, -27, -7, 11, -27, "#242428", "metal");
+  v.box(7, 5, -27, 7, 11, -27, "#242428", "metal");
+  v.box(-7, 5, -15, -7, 11, -15, "#242428", "metal");
+  v.box(7, 5, -15, 7, 11, -15, "#242428", "metal");
+  // side stakes
+  for (let z = -25; z <= -17; z += 2) {
+    v.box(-7, 11, z, -7, 11, z, "#242428", "metal");
+    v.box(7, 11, z, 7, 11, z, "#242428", "metal");
+  }
+```
+Wait side stakes at y=11, x=±7. Good.
+- Coal:
+```
+  let coalCols = ["#0f0f10", "#161618", "#1f1f22", "#26262a", "#0a0a0b"];
+  for (let x = -6; x <= 6; x++) {
+    for (let z = -26; z <= -16; z++) {
+      for (let y = 5; y <= 8; y++) {
+        v.set(x, y, z, coalCols[Math.floor(Math.random() * coalCols.length)], "matte");
+      }
+      if (Math.random() < 0.7) {
+        v.set(x, 9, z, coalCols[Math.floor(Math.random() * coalCols.length)], "matte");
+      }
+      if (Math.random() < 0.35) {
+        v.set(x, 10, z, coalCols[Math.floor(Math.random() * coalCols.length)], "matte");
+      }
+      if (Math.random() < 0.15) {
+        v.set(x, 11, z, coalCols[Math.floor(Math.random() * coalCols.length)], "matte");
+      }
+    }
+  }
+  for (let i = 0; i < 14; i++) {
+    let x = -5 + Math.floor(Math.random() * 11);
+    let z = -25 + Math.floor(Math.random() * 10);
+    let y = 8 + Math.floor(Math.random() * 3);
+    v.sphere(x, y, z, 1, coalCols[Math.floor(Math.random() * coalCols.length)], "matte");
+  }
+```
+- The coal heap at y=11 may be above walls (y=10) but supported by interior. Good.
+- Need maybe add a small "coal dust" on tender floor? not needed.
+
+- Tender wheels:
+```
+  wheel(-8, 6, -19, 3, "#7a7a7e", "metal", "#b08a2e");
+  wheel(-8, 6, -24, 3, "#7a7a7e", "metal", "#b08a2e");
+  wheel(7, 6, -19, 3, "#7a7a7e", "metal", "#b08a2e");
+  wheel(7, 6, -24, 3, "#7a7a7e", "metal", "#b08a2e");
+```
+Wait wheel thickness 2: left wheel at x=-8 and -7? But the left wall is at x=-7, so wheel at x=-8 and -7; the inner x=-7 overlaps the wall. That's okay; wheel attached to wall. Right wheel at x=7 and 8; inner x=7 overlaps right wall. Good.
+- But left wheel at x=-8..-7; right at x=7..8. The tender body x=-7..7; wheels protrude 1 voxel to x=-8 and +8. Good.
+- Add tender side rods:
+```
+  v.box(-9, 6, -24, -9, 6, -19, "#b08a2e", "metal");
+  v.box(9, 6, -24, 9, 6, -19, "#b08a2e", "metal");
+```
+But x=±9 is outside walls, good.
+- Add tender axles:
+```
+  v.box(-10, 6, -20, -8, 6, -18, "#5a5a5e", "metal");
+  v.box(-10, 6, -25, -8, 6, -23, "#5a5a5e", "metal");
+  v.box(8, 6, -20, 10, 6, -18, "#5a5a5e", "metal");
+  v.box(8, 6, -25, 10, 6, -23, "#5a5a5e", "metal");
+```
+- Add coupling between locomotive and tender:
+```
+  v.line(0, 5, -15, 0, 5, -13, "#5a5a5e", "metal");
+  v.box(-2, 4, -15, 2, 5, -15, "#5a5a5e", "metal");
+```
+Wait the tender front wall is at z=-15, cab rear at z=-13. A line from (0,5,-15) to (0,5,-13) goes through z=-14; good.
+- Add a "drawbar" maybe.
+
+Wheels:
+```
+  // ===== driving wheels =====
+  wheel(-10, 8, -3, 5, "#b31b25", "metal", "#b08a2e");
+  wheel(-10, 8, 3, 5, "#b31b25", "metal", "#b08a2e");
+  wheel(9, 8, -3, 5, "#b31b25", "metal", "#b08a2e");
+  wheel(9, 8, 3, 5, "#b31b25", "metal", "#b08a2e");
+```
+Wait left wheel x=-10 and -9; right wheel x=9 and 10. Good.
+- Add axles for driving wheels:
+```
+  v.box(-12, 8, -4, -8, 8, -2, "#5a5a5e", "metal");
+  v.box(-12, 8, 2, -8, 8, 4, "#5a5a5e", "metal");
+  v.box(8, 8, -4, 12, 8, -2, "#5a5a5e", "metal");
+  v.box(8, 8, 2, 12, 8, 4, "#5a5a5e", "metal");
+```
+- Add side rods:
+```
+  v.box(-11, 8, -3, -11, 8, 3, "#b08a2e", "metal");
+  v.box(11, 8, -3, 11, 8, 3, "#b08a2e", "metal");
+  v.box(-10, 8, -2, -10, 8, 2, "#b08a2e", "metal");
+  v.box(10, 8, -2, 10, 8, 2, "#b08a2e", "metal");
+```
+- Add cylinders and piston rods:
+```
+  v.box(-8, 7, 8, -8, 9, 11, "#2a2a2e", "metal");
+  v.box(8, 7, 8, 8, 9, 11, "#2a2a2e", "metal");
+  v.line(-8, 8, 9, -10, 8, 3, "#8a8a8e", "metal");
+  v.line(8, 8, 9, 10, 8, 3, "#8a8a8e", "metal");
+```
+Wait the cylinder at x=-8, y=7..9, z=8..11; side sill at x=-9..-9, y=3..5; no conflict. The piston rod line from (-8,8,9) to (-10,8,3) passes through x=-9 at z maybe? It may intersect the wheel at x=-9, but that's okay. The piston rod should connect to the front driving wheel at z=3? Actually front driving axle at z=3? Wait driving axles at z=-3 and z=3; front driving wheel is at z=3. Piston rod from cylinder at z=9 to wheel at z=3. Good.
+- Add bogie wheels:
+```
+  wheel(-10, 6, 10, 3, "#b31b25", "metal", "#b08a2e");
+  wheel(-10, 6, 13, 3, "#b31b25", "metal", "#b08a2e");
+  wheel(9, 6, 10, 3, "#b31b25", "metal", "#b08a2e");
+  wheel(9, 6, 13, 3, "#b31b25", "metal", "#b08a2e");
+```
+- Add bogie side frames and rods:
+```
+  v.box(-10, 3, 9, -10, 6, 14, "#1b1b1f", "metal");
+  v.box(10, 3, 9, 10, 6, 14, "#1b1b1f", "metal");
+  v.box(-11, 6, 10, -11, 6, 13, "#b08a2e", "metal");
+  v.box(11, 6, 10, 11, 6, 13, "#b08a2e", "metal");
+```
+- Add bogie springs maybe:
+```
+  v.box(-9, 4, 11, -9, 5, 12, "#5a5a5e", "metal");
+  v.box(9, 4, 11, 9, 5, 12, "#5a5a5e", "metal");
+```
+
+- Add handrails:
+```
+  v.line(-6, 12, 12, -6, 12, -2, "#b08a2e", "metal");
+  v.line(6, 12, 12, 6, 12, -2, "#b08a2e", "metal");
+  v.line(-6, 12, -2, -6, 13, -4, "#b08a2e", "metal");
+  v.line(6, 12, -2, 6, 13, -4, "#b08a2e", "metal");
+```
+Wait these might intersect boiler? The boiler radius 5 at y=12 has dx=4, so x=±6 is outside; good.
+- Add brackets:
+```
+  v.box(-6, 11, 10, -6, 12, 10, "#b08a2e", "metal");
+  v.box(6, 11, 10, 6, 12, 10, "#b08a2e", "metal");
+```
+
+- Add a "running board" maybe:
+```
+  v.box(-11, 7, -3, -11, 7, 12, "#1b1b1f", "metal");
+  v.box(11, 7, -3, 11, 7, 12, "#1b1b1f", "metal");
+```
+But this is outside wheels; might be hidden. Not necessary.
+
+- Add a "front deflector" maybe not.
+
+Steam plume:
+```
+  steamPlume(0, 24, 10);
+```
+But the plume may start at y=24, while smokestack top is at y=24 with brass rim. Good.
+
+Need maybe add a "smokestack cap" with a small "whistle" on top? Not required.
+
+Potential issue: The steam plume may be too sparse or too random. We could add a more structured plume with several clusters. Let's design a better steamPlume:
+```
+function steamPlume(x0,y0,z0) {
+  let cols = ["#ffffff","#f7f7f7","#eaeaea","#e2e2e2","#d8d8d8"];
+  let offsets = [
+    [0,0,0,2],
+    [1,1,-1,3],
+    [-1,2,-2,3],
+    [0,4,-4,4],
+    [2,5,-6,4],
+    [-2,6,-7,5],
+    [0,8,-9,5],
+    [1,10,-11,5],
+    [-1,11,-13,6],
+    [0,13,-15,6],
+    [1,15,-17,6],
+    [-1,16,-18,5],
+    [0,18,-19,5],
+    [1,19,-20,4],
+    [-1,20,-21,3],
+  ];
+  for (let i=0;i<offsets.length;i++) {
+    let o = offsets[i];
+    let c = cols[i%cols.length];
+    v.sphere(x0+o[0], y0+o[1], z0+o[2], o[3], c, "matte");
+    // add a smaller inner sphere for variation
+    if (i%2===0) {
+      v.sphere(x0+o[0], y0+o[1]+1, z0+o[2]-1, Math.max(1,o[3]-1), "#ffffff","matte");
+    }
+  }
+}
+```
+But this is more predictable and may look like a nice plume. Need ensure offsets don't go out of bounds: y0=24, max offset 20 => y=44, within 128. z0=10, min z offset -21 => z=-11. Good. x offsets -1..1. Good.
+- The plume drifts backward (negative z) and upward (positive y). Good.
+- We can also add some random small spheres.
+Let's use this.
+
+Need maybe add "steam" near the smokestack mouth: small sphere at y=24,z=10. Good.
+
+Potential issue: The plume spheres may overlap each other heavily, making a solid cloud. That's fine.
+- Use colors from white to light gray.
+
+Let's think about "3D plume" and top view: The plume is a series of spheres arranged along a backward-upward path. Top view shows a trail. Good.
+
+Need maybe add a "smoke" column at the smokestack before it drifts. The structured offsets include z0 at first, then decreasing z; maybe enough.
+
+Now let's check if any coordinates exceed bounds:
+- x: ballast -20..20, wheels to -12? side rods ±11, no problem. Max x maybe 11 or 12, within 64.
+- z: track -40..30, cowcatcher to 20, tender rear -27, plume to -11. Within [-64,64].
+- y: plume up to 44, within 128. Ground 0. Within [-32,128].
+- Fine.
+
+Need maybe ensure no negative y. Ballast y=0. Good.
+
+Potential issue: `v.box(-8, 1, -12, 8, 3, 13, ...)` chassis overlaps with track? It sits on sleepers (y=1) and rails (y=2..3). Good.
+
+Potential issue: The chassis may be hidden by wheels. Fine.
+
+Need maybe add a "coal tender" with an open top. Our bin walls top y=10, coal heap to y=11. The top is open. Good.
+
+Need maybe add "coal texture" with random colors; we do.
+
+Need maybe add "textured" ballast and wood. Good.
+
+Need maybe add "brass bands" and "brass fittings" on boiler. We have bands, dome caps, handrails, buffer caps. Good.
+
+Need maybe add "steam dome" and "smokestack". Good.
+
+Need maybe add "smokestack flared" with varying radius. Good.
+
+Need maybe add "front headlamp emissive". Good.
+
+Need maybe add "front buffer beam". Good.
+
+Need maybe add "dark iron frame". Good.
+
+Potential issue: The front buffer beam is at z=14..15, but the boiler front is at z=16..? Actually smokebox extends from z=13 to 16; the front face at z=16. The buffer beam at z=14..15 is behind the smokebox, but the cowcatcher is at z=16..20. So the buffer beam is between the boiler and cowcatcher, overlapping the smokebox? Smokebox z=13..16, buffer beam z=14..15 (inside smokebox x range). It would be inside the boiler volume (since smokebox radius 6 spans x -6..6, y 3..15). The buffer beam at y=5..6, x=-7..7, z=14..15 is partly inside the smokebox (x=-6..6) and outside (x=-7..-7 and 7..7). This may not be visible and could be hidden. Better move the buffer beam forward to z=16..17, ahead of the smokebox and behind cowcatcher? But cowcatcher starts at z=16. We can move cowcatcher to z=18..22, buffer beam to z=16..17. Let's adjust front positions:
+- Smokebox front z=16.
+- Buffer beam z=16..17 maybe overlapping smokebox front. We want buffer beam in front of smokebox. Let's set smokebox z=12..15, boiler body -4..12, smokebox radius 6, front face z=15. Then buffer beam z=15..16, cowcatcher z=17..21. Headlamp at z=16 (front face of smokebox) or z=16.
+- But boiler body hCyl from z=-4..12, smokebox hCyl z=12..15. Then front face at z=15. Good.
+- Smokestack at z=9 (inside smokebox). Steam dome at z=5. Good.
+- Drive wheels at z=-3,3; front bogie at z=10,13? But bogie at z=10 and 13 would extend beyond smokebox front at z=15? z=13 is just inside. Front bogie should be near the front under smokebox; z=10 and 13 okay. The cowcatcher at z=17..21, buffer beam 15..16. Good.
+- Piston rod from z=9 to z=3; okay.
+- Headlamp at z=16 (front), housing at z=15..16? Let's set housing at z=15..16, lens at z=16. Good.
+- Cowcatcher wedge z=17..21; buffer beam z=15..16.
+- Front bogie at z=10 and 13; the frontmost bogie at z=13 is 2 voxels behind buffer beam. Good.
+
+Let's adjust:
+- Boiler body hCyl(0,9,-4,12,5,...)
+- Smokebox hCyl(0,9,12,15,6,...)
+- Brass bands at z=10,6,2,-2 maybe.
+- Front brass ring at z=15.
+- Steam dome z=5, sand dome z=0.
+- Smokestack z=9.
+- Headlamp at z=16.
+- Buffer beam z=15..16.
+- Cowcatcher z=17..21.
+- Front bogie z=10,13.
+- Piston rod to front drive wheel z=3.
+- Track front z=30.
+
+Need also maybe add a "smokebox door" or "front plate" at z=15 with rivets. The front face is a flat circle from hCyl. Good.
+
+Let's update front positions in code.
+
+Need maybe add a "front buffer beam" in front of smokebox; but smokebox front at z=15, buffer beam at z=15..16 overlaps the front face? Actually the smokebox is a solid cylinder radius 6 from z=12..15; at z=15 it has a flat face. The buffer beam at z=15..16 extends beyond the face at z=15, so it's in front of the smokebox, good. The beam at x=-7..7, y=5..6 is below the smokebox front circle? The smokebox front face at z=15 is a circle radius 6 centered y=9, so at y=5..6 the front face has x range floor(sqrt(36 - (y-9)^2)):
+- y=5: diff -4, dx=floor(sqrt(36-16)=4.47)=4 => x -4..4.
+- y=6: diff -3, dx=floor(sqrt(36-9)=5.19)=5 => x -5..5.
+So the buffer beam at x=-7..7, y=5..6 is wider than the front face at those y; the ends extend beyond. Good.
+- The cowcatcher starts at z=17, behind buffer beam. Good.
+- Headlamp at z=16, in front of smokebox.
+
+Let's recalc headlamp:
+- Housing: v.box(-2,14,15,

@@ -1,0 +1,2154 @@
+We need to produce a single fenced js code block defining function build(v) { ... } only. Need to design a detailed 3D alpine snow chalet diorama in voxel art using API. Need no imports, no DOM. Must ensure within max 150k voxels, bounds.
+
+We need think carefully, write code with helper functions inside build. Need maybe deterministic random. Need all sides.
+
+Let's design.
+
+Coordinate: x, z ∈ [-64,64], y ∈ [-32,128]. Ground y=0. Front camera +z. We'll build around origin, maybe footprint x -12..12, z -10..12. Need stone foundation, steps, firewood. Two-story timber & stone chalet: dark timber log framing, cream walls, carved upper balcony with railing on front facade (+z), glowing windows and doorway. Steep A-frame/gabled dark-shingle roof with overhanging eaves, drifted snow and icicles. Chimney tall stone through roof slope, curling light-gray smoke. Snow-dusted pines flanking.
+
+Need voxel builder methods. Need avoid too many? Fine.
+
+Let's plan dimensions:
+
+Chalet body maybe x -10..10, z -8..8, y 1..12? Two stories: first floor y 1..6, second y 7..12? Let's define.
+
+Ground snow: a rounded patch at y=0 maybe x -30..30, z -30..30 with some bumps. But need not overdo. Stone foundation stepped: maybe base y=0? Ground y=0 is snow. Foundation stone from y=0..2? Let's set foundation y=1..3, stepped stone. Body walls above.
+
+Potential issue front camera +z, so front facade at z positive. Need steps at +z.
+
+Chalet:
+- Foundation: x -12..12, z -10..10, y 0..2 stone dark gray. Maybe stepped: outer ring y 0..2, inner y 3..3? Let's do.
+- Main body walls: x -10..10, z -8..8, y 3..14? But roof starts.
+
+Two stories: y 3..9 first, y 10..15 second? Roof eaves at y 16 maybe. Need high enough.
+
+Let's choose:
+- Body x -9..9, z -7..7.
+- Foundation stone x -11..11, z -9..9, y 0..2.
+- Wall layers y 3..15 (13 high). Ground floor y 3..8 (6), upper y 9..15 (7). Roof base at y 16.
+- Timber framing: dark log beams at corners, window surrounds, horizontal beams.
+- Walls cream. Upper balcony front: carve upper floor front wall z=7? Actually front facade z positive. Carve balcony opening in upper floor front, with railing and posts. Maybe balcony on upper floor front, y 10..12, opening x -4..4, z=7? Carve out interior? Need hollow interior? We can just have walls and windows; no need hollow but "carved upper wooden balcony with railing". We can carve an opening in front wall on upper floor, add deck extending +z, railings. Interior can be dark empty? If we carve opening in wall, the wall box is solid, so behind it would be solid cream; but since camera outside, opening shows solid interior. Better create interior hollow? We can make upper story hollowBox for walls, then fill some interior? Or carve interior using clear boxes to create room depth? But voxel count not too high. HollowBox for entire chalet gives interior cavity. Then floor? Let's consider.
+
+Simplest: build solid walls, carve window/door holes, fill with emissive glass. Carve balcony opening. Add balcony. That's fine.
+
+Need full 3D from back/side/top. Add windows on all sides, chimney, pines around.
+
+Roof: steep gabled A-frame with overhang. Need shape. Let's design gable roof oriented along x? Typical chalet: ridge line along x? If front facade +z faces a gable? Alpine chalet often long side with gable roof, ridge along x (perpendicular to front z), so front facade is gable end? But balcony on front facade under gable. A steeply pitched roof over front. If ridge along x, then roof slopes in z direction; front facade at z=+7 sees the triangular gable end. That works with balcony under front? Wait front facade +z is the gable end, which is triangular. The upper balcony could be at gable end. Alternatively ridge along z means front facade sees long slope with overhang, roof covers front. Steep A-frame / gabled; likely ridge along x so front is gable. But requirement "carved upper wooden balcony ... on front (+z) facade", "steeply pitched snowy roof ... wide overhanging eaves". Could be either.
+
+Let's design ridge along x, front gable at +z. Chalet body x -9..9, z -7..7. Roof slopes from ridge at z=0 up? Actually ridge along x at z=0, y=22. Eaves at z=-10 and z=+10, y=15, overhang beyond walls z=-7..7 by 3 each. That gives front eave overhang at z=+10, nice. Front gable wall from y=16 up to y=22. Roof thickness 2 maybe. Snow blanket thick on top with icicles along eaves at z=+10 and -10. Chimney through slope perhaps on one side z positive slope, x=6? Rising from roof into smoke.
+
+Roof shape: for each x in -11..11, slope in z: y = ridgeY - slope*|z|. With steep slope maybe 1.2? For integer voxels, we can make layers: at z=0 y 22? At z=+10 y=14. Slope 0.8. Let's choose ridge y=23 at z=0, eave y=14 at z=±10: drop 9 over 10. That's steep enough ~42°.
+
+Build roof as solid slabs? Need "dark-shingle roof". We can generate shingle texture with color variation and material. Build two slopes as extruded triangular prisms with thickness. Could fill box segments by z for each x. Need snow on top: white voxels at top surface of roof and along eave ledges. Also eaves overhang under roof? We can build roof underside? Simpler.
+
+For each x -11..11:
+- For z from -10 to -1 maybe compute top y; fill from topY down to baseY+1? Let's define roof underside y=15? Wall top at y=15? Wait upper walls go y 3..15; roof eave at y=15. Under eaves, we need gap? Let's set wall top y=15, roof eave y=14? Overhang with eaves at y=14 and ridge y=23. But roof needs sit on walls. Let's set:
+  - Body walls y 3..15.
+  - Roof lower edge/base at y=14 (slightly overlapping wall top).
+  - Ridge at y=24.
+  - Eaves at |z|=11, base y=14.
+  - Wall x -9..9, z -7..7. Roof x -11..11 overhang.
+  - For each x, each z: topY = 24 - floor(0.85 * |z|)? At z=11 topY=24-9=15? That's too low. Let's choose slope 0.9 * |z|: at z=11 y=24-9.9=14.1, floor 14. At z=7 y=24-6.3=17.7. But wall top 15, so at z=7 roof at 17, leaving gap? Actually wall at z=7 top y=15, roof underside could be 14, need support. Let's define roof thickness from underside y=15 (at eave) up to top surface = 15 + 2 + slope? Hmm.
+
+Better approach: Build roof as two slanted thick plates. For each z, define roofY = round(ridge - |z| * slope). Fill voxels from undersideY to roofY for x range. Underside maybe a constant y=15 inside walls, but slanted plate underside at eave y=14? Let's make roof a solid sloping slab of thickness ~2 above a base line y=15. So for each z, fill y from 15 to roofY, where roofY at z=0 = 24, at z=11 = 15. This makes overhang eave at y=15 at z=±11, but eave edge is only 1 voxel thick at z=11? Actually fill y=15 only at z=11, 15..16 at z=10 etc. Roof underside is flat y=15, which means walls top 15, roof sits above; at eave overhang there is no overhang under side because y=15 same as wall top. But roof extends to z=±11, so at z=8..11 it overhangs beyond wall z=7 with underside y=15, giving overhang. Fine.
+
+But wall height 3..15 = 13 high; roof eave y=15 is at wall top. Good.
+
+Roof ridge at z=0 y=24. That is 9 above wall top, steep. Need snow on top: fill voxels at roofY maybe plus 1? We can make roof slab colored dark shingles, then a snow blanket on top layer y=roofY+1 in irregular thickness. But max y=128 fine. Need ensure under roof maybe not solid? We don't care.
+
+Roof x range -11..11; add ridge beam maybe.
+
+We need "wide overhanging eaves blanketed in thick drifted white snow and subtle icicles along eaves". So eave edge at z=±11, y=15: add snow ledge thicker y=16..17 along z=±10..11 and x -11..11. Also roof snow: top surface plus random drifts. Icicles: hanging down from eave y=15 to y=12 at some x/z positions around front and back. Light blue or white glass? Could use "#e8f4ff" glass. Need subtle.
+
+Chimney: tall stone chimney rising through roof slope. Place at x=6, z=2 on front slope maybe. Chimney base y=15? Actually needs pass through roof: chimney from y=12 to y=30 maybe. Build stone box x 5..7, z 1..3. Carve where roof intersects? Since roof solid, chimney would be inside roof; if chimney built after roof, it overrides some roof voxels with stone, rising through slope. Chimney top y=30. Add cap. Smoke: curling trail of light-gray smoke voxels above, maybe y 31..45, drifting in one direction with spiral. Use light gray matte. Need ensure within bounds.
+
+Pines: snow-dusted evergreen pine trees flanking chalet. Place maybe at (-18, 0, 4), (18, 0, 2), (-16,0,-10), (15,0,-9), maybe front/side. Need full 3D. Build trunk, layered green cones with snow dust on tops. Use spheres or custom cone. Use v.cylinder for trunk, maybe v.sphere for leaves? Could build cone with boxes or spheres. Better custom pine: for each layer radius decreasing, fill box or cylinder, color green, then snow on upper surfaces. Need side/back/top detail. Use cylinder for foliage layers (vertical cylinder radius), color dark green, with snow caps. Or use sphere for foliage and carve? We can use v.cylinder and v.sphere. Need avoid hollow? Fine.
+
+Let's write helper functions inside build:
+- set? Use v.set.
+- box etc.
+- rand? Math.random.
+- fillRect(y, x0...)? We can directly use v.box.
+
+Important: v.box endpoints inclusive and probably replaces colors? v.set overwrites. We can rely. But if we build overlapping boxes, last call matters. Need order.
+
+Colors:
+- Snow: "#f7fbff" / "#ffffff"
+- Snow shadow: "#dfeefc"
+- Stone foundation: "#7a7f88", "#6b6f77", "#8a8f98"
+- Timber dark: "#3a2a1c", "#2e2116"
+- Cream walls: "#f2e6cf", "#ead9bd", "#f5ecda"
+- Wood light: "#c9a87b", "#b99266"
+- Roof shingles: "#2f2a30", "#36313a", "#28242b"
+- Snow roof: "#fbfdff", "#f2f8ff"
+- Glass windows: "#ffd98a" emissive, maybe panes with dark frame. Use emissive material for window glass. We can build wall with holes and insert emissive panes.
+- Door: warm emissive maybe "#ffbe78" or wood door with glowing transom.
+- Smoke: "#d8d8de"
+- Pine green: "#244b33", "#1e4029", "#2f5f42"
+- Pine snow: "#f6fcff"
+
+Need material usage: stone, wood, earth, foliage, plaster, brick -> matte. Metal for chimney? Stone chimney matte. Emissive windows/door/lanterns. Glass for icicles/water? Glass semi-transparent; icicles could glass.
+
+Need detailed: multiple window panes, frames, balcony rails with balusters, timber beam pattern, window sills, lintels, roof trusses, stone foundation roughness, snow drifts, firewood stack, steps, maybe lanterns.
+
+Voxel count: Need estimate. Chalet body ~19*15*15? Let's estimate:
+- Snow ground 61x61 ~3721.
+- Foundation ~23*19*3 ~1311 minus? fine.
+- Walls body x -9..9 (19) z -7..7 (15) y 3..15 (13) if solid ~3705.
+- Roof: 23 x 23? x 23, z 23, average thickness maybe 6 = ~3200. 
+- Pines ~4 trees * maybe 1000 = 4000.
+Total far below 150k. Can add more detail like interior? Maybe not.
+
+But ensure "build in full 3D from every side" with rich silhouettes. Add trees on flanks, maybe rocks, snow mounds, path.
+
+Need think of voxel API specifics. We should not assume v.box clears? No. Use v.set, v.box, v.hollowBox, v.cylinder, v.sphere, v.line. For snow ground: use v.box with base? Need top surface with variation. Could make large flat box at y=0 snow, then some snow bumps (spheres) at y=0..1. But building terrain around y=0. "a snow-covered alpine ground patch around y=0" Could be y=0 and y=1 mounds. Let's do a circular patch:
+- v.box(-35, -1, -35, 35, 0, 35, snow) maybe flat. But then foundation and chalet above.
+- Add gentle snow drifts: several v.sphere at y=0 with white, maybe half buried. But v.sphere centered at (x, 0, z) would create underground? y bounds -32..128; y=-? We can allow below ground? Ground y=0 but can have y=-1 maybe? It says y=0 ground level. Better avoid below y=0 except maybe foundation? Foundation "around y=0". We can build stone foundation at y=0..2. Snow patch at y=0. But if snow covers entire ground, foundation should be above? Let's set snow surface at y=0, foundation y=1..3? Actually "a snow-covered alpine ground patch around y = 0 with a stepped stone foundation" maybe ground snow at y=0, stone foundation rises above. Let's set:
+  - snow base y=0..0 over patch.
+  - stone foundation stepped: y=1..3 core, perhaps y=0 around edges? But foundation at y=0 would be buried in snow. Better stepped stone foundation: two steps up from snow: step 1 y=1..2, step 2 y=3..4? Walls y=5..? Let's re-evaluate.
+
+Let's define ground snow top at y=0. Stone foundation from y=1 up to y=4. Then main body y=5..17? Upper? Hmm too high maybe.
+
+Actually y=0 ground. If we place stone foundation y=0..2, top y=2 above ground by 3 blocks. Then walls y=3..15. This is fine. Snow patch at y=0 covers foundation bottom? Foundation from y=0, so its bottom is ground. Snow around it. Good. We can call "stepped stone foundation" meaning foundation has two levels: outer ring y=0..1 lower, inner y=2..3 upper. Then walls start y=4. Let's make foundation stepped clearly:
+- Outer foundation: x -11..11, z -9..9, y=0..1 (stone) maybe snow at y=0 outside? It overlaps snow at y=0; but that's okay as foundation sits.
+- Inner foundation step: x -10..10, z -8..8, y=2..3.
+- Walls: x -9..9, z -7..7, y=4..16.
+- Roof eave y=16 etc.
+Then steps front +z: from ground y=0 up to foundation/walls, 3 steps at z=10..12? Need steps in front of entrance, maybe leading to door on foundation level y=2? Door base at y=4? Steps:
+  - Step 1 y=1..1, z=10..12
+  - Step 2 y=2..2, z=9..11
+  - Step 3 y=3..3, z=8..10
+  - Then wall entrance at z=7? Hmm.
+Could set entrance door at z=7, base y=4 (wall base). Steps lead from ground y=0 to y=4 at z=12..7. Let's design steps at z=8..12:
+  - y=1 z=11..12
+  - y=2 z=10..12
+  - y=3 z=9..12
+  - y=4 z=8..12? Then door at z=7? Need step to threshold. Maybe door recess.
+
+Let's keep foundation top y=4, steps:
+  - step1 y=1, z=11..12, x=-3..3
+  - step2 y=2, z=10..12, x=-3..3
+  - step3 y=3, z=9..12, x=-3..3
+  - step4 y=4, z=8..12, x=-3..3
+Entrance doorway carved in wall at z=7, x=-1..1, y=5..9? But wall starts y=4. Door at y=4..10? Let's build door opening y=4..10 (height 7). Door threshold at y=4, foundation top. Steps top y=4 at z=8, and wall at z=7 so one tile walkway. Fine.
+
+But wall bottom y=4 means foundation step inner y=2..3; where does wall attach? Wall x -9..9, z -7..7; inner foundation y=2..3 at x -10..10, z -8..8. Walls start y=4 directly above. Good.
+
+"front (+z) wooden steps" yes.
+
+Body two stories:
+- Ground floor y=4..10, upper y=11..16? That's 7 and 6. Let's set:
+  - Ground floor y=4..10 (7)
+  - Upper floor y=11..16 (6)
+Roof eave y=16? Need roof sits above wall top y=16. Let's set roof base y=16, ridge y=26, eave at z=±11 y=16, slope 10/11? top = 26 - floor(|z|*10/11). At z=11 ->16. Good. Overhang to z=±11.
+- Snow ground y=0, foundation y=0..3, walls y=4..16, roof ~11 high above wall, chimney top ~31, smoke up to 45. Bounds y<128.
+
+Let's refine details:
+
+Snow ground:
+- Flat circular patch at y=0: x,z from -30..30 with radius 32? Use v.box(-30,0,-30,30,0,30) but square; then add rounded border? Could use sphere? Better carve corners? Voxel API no clear region except v.clear each. Could just build a square patch with snow, add mounds. Fine.
+- Maybe snow drifts: for several positions v.sphere(cx,0,cz,2,snow) - sphere at y=0 extends y=-2..2; below ground clipped? y min -32 so not clipped; but below y=0 might be okay? It says y=0 ground level; can have below? Probably okay but maybe should avoid. Could use v.box and v.sphere. Let's do flat y=0 patch and add raised drifts y=1 as small mounds. But foundation steps at y=1 etc. Maybe snow mounds around foundation.
+- Add stone path? Maybe snow with steps only.
+
+Snow-covered ground patch around y=0: use v.cylinder(0,0,0,34,1,snow) maybe cylinder from y=0 to y=0 creates round patch. v.cylinder radius 34 height 1. Use v.cylinder(0,0,0,34,1,"#f7fbff","matte"). Since cylinder from y0 to y0+height-1. That's nice. Then add random snow mounds using v.sphere at y=0 and 1. But spheres centered y=0 have below ground. Could use small boxes at y=0/1. Or v.cylinder radius 1 height 2. Let's do a few.
+
+Stone foundation:
+- Outer step ring maybe x -12..12, z -10..10 y=0..1. But snow cylinder radius 34, foundation within.
+- v.box(-12,0,-10,12,1,10, stone1)
+- v.box(-11,2,-9,11,3,9, stone2)
+Wait if y=0..1 outer and y=2..3 inner, there's a visible step. Good. Add stone texture variation: loop random set darker/lighter on outer surface. Maybe not needed but detailed. Use several v.set with random stone colors on foundation faces and walls? Could do.
+
+- Add foundation stones irregular on front/side/back: for each face use small boxes. Could loop x,z, if random? But random deterministic. We'll add stone block details with v.set and v.box.
+
+Timber framing:
+- Dark timber corner posts: x=-9..-8 and 8..9, z=-7..-6 and 6..7, y=4..16. Also horizontal beams at y=10 (between floors) and y=16 (eave) around perimeter.
+- Vertical timber studs on facade every few x.
+- "dark timber log framing" maybe expose crossed logs on walls. We can make horizontal log courses on wall surfaces. For front and back? We can build wall base cream boxes, then add dark horizontal log beams on outer surfaces (1 voxel thick) at regular y. But if we fill walls as solid, outer surface at z=7; place dark wood at z=7 for courses y=5..6, 8..9, etc. Need avoid windows? Windows carved later or after wood? Better build walls, timber, then windows (carve openings and add emissive panes), then balcony. If timber courses across facade may run through windows. We can carve windows after adding timber, then add emissive panes; but dark timber remains as window mullions? Maybe okay. Better design window openings between timber members.
+
+Let's design facade details explicitly:
+Front wall at z=7, x=-9..9, y=4..16.
+- Ground floor: big door at x=-1..1? Maybe 3 wide, y=4..10. Add warm glowing doorway (emissive) inside, plus wooden door frame.
+- Ground floor windows: left x=-7..-5, right x=5..7, y=6..9.
+- Upper floor windows: x=-7..-5 and 5..7, y=12..15; maybe center balcony door x=-2..2, y=11..16? Carved balcony opening.
+- Timber framing: corner posts x=-9..-8 and 8..9 full height; horizontal beams y=10..11 (between floors) across facade; beam y=16? Under roof. Also vertical studs at x=-4,0,4? But windows at -7..-5 etc. Might interfere. Let's plan.
+
+Alternative: Build cream wall as hollow? Then timber frame on surface. Need all sides.
+
+Let's define wall boxes:
+- v.box(-9,4,-7,9,16,7, cream) fills entire body including interior if windows carved. But "full 3D" from back/side/top: top view sees roof. Side windows etc. Back facade same as front but without balcony maybe with windows and maybe chimney.
+
+To make walls, fill with cream; then carve windows/doors and add frames/panes. Add timber beams on exterior:
+- Perimeter corner posts: v.box(-9,4,-7,-8,16,7,dark) etc? That would carve corners and add dark. But if we v.box entire body cream then add dark corner posts, good.
+- Horizontal beams: v.box(-9,10,-7,9,11,7,dark) maybe at y=10..11 across full width, but this goes through interior (not visible). We can place only on surfaces: front face z=7, back z=-7, sides x=±9. Use boxes with one thickness to avoid interior? Not important visually, but "dark timber log framing" should appear on surfaces. Add front/back/side horizontal beams at y=10..11 and y=15..16? But these would overlay windows if windows at y=12..15 etc, not at those y. Good.
+- Also diagonal braces on facade: use v.line from corner post to beam.
+
+Window construction:
+- Carve opening: v.clear(x0,y0,z0,x1,y1,z1). But no clear box method; only v.clear(x,y,z) one voxel. Need loop to clear rectangular region. Helper `clearBox(x0,y0,z0,x1,y1,z1)` loops. Good.
+- After clearing, place glass emissive pane: v.box(x0,y0,z0,x1,y1,z1, warm, "emissive"). But if pane same volume as opening, it's a slab of emissive. Add dark frame around opening using boxes; if frame placed after, it overwrites edges. Need not clear frame voxels? Let's design:
+  - opening x -7..-5, y=6..9, z=7..7. Clear that volume.
+  - frame: outer x -8..-4, y=5..10, z=7; then clear inner opening again. Easier: build frame via v.box then v.clear. But frame would include wall thickness only at z=7. Since wall solid behind, no issue.
+  - pane: v.box(-7,6,7,-5,9,7,warm,"emissive")
+  - mullions: dark voxels dividing pane (e.g., x=-6,y=7..8, z=7 and x=-7..-5,y=7..8,z=7) after pane. Use dark timber.
+  - window sill: v.box(-8,5,7,-4,5,8, wood, "matte") extending one z outward.
+Need maybe recessed windows on all sides.
+
+Door:
+- Opening x=-1..1, y=4..10, z=7.
+- Build wooden door? Since doorway warm glowing, maybe open dark entrance with emissive interior. The requirement "warm glowing emissive paned windows and doorway." So doorway should be emissive. We can make opening filled with warm emissive and add dark frame. Also perhaps door frame and transom.
+- Door frame: v.box(-2,4,7,2,11,7, dark) then clear opening x=-1..1,y=4..10, then emissive pane x=-1..1,y=4..10.
+- Add door lintel and side posts.
+- Maybe add a small transom window above door emissive.
+- Add step threshold.
+
+Balcony:
+- Carved upper wooden balcony with railing on front facade.
+- Place at upper floor front, maybe opening in upper wall. Let's design a balcony deck extending from front wall at z=7 to z=12, width x=-5..5, deck at y=11 (upper floor level). The upper floor walls at y=11..16? Actually ground floor y=4..10, upper y=11..16. So balcony should be at y=11 threshold. We can carve a big opening in upper front wall x=-3..3, y=11..15, z=7 and add balcony deck extending outward. Railing around front and sides at y=12..15.
+- Also maybe a small door to balcony: opening x=-1..1, y=12..15? But the carved opening can be a wide balcony door. Add door frame and emissive? Balcony opening should show interior maybe glow. We can make a door to balcony, glowing inside, plus a window next to it. Let's design:
+  - Upper facade has a central balcony with balustrade. Opening: x=-4..4, y=11..15? If deck at y=11 (top of deck) and floor of upper floor at y=11? Need careful: walls y=11..16. The balcony deck should be at y=11 above ground. In voxel coordinates, floor surface at y=11. So opening in wall from y=12..15? If deck thickness y=11? Let's define:
+    - Upper floor interior floor at y=11 (so floor voxels are at y=11?). Walls from y=11..16.
+    - Balcony deck slab at y=11, x=-5..5, z=7..12. It extends from wall and is 1 voxel thick? Actually deck top at y=11. If wall opening at y=12..15, then deck at y=11 is below threshold, good. But the wall bottom y=11 remains as a solid lip? Need clear y=11? The opening x=-4..4,y=12..15 leaves bottom wall at y=11 as a sill; deck at y=11 covers. Fine.
+    - Balcony supports: dark timber beam under deck from wall z=7 to z=12 at y=10? Add.
+    - Railings: posts at y=12..15 and vertical balusters.
+  - Let's make opening x=-3..3, y=12..15; add a wooden door slab? Could leave open with warm glow inside; "carved upper wooden balcony" not necessarily door. We can add a dark wooden door frame and warm emissive inner panel. Maybe add a glass door emissive.
+  - Railings: v.box(-5,12,12,5,15,12, dark) etc? Need rail around three sides: front z=12 and sides x=±5 from z=8..12, post corners, balusters. Use boxes and clear? Let's construct:
+    - bottom rail y=12, front z=12: x=-5..5
+    - top rail y=15, front z=12: x=-5..5
+    - side rails x=-5..-5 and 5..5, z=8..12, y=12..15 (or just rails and balusters)
+    - balusters: for x=-5..5 step 2, vertical posts y=12..15 at front z=12 and sides. Add.
+    - deck at y=11 x=-5..5,z=7..12 (overhangs wall). Add snow on top of deck? Maybe.
+  - "carved upper wooden balcony" maybe means carved out with wooden railings; fine.
+
+Need maybe interior glow through windows: emissive windows show.
+
+Roof details:
+- Build roof slanted solid slabs with shingle color variation.
+- We need roof overhang and underside. Let's generate for x -11..11, z -11..11:
+  - if |z| <= 11:
+    - topY = 26 - Math.floor(Math.abs(z) * 10/11); maybe use `Math.round`. Let's compute: at z=0 y=26. at z=11 y=16. At z=1 y=26 -0 =26 if floor? Need slope. Better formula `26 - Math.round(Math.abs(z)*0.95)` gives at 0 26, at 11 26-10=16. At z=1 26-1=25, good. But then roof is 10 high at z=0? Actually topY at z=0. At z=1 top 25, so step 1 per z. Good.
+  - Fill from y=16 to topY for each x,z? But that includes interior. Fine.
+  - Need overhang eaves at z=±11 y=16 (single layer). Add eave lip y=15? To look thicker, maybe roof underside at y=15 for |z|>=8. Let's define roof slab bottom = 15 for all z? Then at z=0 fill 15..26 (12 thick). That's thick but okay? It would be a massive roof solid. Better bottom = 16 - something? Actually roof thickness should be ~2-3. Let's fill from `topY - 2` to `topY`, but at eave topY=16, then fill 14..16, which overhangs below wall top 16? eave bottom y=14 gives overhang underside lower. But walls top 16, roof bottom at z=7 topY ~20, bottom 18; wall at z=7 top 16, leaving gap between wall top and roof underside at z=7 (roof bottom 18 > wall top 16). That's okay? There'd be a visible gap? The wall could extend to y=17 at eaves? Usually roof sits on top of wall; wall top can be 16 and roof underside at 18, but there would be a gap not visible from outside because roof overlaps and wall top hidden? Actually from side, between z=7 and z=11, roof underside slopes from 18 down to 14; at z=8 bottom 17, wall at z=7 top 16; there's a 1-block gap at z=8? But the roof overhangs beyond wall, so underneath eave visible from front: there is space between wall top (16) and roof underside (17), which is okay for eave. Good.
+  - But at z=0, bottom=24, top=26, wall top 16; roof bottom 24, wall top 16, huge gap in the gable? The gable wall should fill up to roof underside at each z. Our wall is only z=-7..7; gable end at z=7? Wait ridge along x, so front/back gable at z=±7? Actually wall front face z=7; the gable triangle is on the front facade? If ridge along x, the gable end is perpendicular to x? Let's reconsider.
+Roof ridge along x means roof slopes in z direction. Front wall at z=7 is a gable end? The house extends z=-7..7, so front wall at z=7 is a face of the building, but the ridge runs parallel to this wall (along x) above z=0. The wall at z=7 is not a gable triangle; it's a rectangular wall under the roof slope? Wait if roof slopes in z, then at z=7 (front wall), the roof slope intersects the wall along the top? The wall is a plane z=7; the roof at z=7 has height topY ~20, and extends back to z=-7 with same. The roof is a sloped plane over the entire z extent. The front wall at z=7 is perpendicular to roof slope direction, so it is a gable end? Actually a gable end is the wall under the roof at the end of ridge, yes. The roof plane above the front wall extends backward, so the wall at z=7 should be triangular? Let's picture: A house 15 blocks deep (z -7..7) and 19 wide (x -9..9). Ridge runs along x at z=0. The roof covers z from -11 to +11. At the front (z=+7), the roof's front edge is at z=+11, not z=+7. The wall at z=+7 is under the roof at z=+7, where roof height is ~20. But the roof slopes away from ridge to front eave; at z=7 it's height 20. The wall at z=7 can be rectangular up to y=16; above y=16 there is roof interior? Wait the roof is above the wall, not above the gable wall? For a gable roof, the ridge is along the long axis, and the walls at the ends are pentagonal: rectangular lower part plus triangular gable under the roof slope. The roof planes slope down perpendicular to ridge; at the end wall (z=+7), the roof cross-section is a triangle? Let's think: If ridge along x at z=0, the roof is a pair of planes. At the front end z=+7, the roof above is at z=+7? No, the roof plane exists for all x, z from -11 to +11; it extends beyond the wall. The front wall at z=+7 is inside the roof footprint; above the wall there is interior roof space? The roof at z=+7 is at y ~20, and the interior of the house spans z up to +7. So the wall at z=+7 supports the roof at y=20? The wall must be triangular? Actually the roof's front edge is at z=+11; the roof overhangs. The wall at z=+7 is 4 units from the eave, under the roof slope. The space above the wall at z=+7 is the roof cavity. The wall would typically be a full rectangle up to eave height (y=16) then a triangular gable? Wait the roof cross-section in z-direction has ridge at z=0 and eaves at z=±11. The house wall at z=+7 is near the eave, not at the gable end? The gable ends are walls perpendicular to ridge? Let's re-evaluate: A gable roof has ridge along one horizontal axis; two sloping planes. The "gable end" is at the ends of the ridge, i.e., walls perpendicular to the planes? No.
+
+Take a house with ridge along x (east-west). Roofs slope north and south. The front and back walls are at south and north ends? If front is south wall, it's the long wall under one slope? Actually the ridge runs east-west, so the north and south walls are long walls; the east and west walls are gable ends. The ridge is parallel to north/south walls? Let's set coordinates: x east-west, z north-south. Ridge along x means line of ridge runs east-west. The sloping roof planes face north (+z) and south (-z). The walls at x=±9 are the gable ends (perpendicular to ridge). The walls at z=±7 are long walls under the slopes. The "front (+z)" facade could be a long wall under south slope, not a gable end. Then the roof is a pitched roof over front facade, with eaves overhanging front. That's likely what is intended: steeply pitched gabled roof with eaves blanketed, front facade is a long side under roof slope. The "A-frame" maybe the front gable? But "A-frame / gabled dark-shingle roof" could be gable.
+
+If we want front facade to be gable end, ridge should run along z. Then roof slopes left/right (x). Front wall at z=+7 would be triangular gable. But then "wide overhanging eaves" on front facade and balcony? Could still.
+
+Most chalet visuals: long front facade under roof slope with gable ends on sides. But "A-frame" suggests gable front. Let's choose ridge along z (perpendicular to front), so front facade is a triangular gable. Then roof slopes in x direction; overhanging eaves at x=±11; front facade at z=+7 has the gable triangle above the walls. Balcony on front facade under the gable. Chimney through roof slope? Chimney could be on front slope or side. This matches "A-frame" front view. Let's design ridge along z, i.e., roof planes slope left and right (x). This is simpler for front view: a tall triangular facade at +z, with roof overhang to left/right. But requirement "wide overhanging eaves" plural; yes side eaves. Also "curling trail of smoke" chimney through roof slope maybe side slope.
+
+Alternatively ridge along x with front under slope: front view sees a steep roof slope with overhang, not triangular, but still beautiful. Which easier? A-frame front is more iconic. Let's choose ridge along z (front gable), with roof slopes in x.
+
+Let's redo dimensions for ridge along z:
+- Chalet body x -9..9, z -7..7.
+- Front facade z=7, gable triangle: wall top at y=16 maybe, ridge at y=26? But front wall is at z=7, gable end; the roof ridgeline is at x=0, running along z from -11 to +11. The front wall at z=7 should be triangular: at x=0 top y=26, at x=±9? Wait walls at x=±9, roof eaves at x=±11. The gable wall at front z=7 extends x -9..9, and its top should follow roof underside? The roof at x=±9 top y maybe 18, at x=0 top 26. So the gable wall should rise to y=26 at x=0 and to y=18 at x=±9? But the walls are at x=±9, and roof eaves at x=±11, so there is overhang. So front gable wall is a pentagon/trapezoid: rectangular base to y=16, then triangular slope up to y=26 at center. Actually a gable triangle. We can build front wall as box y=4..16 x=-9..9, plus triangular gable region above y=16 between x=-9..9 following roof underside. But roof underside at x=0 y=24? Wait if roof plane thickness 2, top y=26, underside y=24. The gable wall top would be underside y=24 at center, sloping down to y=?? at x=±9. Let's choose eave top surface y=16? Hmm.
+
+Let's define:
+- Walls up to lower eave y=16.
+- Roof eaves at x=±11, top surface y=16? That would make eave at same as wall top, no overhang underside; maybe eave top y=16 and underside y=14. But then at x=0 ridge top y=26.
+- Roof top surface y(x) = 26 - floor(|x| * 10/11), where at x=11 top=16.
+- Roof underside y(x) = top - 2? At x=0 underside=24, at x=11 underside=14.
+- The gable wall at z=7 should fill from y=4 up to roof underside at each x. But roof extends to x=±11, beyond wall x=±9. The gable wall at x=±9 would top at underside y=14? But walls are 16 high, which is above 14 at x=9? That would clip. Need lower wall top at x=±9 maybe. Actually if eave top is 16 and underside 14, the roof at x=9 has top ~18, underside 16. So wall top at y=16 would meet underside. But at x=±9 the roof underside 16, so wall top exactly below roof. At front gable, the triangular upper wall between x=-9..9 would reach to underside y=16 at edges and 24 at center, i.e., a triangular region y=17..24 at x=0? Wait underside at x=0=24, so wall would need go up to 24 at center. But the rectangular wall at y=16 is lower, leaving a triangular gable area above y=16 between x=-9..9. We can build that gable wall up to underside. Good. Side walls at x=±9 also reach y=16, then outside them roof overhangs to x=±11? Actually side walls are long; the roof slopes over them outside? The side walls at x=±9 are under roof at x=±9, top y=16. The roof extends beyond them to x=±11, overhang. Good.
+
+But if roof underside at x=11 is 14, eave overhangs below wall top 16? That means the overhang under side eave is lower (underside y=14), while the wall top is y=16. That's visually weird: wall extends above the eave underside, blocking part of the roof. Usually eave underside is at or above wall top; overhang extends outward at same height. Let's make roof underside at eave y=16, top y=18? Let's instead use a thicker roof with flat underside at y=16 (eave), top slopes from y=26 to y=18 at x=±11. Then roof underside is flat at 16, overhang from x=9 to x=11 with underside at 16, good. The wall top at y=16 is flush with underside. Gable wall at x=0 rises to underside 16 at edges and roof underside maybe 16 flat? Wait underside flat means the roof cavity is flat at y=16, no triangular interior. The gable wall at front would be a triangle above y=16 only if underside is slanted. But underside flat means the roof is a solid slab sloping on top, underside flat. The interior top of house is flat at y=16, which is fine (like a flat ceiling) and the gable wall at front would be only triangular if the roof plane is visible from outside? Actually the outside front facade above the rectangular wall would be filled by the sloping roof itself, not wall. The roof at front eave? If ridge along z, the roof slopes left-right; the front facade is a wall at z=7 that does not rise with the roof; above y=16 there is roof? Wait roof extends from x=-11..11 over the front wall z=7; the front wall is perpendicular to ridge, so above y=16 the roof plane at z=7 covers it. But the wall ends at y=16; the roof starts at y=16? The front face of the roof above y=16 would be the gable triangle? Actually since ridge runs along z, the roof plane at z=7 has a triangular cross-section? Let's visualize: Ridge line at x=0, z from -11..11. At any z, the roof cross-section is a triangle in x-y: top y=26 at x=0, eave top at x=±11. The front wall at z=7 is a vertical plane at z=7. It can see the roof cross-section as a triangle above it. The front wall should be built up to the roof underside at each x, which is the triangle. So yes, wall top triangular. The roof underside can be slanted or flat? The roof is a sloping surface; its underside is a parallel surface (thickness constant), so underside is also slanted. A flat underside would be a non-parallel roof. To get a triangular gable wall, underside must slope.
+
+But then at the eave, underside is lower than the wall top? We can make wall top at edges equal to underside at x=±9, which is lower than at x=0. The wall is a triangular gable: at x=±9, wall top y=16 (matches eave underside? but eave at x=11 not x=9). Hmm need geometry.
+
+Let's set roof thickness 2 and eave at x=±11. Underside at x=0 y=24, at x=11 y=14. The wall at x=±9 should top at underside y=16. So the wall is a triangle with peak 24 at x=0 and edges 16 at x=±9. The rectangular lower wall top at y=16. The gable triangle above y=16. The roof overhangs from x=9 to x=11, where underside drops from 16 to 14. The wall at x=9 top 16 is exactly at the roof underside at x=9, so no overhang below 16. Beyond x=9 to 11, the underside drops below 16, creating a slight overhang that hangs lower than the wall top. That's actually okay: eaves can droop below the wall top, with overhang; from outside front view, the roof eaves at x=11 are at 14, lower than the wall corner at 16, making roof appear to overhang and droop. But the wall corner at x=9 might look too high. We could make rectangular wall lower, top y=14, then gable triangle up to 24 at center; then wall top at edges y=14 matches eave underside, and overhang 14. But then first story height lower. Let's set:
+- Lower rectangular wall y=4..14 (height 11). Gable triangle from y=15 to 24 at center.
+- Underside: at x=0 y=24, at x=11 y=14. Roof top at x=0 y=26, at x=11 y=16.
+- The rectangular walls x -9..9, z -7..7, y=4..14. Then gable triangle on front/back? Wait side walls at x=±9 need also have gable? The side walls are long, but if ridge along z, side walls at x=±9 are long walls under roof slope; they should be rectangular up to roof underside at x=±9 y=14, so top y=14. That matches lower wall. Great.
+- Front/back walls at z=±7: lower rectangle y=4..14 and triangular gable above up to 24. Build them as boxes plus roof? Actually the wall is only 1 thick at z=±7. We can fill gable triangular region using per-x vertical columns.
+- But the interior: walls enclose a box x-9..9,z-7..7, y=4..14, with interior. Fine.
+- The roof eaves overhang to x=±11, z=-11..11? Since ridge along z, roof extends z=-11..11 (overhang front/back) and x=-11..11. But the house z=-7..7; roof z=-11..11 overhangs front/back by 4. Eaves (sloping edges) at x=±11, but front/back edges at z=±11 are rafter ends. "wide overhanging eaves" could refer to all edges. Snow on roof top and eaves along x slopes and front/back? Actually the roof has four edges: two long slopes (x=±11) and two short ridgeline ends at z=±11. Overhang along all.
+- The "front (+z) wooden steps" and balcony on front facade. Front facade z=7 has gable triangle above; a balcony at upper floor y=11 maybe under the triangle. Good.
+
+This seems good. Let's settle geometry:
+- Ground snow top y=0.
+- Foundation: outer y=0..1; inner y=2..3; top y=4? Let's decide:
+  - Foundation outer x -12..12, z -10..10, y=0..1.
+  - Foundation inner x -10..10, z -8..8, y=2..3.
+  - Main walls y=4..14 (11 high).
+  - Gable triangle from y=15..24.
+  - Roof underside y(x) = 24 - floor(|x| * 10/11). At x=0 24, x=11 14. Top y(x) = underside+2: at x=0 26, x=11 16.
+  - But wall top 14 at x=±9 matches underside at x=9: 24 - floor(90/11)=24-8=16? Wait 90/11=8.18 floor 8 -> y=16, not 14. Let's compute: x=11 -> 24-10=14. x=9 -> 24-8=16. So wall top 14 is below underside 16 at x=9, leaving 2-high gap inside roof? But wall top should be up to underside at x=9 (16). If lower wall top 14, then gable triangle starts at y=15 but at x=9 there's a gap at y=15..16. We can set lower wall top 15 or 16. Let's choose:
+    - Lower rectangular walls y=4..15 (12 high).
+    - Gable triangle above y=15 to underside, at x=0 24, at x=±9 16.
+    - Roof underside at x=0 24, at x=11 14. Wait at x=11 underside=14, which is below wall top 15. The wall at x=9 top 15, but roof underside at x=9 is 16. Fine. At x=11 roof underside=14, eave is lower than wall corner; okay.
+    - But roof top at x=11=16, which is only slightly above wall top 15. At x=10 underside=15, top=17. Eave roof is 2 thick. That's fine.
+  - Actually if wall top 15, lower wall top y=15; gable triangle from 16 up. At x=±9, underside 16, so gable starts at 16 exactly, no triangle at edges. Good.
+  - Roof at x=11: top 16, underside 14. The eave overhangs beyond wall x=9; the underside at x=9=16, x=10=15, x=11=14. So the eave drops down. Nice.
+
+Let's set final:
+- Walls body: x -9..9, z -7..7, y 4..15.
+- Gable wall front/back: triangular fill from y=16 up to underside at each x, x -9..9. For x where underside >15, fill y=16..underside.
+- Side walls at x=-9 and x=9 are part of body box, top y=15.
+- Roof: x -11..11, z -11..11, for each x:
+  - topY = 26 - floor(|x|*10/11). At x=0 26, x=11 16.
+  - undersideY = topY - 2.
+  - fill y from undersideY to topY. But at x=11, top=16, underside=14. At x=9, top=24? Wait formula top=26 - floor(|x|*10/11): x=9 -> 26 - 8 = 18, underside=16. Good matches gable. x=11 -> top=16, underside=14.
+  - This means roof at x=0 thickness 2, at x=11 thickness 2 (16..14). Good.
+  - But at x=9, top=18, so roof is 2 thick at 16..18, gable wall top 15? Actually gable at x=9 goes y=16..underside(16) = 16 only. Wall body top y=15. So there is a 1-voxel gap? The gable wall at x=9 has y=16, while roof underside=16, so flush. Good.
+- The walls body top y=15, but the roof underside at x=9 is 16, so there is a 1-voxel gap? Wait wall top y=15, gable at x=9 fills y=16, so wall reaches y=16. Good.
+- At x=8, underside=26-8=18? Let's calculate top formula maybe need consistency. Let's define slope: `topY = 26 - Math.floor(Math.abs(x) * 10 / 11)`. At x=0 top 26; x=1 top 26; x=2 top 26 -1=25; x=3 top 26-2=24; x=4 top 26-3=23; x=5 top 26-4=22; x=6 top 26-5=21; x=7 top 26-6=20; x=8 top 26-7=19; x=9 top 26-8=18; x=10 top 26-9=17; x=11 top=16.
+Underside = top-2: x=0 24, x=1 24, x=2 23, ... x=9 16, x=10 15, x=11 14. Good.
+- Gable wall front/back: for x in -9..9, fill y=16..underside(x). At x=0 16..24 (9 high). At x=9 16..16 (1 high). Good.
+- But side walls at x=±9 only go to y=15, while gable wall at z=±7 has y=16 at x=±9. The side walls should maybe have top at y=16? They are at x=±9 and z=-7..7. At x=9, roof underside is 16, so side wall top can be 16. Let's set body box y=4..15, then add wall caps at x=-9,9,y=16? The body box includes x=-9 and 9 up to 15. We can set top y=16 but then gable? For side walls, top can follow roof underside at x=±9 (16), but side wall is a vertical plane, all z, so top uniform y=16. Fine. Let's set body boxes:
+  - Main rectangular walls: x -9..9, z -7..7, y=4..15.
+  - Add side wall top cap: x=-9..-9, z=-7..7, y=16; x=9..9,z=-7..7,y=16. Actually we could set body box y=4..16; then all four walls top 16. But at x=0 front/back would be rectangular to 16, and then gable triangle above. That is fine. Then gable triangle from y=17..underside? But interior would have a flat ceiling at 16; gable wall at front/back goes to 24 at center, but there is a gap between wall top 16 and roof underside except at edges. Wait if front/back walls are box top 16, and we then add gable triangle above y=16 up to underside, that's exactly right. But side walls (x=±9) are top 16, which matches roof underside at x=9 (16). Good. So set body box y=4..16. Then gable triangle from y=17..underside at each x. At x=0, fill 17..24. At x=9, fill 17..16 none. Good.
+- But if body box x -9..9,z -7..7,y 4..16 is solid, there are no rooms; but windows/doors carved into exterior and filled with emissive; not visible from top except roof. Fine.
+
+Roof z extent: -11..11. Side eaves at x=±11 overhang 2 beyond wall x=±9, front/back overhang 4 beyond z=±7. Snow on roof:
+- Add snow on top surface: for each x, z, set voxel at y=topY+1 with snow, perhaps thickness up to 2-4 with random drift. Need ensure not too thin at edges. Add thick drifted white snow: at each x,z, topSnowY = topY + 1 + random 0..2; fill from topY+1 to topSnowY maybe. But this would add a snow layer 1-3 thick on roof. At eave edges, snow ledge: for x=±11, y=14..18? Add extra snow pile.
+- Also eave lip snow: at x=±11 for z=-11..11, fill y=14..18? Wait roof top at x=11 y=16, underside 14. Snow pile on top and hanging. Add y=17..20. Also icicles hanging from eave at y=13..15 maybe down to 10. Need "subtle icicles along eaves". Place at x=±11 along z every 3, at random x? Use glass material "#dbeeff". Also maybe along front/back rafter ends.
+- Also snow on roof ridge and eave lines.
+- Need ensure snow not covering windows. Roof above walls, okay.
+
+Roof construction with shingle color variation:
+For each x,z:
+  - base color dark shingle. Use random variation per x/z: choose from palette.
+  - Build fill y=top-2..top.
+  - Maybe add shingle row texture: darker horizontal bands on top surface? Hard with voxels but can set on top layer varying color by x or z. Since roof slopes in x, shingle courses along x. We can color voxels based on y to simulate rows: e.g., `color = (y % 2 === 0) ? "#2f2a30" : "#3a3440"`. Also maybe x variation. Use v.set for each voxel, expensive but okay (about 4000). We can use v.box for base plus set texture on top? Better generate via loop with set for all, or boxes per x and y. To keep code manageable and voxel count low, loop.
+
+Pines:
+- Place 4-6 pines flanking: left/right front/back and maybe two smaller.
+- Each pine: trunk, 3-4 tiers of foliage.
+- Need "snow-dusted evergreen pine trees dusted with white snow flanking the chalet so diorama reads clearly from front, back, side, top."
+- Build pine function `pine(x,z,scale)`:
+  - trunk: v.cylinder(x,0,z,1,3+scale, "#4a3524","matte") maybe.
+  - tiers: v.cylinder(x, y, z, r, h, green). But cylinder radius constant, looks like round tower. Better use `v.sphere` for each tier? Or use cone shape by filling cylinder with radius decreasing: for each y, radius = ... We can write custom loop with box? Since no cone method, use `v.cylinder(x, y, z, r, 1, color)` for each y, giving a cone-ish shape. That works: for each y tier, radius decreases with y. Build a series of cylinder slices. But each y is a cylinder of height 1, radius r, making a stack of disks. Good.
+  - For each tree, define layers:
+    - Tier 1: y=2..5, radius 4.
+    - Tier 2: y=5..8, radius 3.
+    - Tier 3: y=8..11, radius 2.
+    - Tier 4: y=11..13, radius 1.
+    - Add snow caps on each tier upper surface: at y = top+1 maybe white disk radius slightly smaller, plus random snow speckles on top.
+    - Use green palette, maybe v.cylinder for each layer with color variation.
+  - Need snow dust: add white voxels on upper surfaces and some random on sides. Use v.set.
+  - Ensure trees within bounds.
+  - To make full 3D, place trees at x=±16..±22, z=-12..10. Their foliage cylinders are round in x/z, good.
+  - Voxel count per tree ~ sum pi r^2 * layers ~ 400, six trees ~2400.
+
+Maybe add rocks and snowdrifts.
+
+Stone foundation details:
+- Use stone colors varying. Could create rough blocks with random v.set. Add a few protruding stones.
+
+Timber framing details:
+- On facade:
+  - Corner posts x=-9..-8, z=7, y=4..16 dark. x=8..9.
+  - Horizontal beams: y=10..11 and y=15..16? But upper floor windows etc. Let's design windows to avoid.
+  - Maybe timber posts at x=-6, -3, 0, 3, 6? But windows at -7..-5 and 5..7, door -1..1. Could place posts at x=-4..-3 and 3..4? Hmm.
+- "dark timber log framing" could mean exposed log construction: horizontal logs stacked with rounded ends; but we can simulate with dark timber beams on wall surfaces. Let's add:
+  - Dark corner posts on all four corners.
+  - Horizontal dark bands at y=5..6, 8..9, 12..13, 15..16 around entire perimeter (front, back, sides). These represent log courses.
+  - Vertical studs at x=-6,0,6 on front/back between bands? But would cross windows maybe. We can place vertical studs at x=-8 and 8? Already corners. Add at x=-5, -2, 2,5? Might be too busy.
+  - Diagonal braces in corners at front: v.line.
+  - Add dark timber beam under balcony.
+  - Use wood material "matte".
+
+Walls cream with light-wood variation:
+- Base cream "#f2e6cf" with random light-wood tinges and maybe horizontal plank lines? Use v.set random.
+- We can fill entire wall with cream then set random darker/lighter voxels on outer surfaces. But since walls solid, random inside not visible. Only outer surfaces. We can apply to front/back/side faces.
+- But if we build with v.box, interior is filled. That's okay.
+- Add window frames and sills.
+
+Let's map facade details with final y:
+- Wall y=4..16, gable above.
+- Ground floor: y=4..10 (7 high). Upper floor y=11..16 (6 high). Floor division maybe dark beam at y=10..11.
+- Ground floor windows: y=6..9, x=-7..-5 and 5..7. Door x=-1..1, y=4..10? Door 7 high; maybe y=4..10. 
+- Upper floor windows: y=12..15, x=-7..-5 and 5..7.
+- Balcony: opening x=-2..2, y=12..15? But if upper floor windows at x=-7..-5 and 5..7, central opening x=-2..2 is door/doorway to balcony. Add balcony deck extending z=8..12, width x=-4..4. Railings front z=12, sides x=±4. Maybe add glass door inside opening emissive.
+- But if wall box solid, opening x=-2..2,y=12..15,z=7 carved. Add balcony deck y=11 (or 12?). Let's define deck at y=12: opening y=13..15? Hmm.
+Let's carefully set:
+  - Upper floor interior floor at y=12 maybe. The wall y=11..16. A door from y=12..15 (threshold y=12). Balcony deck top at y=12? If deck is 1 block thick at y=12 extending from wall, its top surface y=12. Then door threshold y=12 is at deck top. Opening y=13..15. Rail top y=15. This is plausible. But then upper windows y=12..15 would be partially behind balcony if centered. Let's place windows x=-7..-5 and 5..7, and central door x=-2..2.
+  - Deck at y=12, x=-5..5, z=8..12. Wall front z=7. The deck starts at z=8, leaving z=7 wall; need connection. Could extend deck z=7..12, but that would cover wall opening at y=12. Good.
+  - Opening in wall x=-2..2, y=13..15, z=7. Add wooden frame and warm emissive door panel? Maybe open, showing warm interior.
+  - Railings: front at z=12; bottom rail y=13, top rail y=16? But top rail y=16 would be at same as wall top, okay. Or rail y=13..16. Side rails x=±5, z=8..12. Balusters at x=-5,-3,-1,1,3,5 front and sides.
+  - Deck has dark timber beams underneath at y=11, z=8..12.
+  - Add snow on deck? Maybe not; wooden deck could be snowy.
+- Add floor beam at y=10..11 across facade.
+
+Windows on back:
+- Back facade z=-7 similar windows but no balcony. Maybe add windows at ground and upper. Add a back door? Maybe chimney near back.
+- Side walls x=±9: add windows/door? Add windows and timber framing, maybe side door? Not required but from side angles should be detailed. Add windows on sides, perhaps a side barn door? Could add an arched window.
+- Need "build in full 3D from every side". We'll add windows and timber on all sides, chimney, pines.
+
+Chimney:
+- Place on one roof slope. If ridge along z, roof slopes in x. Chimney through roof slope at x=6 on right slope, z=2 front slope? Actually a chimney on the roof side, at x=6, z=2. Build stone box x=6..8, z=1..3, y=10..30. Carve a hole? Since roof built after chimney? Better build roof first then chimney on top, overriding roof voxels with stone. Chimney base at y=12 maybe. Build chimney from y=14 to 30. It will intersect roof at x=6..8,y around 18..? At x=6, roof top = 26-5=21. So chimney base y=14 to 30 rises through roof. But if built after roof, it will cover roof voxels in that region with stone, making it appear through. Good.
+- Add chimney cap x=5..9,z=0..4,y=30..31 maybe wider.
+- Add dark opening at top? Maybe smoke.
+- Chimney stone color variation and maybe metal cap. Use matte.
+- Add soot near top? Maybe.
+- Smoke: light-gray voxels curling upward. At x~7,z~2, y=32..48. Curl: offset sinusoid in x/z with random. Use v.set for each y with x = 7 + round(sin(y*0.3)*2), z = 2 + round(cos(y*0.2)*2). Add clusters maybe 2-3 voxels per y. Use "#dcdfe6" matte. Make trail curl. Also maybe smoke rises more at front. Add 20 voxels. Since Math.random deterministic, but we can use sine for curl.
+- Need not exceed bounds.
+
+Snow terrain:
+- Add snow mounds around: maybe v.sphere at y=0 and 1. Since y=0 is ground, snow patch. Add some rocks poking through snow at y=1. Rocks stone material.
+- Add a path: steps only.
+
+Lighting/emissive:
+- Windows emissive warm. Add lanterns near door and balcony? Emissive small lanterns hanging from eaves/front, plus maybe a lantern on steps. "warm glowing emissive paned windows and doorway." We can use emissive for windows and doorway. Add small emissive lanterns for detail.
+- Need material usage: emissive windows, glass icicles maybe, metal chimney cap/door handle, matte wood/stone.
+- Could use v.sphere for lantern glass emissive.
+
+Let's think about how to implement in code with helpers. Need exactly one fenced js code block, no imports. Function `build(v)`. We can define local functions inside.
+
+Potential pitfalls:
+- The API expects `v.box(x0,y0,z0,x1,y1,z1,...)` with potentially unordered endpoints? It says endpoints inclusive. We'll always order.
+- `v.clear` loops must use ordered endpoints? We'll write our clearBox loops.
+- Avoid negative z issues.
+- Use materials strings exactly.
+- Use hex colors. Use numbers? Strings fine.
+- Must not use external functions beyond Math.
+- Must not exceed 150k voxels. Our estimated under.
+- Need ensure no undefined functions.
+- Could use `Math.random()` seeded deterministic per description. But we should not rely on random too much if reproducibility? It's deterministic. But our final code can use.
+- Need avoid using `v.set` with y outside bounds. Ensure y<=128, >=-32. Ground maybe y=0, snow below maybe y=-1? Keep >=0 for snow? We can use y=-1? Bounds allow -32. But "y=0 is ground level" maybe below hidden. Not necessary.
+- Need use `v.cylinder` correctly: signature `v.cylinder(cx, y0, cz, radius, height, color, mat?)`. It's vertical cylinder from y0 to y0+height-1. For tree tiers, use height 1, radius r. But if we use radius 1, cylinder generates maybe 1 voxel? Fine.
+- For smoke, use v.set.
+- For icicles use v.set or v.box.
+
+Let's think about rendering from four angles: front, back, side, top. We need details on back and sides. We'll add:
+- Back facade windows and a back door/cellar? Maybe back has a stone cellar door and windows.
+- Side gable? Actually with ridge along z, front/back are gable ends, sides are long walls under slopes. Side walls x=±9 long in z. We should add windows/timber, perhaps a side barn door, and eaves.
+- Top view: roof snow, chimney, trees, path.
+
+Let's define the code structure:
+```
+function build(v) {
+  const snow = "#f7fbff";
+  const snowDeep = "#e3f0fb";
+  const stone = "#7d828c";
+  const stoneDark = "#6b6f78";
+  const stoneLight = "#90959f";
+  const timber = "#3a2a1c";
+  const timberDark = "#2b1f14";
+  const cream = "#f2e6cf";
+  const creamLight = "#f9f1de";
+  const creamDark = "#e2d1b6";
+  const woodLight = "#c9a87b";
+  const roof = "#2f2a30";
+  const roofLight = "#3b3540";
+  const roofDark = "#241f26";
+  const glass = "#ffdd9a";
+  const glassWarm = "#ffcf80";
+  const icicle = "#d9eefc";
+  const pine1 = "#26533a";
+  const pine2 = "#1f4530";
+  const pine3 = "#2d5f45";
+  const smoke = "#dcdfe6";
+
+  const R = Math.random;
+  function rand(n) { return Math.floor(Math.random()*n); }
+  function pick(arr) { return arr[rand(arr.length)]; }
+  function setRange(x0,y0,z0,x1,y1,z1,color,mat) { ...? } 
+  ...
+}
+```
+But we need avoid setting interior maybe. Use v.box.
+
+Helper `clearBox`:
+```
+function clearBox(x0,y0,z0,x1,y1,z1) {
+  for(let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) for(let z=z0;z<=z1;z++) v.clear(x,y,z);
+}
+```
+Need ensure bounds; all within.
+
+Helper `surfaceRandomColor(box ranges?)` perhaps.
+
+Let's build step by step.
+
+1. Snow ground:
+- `v.cylinder(0,0,0,34,1,snow,"matte")` creates round patch of radius 34 at y=0. But v.cylinder with radius 34, height 1 from y0 to y0. Good.
+- Add snow mounds:
+```
+const moundSpots = [[-22,1,-16,3],[-16,1,18,2],[20,1,-8,2],[24,1,14,3],[-28,1,4,2],[18,1,-22,2],[-8,1,24,2],[10,1,-24,3]];
+for each: v.sphere(x,0,z,r,snow)
+```
+But if centered at y=0, sphere extends below y=0, maybe okay. To avoid underground, maybe use `v.box(x-1,1,z,x+1,1,z)`? Better use hemisphere by filling y>=0. Could use v.sphere at y=1 with radius r; extends below y=0 by r-1. We could then clear below y=0? But there is no snow below; negative y is allowed though not "ground". It won't show from top? It might show from side if camera low? Better not. Use flat disks via v.cylinder at y=0 or 1:
+  - For mounds: v.cylinder(x,0,z,r,2,snow) gives cylinder at y=0..1, but top surface is flat; still mounds.
+  - Or v.box(x-r,1,z-r,x+r,1,z+r,snow) creates a block mound.
+Maybe add snow drifts with v.box y=1 and smaller y=2. Good.
+- Add snow texture: random darker/white voxels on y=0 patch? Could be heavy. Instead add some small "snow shadow" patches using v.cylinder at y=0? But v.cylinder at y=0 with color "#e3f0fb" will overwrite some surface. Use a few.
+
+2. Foundation:
+- Outer foundation: `v.box(-12,0,-10,12,1,10,stone,"matte")`.
+- Add stone variation on outer face: for x=-12, z=-10..10; x=12; z=-10,10; use v.set with random stone colors. Also edges.
+- Inner step: `v.box(-10,2,-8,10,3,8,stoneDark,"matte")`.
+- Maybe another step y=4? Wait walls start y=4. Inner foundation top y=3; walls base y=4. So foundation is 4 blocks above ground (y=0..3) with steps at 0..1 and 2..3.
+- Add stones on foundation front: small boxes protruding? Use v.set.
+- Add dark shadow under foundation? Perhaps `v.clear`? Not necessary.
+
+3. Steps:
+- Front steps at z=8..12, x=-3..3.
+- Build from ground y=0 up to wall y=4 at entrance.
+- Let's do:
+  - step 1: v.box(-3,1,11,3,1,12,woodLight) (top y=1)
+  - step 2: v.box(-3,2,10,3,2,12,woodLight)
+  - step 3: v.box(-3,3,9,3,3,12,woodLight)
+  - step 4: v.box(-3,4,8,3,4,12,woodLight)
+  - This is 4 steps, but step 4 y=4 extends z=8..12; entrance wall z=7. Good.
+- But wood steps should be "front (+z) wooden steps". Add side stringers: v.box(-4,1,8,-4,4,12,timber) and x=4.
+- Add step edge shading? Use dark wood on front edges.
+- Add snow on steps? Maybe not; steps wooden, maybe light snow.
+- Could be snow-covered steps; but "wooden steps" should show. Maybe leave top surfaces wood, edges with snow.
+
+4. Firewood stack:
+- Beside entrance, e.g., right of steps at x=5..7, z=10..12, y=1..3.
+- Build stacked logs: horizontal cylinders? API cylinder is vertical only. Could use boxes and spheres. Use v.box for logs stacked horizontally: each log as box length along x, radius approximated by sphere ends? Simpler:
+  - Use v.cylinder vertical? Not good.
+  - Use v.box(5,1,10,7,1,12, wood) for bottom logs (2 logs side by side?) Then top log v.box(5,2,10,7,2,12, woodLight). Add end circles with v.sphere? Actually firewood stack can be crates:
+    - v.box(5,1,10,7,1,12, woodLight)
+    - v.box(5,2,10,7,2,12, wood)
+    - v.box(5,3,10,7,3,12, woodLight) maybe pyramid.
+  - Add dark ring details at ends: v.set at x=5,z=10 etc.
+  - Better create stacked horizontal logs along x:
+    - Layer 1 (y=1): two logs, z=10..12? v.box(5,1,10,7,1,11, wood) for log1, v.box(5,1,12,7,1,12, woodLight) for log2? But they'd merge. Use small gap.
+  - Add a wooden crate around? "small stack of cut firewood" simple.
+  - Use v.box at x=6..8, z=10..12:
+    - Bottom: v.box(6,1,10,8,1,12, woodLight)
+    - Middle: v.box(6,2,10,8,2,12, wood)
+    - Top: v.box(6,3,10,8,3,11, woodLight)
+    - Add circular end details: for each y, set voxels at x=8? Hmm.
+  - Add snow on top: v.set(6,4,10? Actually top at y=4? Wait foundation top y=4, steps y=4. Firewood on foundation maybe y=4? Let's place firewood on foundation inner step top y=3 or y=4? Foundation inner top y=3; walls start at 4. Firewood beside entrance on foundation at y=3? Could stack y=4..6 adjacent to step. But steps top y=4 at z=8, and foundation inner top y=3. Firewood could sit on step/foundation at y=4. Let's put at x=5..7, z=9..11, y=4..6. But z=9..11 overlap front step? Step is z=8..12, x=-3..3; different x. Fine.
+  - Add logs oriented along z maybe.
+
+5. Walls:
+- Build cream box: `v.box(-9,4,-7,9,16,7,cream,"matte")`.
+- Add side and back variation: random v.set on outer faces only. We can loop over x,z and y on surfaces:
+  - For front face z=7: set random creamLight/creamDark maybe.
+  - But if we add timber beams later, random underneath.
+- Add timber framing:
+  - Corner posts: `v.box(-9,4,-7,-8,16,7,timber,"matte")` etc? That would fill entire corner cube width 2, height 13, depth 15. But that's okay; dark corners.
+    - Actually use `v.box(-9,4,-7,-8,16,7,timber)` creates a full column of size 2x13x15, not just surface, but interior invisible. Fine.
+    - Similarly all four corners.
+  - Horizontal beams:
+    - Ground floor at y=4..5? Maybe base beam.
+    - Between floors at y=10..11 across entire house perimeter. We can add boxes for front, back, sides. But if we add a full box across x -9..9,y=10..11,z=-7..7, it fills interior and may block? Since interior solid anyway, but it's dark inside not visible except through windows. Better perimeter only:
+      - front: `v.box(-9,10,7,9,11,7,timber)`
+      - back: `v.box(-9,10,-7,9,11,-7,timber)`
+      - left side: `v.box(-9,10,-7,-9,11,7,timber)` (already corner)
+      - right side: `v.box(9,10,-7,9,11,7,timber)`
+      - Also add horizontal beam at y=4..5 and y=15..16? The gable and roof might hide.
+    - At y=15..16 eave beam all around.
+  - Vertical studs:
+    - Front/back at x=-6,0,6 maybe, y=4..16, z=7. But windows at x=-7..-5 and 5..7; studs at -6 would interfere with windows. Place studs at x=-8, -4, 0, 4, 8? Could place at -8 and 8 corners; -4,0,4 between windows and door. Maybe.
+    - Add vertical studs at x=-4,0,4 on front z=7, and x=-3,3 on back? But door at -1..1, so x=0 would clash. Could use dark trim around door instead. Let's not overdo.
+  - Add diagonal braces in facade corners from corner post to between-floor beam using v.line.
+  - Add timber log ends at side walls? Use horizontal dark bands on side surfaces.
+
+- Add plank texture on cream walls: random voxels on outer surfaces. Could make helper:
+```
+function wallTexture(x0,y0,z0,x1,y1,z1) {
+ for (let x=x0; x<=x1; x++) {
+  for(let y=y0; y<=y1; y++) {
+   if (Math.random()<0.06) v.set(x,y,z0, pick([creamLight,creamDark]));
+  }
+ }
+}
+```
+Need apply to front/back/side. But careful: setting random on front z=7 may overwrite timber if called after timber. We can call before timber, then timber on top. Good.
+
+- Windows:
+  - Need carve openings and add glass panes/frames. Let's define a helper `window(front, x0,y0,x1,y1)`? Need account z.
+  - We'll build windows on each face. Since wall thickness is entire body (solid), just carve at the face voxel(s) and add emissive panes.
+  - Better helper:
+```
+function addWindow(cx, y0, orientation, width, height) {
+  // orientation 'front','back','left','right'
+  ...
+}
+```
+But easier manually for front/back and sides.
+
+Let's define front facade windows:
+- Ground left: center x=-6, opening x=-7..-5, y=6..9.
+- Ground right: center x=6, opening x=5..7, y=6..9.
+- Upper left: x=-7..-5, y=12..15.
+- Upper right: x=5..7, y=12..15.
+- Balcony door central: x=-2..2, y=13..15.
+- Add window frames (trim) around each opening, mullions dividing into 2x2 or 2x3 panes.
+- Add sills.
+
+Back facade windows:
+- Ground left/right, upper left/right, maybe central door.
+- We can replicate with z=-7.
+
+Side walls x=±9:
+- Add windows: side wall length z=-7..7, width 15. Ground window at z=-4..0,y=6..9? Upper window z=1..5,y=12..15? Add a side door maybe? Not needed but add timber and perhaps a cellar hatch.
+- Since side walls are long, add 2 windows each and some boarded panels.
+
+Need also interior? Not visible through solid walls except windows. We can make window openings reveal warm emissive; but if wall solid behind, we could fill interior just behind windows with dark or warm emissive? Since we carve only face voxel, the pane at face covers it, so not needed. For openings, we can add emissive pane at face only. Good.
+
+Detailed window construction:
+Let's define function for a window on a plane:
+```
+function windowAt(x0,y0,z0,x1,y1,z1, frameColor) {
+  // opening at face z? 
+}
+```
+But faces can be x=-9 or 9.
+
+We could simply:
+- For each window, define opening box on surface.
+- Clear box.
+- Build frame by placing boxes around opening:
+  - For a front/back window at z=7:
+    - top frame: v.box(x0-1, y1+1, 7, x1+1, y1+1, 7, timber)
+    - bottom frame/sill: v.box(x0-1, y0-1, 7, x1+1, y0-1, 8, woodLight) (extended outward)
+    - left: v.box(x0-1,y0-1,7,x0-1,y1+1,7, timber)
+    - right similarly.
+    - pane: v.box(x0,y0,7,x1,y1,7,glass,"emissive")
+    - mullions: vertical at center x, horizontal at mid y.
+- But if we clear first, frame boxes may overwrite opening edges. Better build frame first then clear opening interior. We'll use helper:
+```
+function makeWindow(x0,y0,x1,y1,z, faceNormal) {
+  // frame extents x0-1..x1+1, y0-1..y1+1 at z
+  ...
+}
+```
+For z=7, frame thickness one voxel at z. For back z=-7. For side x=9, frame extents z0-1..z1+1,y0-1..y1+1 at x. Need separate functions.
+
+Maybe generic `windowOnFace(axis, fixed, x0, y0, z0, x1, y1, z1)` too much. Let's write dedicated loops.
+
+Since walls are solid, frame just 1 voxel thick on face looks okay. Emissive pane 1 voxel thick. Add mullions.
+
+Need ensure frames don't cover adjacent windows/door. Spacing good.
+
+Let's map facade coordinates:
+- x from -9 to 9.
+- Window openings:
+  - Lower left: x -7..-5, y 6..9.
+  - Lower right: x 5..7, y 6..9.
+  - Upper left: x -7..-5, y 12..15.
+  - Upper right: x 5..7, y 12..15.
+  - Central balcony: x -2..2, y 13..15.
+- Frame extents:
+  - For lower left: x -8..-4, y 5..10. This overlaps lower beam at y=10? We can place beam after window? Better avoid overlap: place horizontal beam y=10..11 across facade but window frame top at y=10, which would conflict? Frame top y=10, beam y=10..11. Could be okay if we don't want beam across window. Let's place between-floor beam at y=10..11 and window frame top at y=10, overlapping. Maybe shift beam to y=10 only and frames y=5..10. It will look like beam at top of window. Or place beam y=10..11 after window and it covers top frame partially. Not ideal.
+  - Alternative: no full-width beam at y=10; instead use timber lintels above windows and sill. But "timber framing" wants beams. We can add horizontal beam y=10..11 across facade but windows at y=6..9 are below; upper windows y=12..15 above. So no conflict except frame top at y=10. Keep frame top at y=10; beam y=10..11 covers top frame line, okay.
+- Add window frames with top at y=10, bottom at y=5 (extend to y=5). Ground floor starts y=4, so sill at y=5 is good.
+- Upper windows: y=12..15, frame y=11..16. But upper wall ends y=16; okay. Add beam at y=11? That's the floor beam. Fine.
+- Add mullions at x=-6 for left windows, x=6 for right, and horizontal y=7 or 13.
+
+Balcony door: x=-2..2,y=13..15. Frame x=-3..3,y=12..16. Add a transom? Maybe central small window at y=16? Actually wall top y=16, gable above. Balcony rail top y=16? Let's keep.
+
+Balcony deck:
+- deck top y=12; extend z=8..12. The wall opening y=13..15. Add wooden door frame and emissive panel? If it's a balcony, the opening could be open to interior; but to avoid solid interior behind, add a warm emissive "door glass" or a wooden door. "carved upper wooden balcony with railing" implies a carved opening with railing, maybe door. We can put a wooden balcony door with warm light. Let's make it an open alcove with warm emissive pane behind. But then it's just a window. Maybe a wooden door with a small paned window:
+  - Door slab: v.box(-2,12,7,2,15,7, woodLight) then clear panel x=-1..1,y=13..14 emissive, add frame.
+  - But wall opening? We could not clear the whole opening; instead place door in front of wall. However deck at z=8, wall at z=7, so door at z=7 covers. Fine.
+  - But requirement says "carved upper wooden balcony" maybe needs carved opening. We can carve central opening and fill with emissive to simulate warm interior.
+  - Let's carve opening x=-2..2,y=13..15,z=7 and add emissive glass x=-1..1,y=13..15? Add wooden frame.
+- Railings:
+  - front: y=13..15? Let's set rail bottom y=13, top y=16.
+  - deck top y=12. Railing posts y=13..16.
+  - Front rail at z=12: horizontal bottom y=13, top y=16, vertical balusters at x=-5,-3,-1,1,3,5.
+  - Side rails x=±5, z=8..12: bottom y=13, top y=16, balusters at z=8,10,12.
+  - Add decorative snow on rail top? Maybe.
+- Balcony supports: dark beams under deck at y=11, z=8..12, x=-5..5 maybe.
+- Add deck planks with light/dark wood variation.
+
+Roof construction:
+- Need build after walls so roof sits over.
+- For x -11..11:
+  - for z -11..11:
+    - topY = 26 - floor(|x|*10/11)
+    - botY = topY - 2
+    - fill y=botY..topY with shingle colors.
+- But this fills entire roof volume under top surface, including interior. Fine.
+- Need maybe add ridge cap: at x=0..1, z -11..11, y=topY+? Actually ridge top at y=26. Add row `v.box(0,top, -11,1,top,11, roofDark)`? Wait top formula at x=0 is 26. Add ridge cap y=26..27 maybe x=0? Let's do x=-1..1,y=26..27, roofDark or snow.
+- Add eave rafters under roof: at x=±11, maybe horizontal dark beams under eave. Also front/back edges.
+- Add gable trusses visible on front/back? Could add dark timber trusses inside gable (behind wall), but wall covers. Not needed.
+- Add snow on roof:
+  - For each x,z, topSnowY = topY + 1 + variation (0..2). Fill y=topY+1..topSnowY with snow.
+  - But at eaves, snow should overhang. Add at x=±11, z=-11..11: additional snow y=17..20 maybe.
+  - Add thick snow banks along ridge.
+  - Add drifts on gable walls? Maybe snow on top of upper walls not under roof.
+  - Add snow on eave lip at y=13? Actually icicles hang from eave underside.
+- Add icicles:
+  - Along x=±11 eaves, for z=-10..10 step maybe 2:
+    - At random x offset? Use x=±11, y=13..10? They hang from underside y=14. So icicle from y=13 down to y=9, 1 voxel wide maybe, material glass `#d9eefc`.
+    - Add slight variation length 2-5.
+    - Also along front/back eave edges at z=±11? The roof front/back edges have eaves too. Add icicles at z=±11 across x? But front facade z=7 under roof overhang; icicles at z=11 hang over front yard. Yes, add icicles along front edge z=11 and back z=-11, x=-10..10 step 2. They hang from underside at y=14? Actually at z=11, roof top=16, underside=14; good.
+  - Add snow at icicle bases.
+
+Roof shingle texture:
+- We can vary color based on x/y: For each voxel (x,y,z):
+  - base color chosen from [#2f2a30,#342e38,#29242b].
+  - Maybe add dark course lines: if y % 3 === 0? But y differs per x. Could use `y % 2` and x variation.
+  - For speed, use v.box per x,z? Actually loop setting all. 23*23*3~1587 voxels only. Fine.
+- Add shingle highlights? Not necessary.
+
+Roof snow "thick drifted":
+- Fill roof top plus 1-3 blocks. Need ensure snow doesn't obscure roof too much from top view; but top view likely mostly snow, with dark roof edges and chimney. Maybe that's fine. Could leave some roof visible by snow only partially? Requirement says blanketed in thick drifted white snow, so roof mostly white.
+- Add snow drifts that hang slightly over sides.
+- Add icicles along eaves.
+
+Top view: The roof, snow, chimney, trees, path. Good.
+
+Chimney:
+- Build after roof.
+- x=6..8,z=1..3.
+- v.box(6,14,1,8,30,3,stone,"matte")? If starting y=14, it intersects roof from y=14 to 21 at x=6..8. Good.
+- Add stone texture / cap:
+  - v.box(5,30,0,9,31,4,stoneDark,"matte").
+  - v.box(6,31,1,8,31,3,roofDark?) maybe.
+  - v.box(6,32,1,8,32,3,smoke? no)
+  - Add dark opening: clear? maybe a black voxel at top? But smoke starts at y=32.
+  - Add brick/stone variation.
+- If chimney cap wider at y=30..31.
+- Add a small metal band at y=29 maybe "metal".
+- Add soot black on roof below chimney? Maybe dark patch.
+
+Smoke:
+- Starting at x=7,z=2,y=33.
+- Curl: for y=33..48:
+  - dx = Math.round(Math.sin((y-33)*0.35)*2)
+  - dz = Math.round(Math.cos((y-33)*0.28)*2)
+  - base x = 7 + dx, z = 2 + dz.
+  - Add several voxels (e.g., 2x2) with light gray and variation.
+  - Maybe smoke drifts front (+z) and up; use dx and dz.
+  - Add occasional random cluster.
+- Need use material matte.
+
+Pine trees:
+- Implement `pinetree(x,z,scale)`.
+- Place trees flanking:
+  - Left front: x=-16,z=8
+  - Left back: x=-18,z=-6
+  - Right front: x=16,z=9
+  - Right back: x=18,z=-4
+  - Maybe extra small at x=-14,z=0, x=14,z=2.
+- Ensure they don't overlap chalet.
+- Build each:
+  - trunk `v.cylinder(x,0,z,1,3,"#4a3524","matte")` plus maybe root.
+  - Foliage tiers from y=2 to top. Use cylinder slices:
+```
+function pine(x,z,scale) {
+  const tiers = [
+    {y0:2, y1:5, r:4*scale?}
+  ];
+}
+```
+But radius scale. Let's just build per y:
+```
+const height = 10 + scale*3;
+for (let y=2; y<height; y++) {
+  const t = (y-2)/Math.max(1,height-2);
+  let r = Math.max(1, Math.round((1-t)*(4+scale) +1));
+  v.cylinder(x,y,z,r,1, green,"matte");
+}
+```
+This creates a cone. But `v.cylinder` with r=1 and h=1 might be fine. However using cylinder for every y may generate many voxels and overlapping with trunk. Fine.
+- Snow dusting: after building foliage, set snow voxels on upper surfaces:
+  - For each y, for each x/z in cylinder? Hard. Instead use a few spheres:
+    - `v.sphere(x, height, z, 1, snow)` at top.
+    - `v.sphere(x, y, z, r, snow)` would be too much. Instead set snow on top voxel of each tier.
+    - Could compute for each (x,z) within radius 4 at the topmost y of foliage and set snow if inside. That is a disk.
+  - Add snow patches at random positions: for each y, for random offsets within radius, set snow. But that could be expensive but fine.
+- To keep snow "dusted", add white voxels on the upper sides of branches. We can use v.set for random positions on the foliage surface after building.
+- Also maybe use green material with subtle variation.
+
+Need ensure no accidental use of `v.cylinder` with height 0 or negative.
+
+Let's estimate total voxels if we use loops:
+- roof: 23*23*3=~1587
+- walls body 19*15*13=3705
+- snow ground: cylinder radius 34 ~3635
+- foundation: ~1300
+- trees: maybe 6*400=2400
+- misc ~3000.
+Total ~15k, far below 150k. Could add more detail (e.g., 2 stories interior not needed). Good.
+
+But need "detailed" and "rich". We can add more: interior visible through windows? Could make walls hollow and fill interior with rooms? That would be complex. But scene photographed from outside; not necessary. Maybe add interior glow through windows by emissive panes; enough.
+
+Need maybe add "front camera" orientation. We'll ensure front has steps, door, balcony, windows.
+
+Let's now write code in detail. Need carefully manage helper functions and order.
+
+Detailed implementation plan:
+
+```
+function build(v) {
+  // palettes
+  ...
+  // helpers
+  function setBox(x0,y0,z0,x1,y1,z1,color,mat) { v.box(...); }
+  function clearBox(...) { for ... v.clear; }
+  function rr(n) { return Math.floor(Math.random()*n); }
+  function pick(a) { return a[rr(a.length)]; }
+  function randBool(p) { return Math.random() < p; }
+  function jitter(x) { return x + (rr(3)-1); }
+```
+Maybe avoid `Math.random` too much? Fine.
+
+Snow ground:
+```
+  v.cylinder(0,0,0,34,1,snow,"matte");
+  // subtle color mottling
+  for (let i=0;i<400;i++) {
+    const x = rr(69)-34;
+    const z = rr(69)-34;
+    if (x*x+z*z > 34*34) continue;
+    if (Math.random()<0.2) v.set(x,0,z,pick([snowDeep, "#eaf4fe"]));
+  }
+  // drifts
+  const drifts = [[-24,-14,5],[-12,18,6],[22,-10,5],[25,12,5],[-20,22,4],[12,-24,6],[-30,2,4]];
+  for (...) {
+    const [dx,dz,r]=...
+    v.box(dx-r,1,dz-r,dx+r,1,dz+r,snow,"matte");
+    v.box(dx-r+1,2,dz-r+1,dx+r-1,2,dz+r-1,snow,"matte");
+  }
+```
+But drifts with r up to 6 might be huge and at y=1. Fine. Could add a snow mound at foundation corners.
+
+Foundation:
+```
+  v.box(-12,0,-10,12,1,10,stone,"matte");
+  v.box(-10,2,-8,10,3,8,stoneDark,"matte");
+  // random stone blocks
+  for (let i=0;i<80;i++) { ... }
+```
+But random on foundation surfaces only.
+
+Let's think about foundation: outer y=0..1, inner y=2..3. But if walls y=4..16, foundation inner top y=3. Good.
+
+Add "stepped stone foundation" maybe visible around: outer lower ring x=-12..12 z=-10..10 top y=1; inner step x=-10..10 z=-8..8 top y=3; top of foundation is y=3, walls start y=4. So there's a 1-voxel gap? Walls bottom y=4, foundation top y=3. Fine, no gap, adjacent.
+
+But outer foundation ring is 25x21; inner ring 21x17. Visible steps around all sides. Good.
+
+Add stone texture:
+- For outer face x=-12, x=12, z=-10,10 and inner face x=-10,10 z=-8,8, loop y and set random stone colors.
+- Add some blocks protruding: v.box(-13,0,-3,-13,0,-1,stoneLight) etc.
+
+Snow around foundation: We can add snow drifts at corners later.
+
+Steps and firewood:
+```
+  // steps
+  v.box(-3,1,11,3,1,12,woodLight,"matte");
+  ...
+  v.box(-4,0,8,-4,4,12,timber,"matte");
+  v.box(4,0,8,4,4,12,timber,"matte");
+  // front edges
+  v.box(-3,1,12,3,1,12,woodDark,"matte");
+  ...
+```
+But side stringers at y=0..4; okay.
+
+Firewood:
+- Place at x=6..8, z=9..11, y=4..6? But ground foundation top y=3, step top at z=8..12 y=4. Firewood at x=6..8 z=9..11 on foundation top? That is y=3, so base y=4. Good.
+- Build logs along z:
+  - bottom layer y=4: two logs: v.box(6,4,9,8,4,10, woodLight) and v.box(6,4,11,8,4,11, wood)? Actually both are boxes overlapping? They don't overlap, just adjacent z.
+  - second layer y=5: v.box(6,5,9,8,5,11, wood) maybe one log spanning.
+  - top y=6: v.box(6,6,10,8,6,10, woodLight) one short.
+  - Add ends: maybe set dark circles on x=8 face? Hard.
+  - Add snow on top y=7 at a couple spots.
+- Alternatively use cylinders? Horizontal logs cannot be made with v.cylinder (vertical only). Boxes are okay.
+- Add crate? Not needed.
+
+Walls:
+```
+  v.box(-9,4,-7,9,16,7,cream,"matte");
+```
+Add cream texture on outer surfaces:
+```
+  function textureWalls() {
+    const cols=[creamLight, cream, creamDark, "#efe0c6"];
+    // front/back
+    for (let x=-9;x<=9;x++) for(let y=4;y<=16;y++) {
+      if (Math.random()<0.08) v.set(x,y,7,pick(cols));
+      if (Math.random()<0.08) v.set(x,y,-7,pick(cols));
+    }
+    // sides
+    for (let z=-7;z<=7;z++) for(let y=4;y<=16;y++) {
+      if (Math.random()<0.08) v.set(-9,y,z,pick(cols));
+      if (Math.random()<0.08) v.set(9,y,z,pick(cols));
+    }
+  }
+```
+But this includes interior? Only faces. It will also add texture to faces that later get windows. We'll build windows after, overwriting. Good.
+
+Add gable walls front/back:
+- Need fill triangular above y=16 for x -9..9.
+- For each x:
+  - `underside = 26 - floor(|x|*10/11) - 2`? Wait top formula `topY = 26 - floor(|x|*10/11)`; underside = topY-2. Gable wall top should be underside (or underside? Wall should fill up to underside). Let's fill y=17..underside inclusive. But if underside=24 at x=0.
+- Add gable wall color cream with texture. Use v.box per x:
+```
+for (let x=-9;x<=9;x++) {
+  const top = 26 - Math.floor(Math.abs(x)*10/11) - 2;
+  if (top >= 17) v.box(x,17,-7,x,17,7? ...)
+}
+```
+Wait front wall is at z=7 only, so fill a line x, y=17..top, z=7. Use v.box(x,17,7,x,top,7,cream). Similarly back z=-7. Also maybe side gable? No, sides are long walls; not triangular. But the roof interior at front/back? The front/back walls are the gable ends; we only need wall at z=7 and z=-7. Good.
+- But the triangular gable wall at front/back should be thicker? It can be 1 voxel, fine.
+- Add timber ridge beam on gable? Not visible.
+- Add dark timber trim along gable edge? Maybe.
+
+Wait: If body box is solid and front/back walls only at z=±7, the gable triangles are just 1-voxel walls; the roof overhangs beyond front/back z=±11, so the triangular gable wall is visible from front. Fine.
+
+But note: The body box x -9..9, z -7..7 includes front/back walls at z=±7 and side walls. The gable triangles at z=±7 fill the top. Good.
+
+Roof overhang: roof extent x -11..11, z -11..11. Side eaves at x=±11. Front/back edges at z=±11 are not "eaves" in the same sense? The roof ridge runs along z, so the short edges at z=±11 are overhangs of the same sloping planes; from front view, you see the gable triangle and overhanging roof above.
+
+Need add gable wall texture and maybe snow on gable edges.
+
+Timber framing:
+Let's add on all faces:
+- Corner posts:
+```
+v.box(-9,4,-7,-8,16,7,timber,"matte");
+v.box(8,4,-7,9,16,7,timber,"matte");
+v.box(-9,4,-7,-9,16,-6,timber,"matte");
+v.box(9,4,-7,9,16,-6,timber,"matte");
+```
+Wait these fill corners:
+  - Front-left x=-9..-8,z=7.
+  - Front-right x=8..9,z=7.
+  - Back-left x=-9..-8,z=-7.
+  - Back-right x=8..9,z=-7.
+But side walls at x=±9 already get dark posts along one voxel z=7 and z=-7; maybe make side posts full depth? We can add:
+```
+v.box(-9,4,-7,-9,16,7,timber) // left side entire
+v.box(9,4,-7,9,16,7,timber) // right side entire
+```
+This makes entire side wall dark, not good.
+Better add corner posts width 2 at corners:
+- left corner x=-9..-8,z=-7..7? That's a full column depth 15, dark. But only corner from front/back; from side view it's the whole wall? Actually from side view, the corner is at x=-9, the wall extends z=-7..7; if we fill x=-9..-8,y=4..16,z=-7..7, that's the entire side wall thickness 2 and dark, not good. Need corner posts only near corners:
+  - front-left: x=-9..-8, y=4..16, z=6..7.
+  - front-right: x=8..9,z=6..7.
+  - back-left: x=-9..-8,z=-7..-6.
+  - back-right: x=8..9,z=-7..-6.
+This gives corner posts on front/back only, not side? Side view sees them at edges. Fine.
+- Add timber beams perimeter at y=10..11:
+  - front: x=-9..9,z=7
+  - back: x=-9..9,z=-7
+  - left: x=-9,z=-7..7
+  - right: x=9,z=-7..7
+This creates a horizontal band.
+- Add beam at y=4..5 base? Maybe.
+- Add eave beam at y=15..16 around perimeter:
+  - front: x=-9..9,z=7
+  - back: x=-9..9,z=-7
+  - left: x=-9,z=-7..7
+  - right: x=9,z=-7..7
+- Add vertical studs on front/back between beams? Maybe at x=-6, -3, 3, 6? But windows occupy x=-7..-5 and 5..7; studs at -6 and 6 would be in windows. Let's place studs at x=-3,0,3 between windows and door. But door central x=-1..1. We can omit 0. Stud at x=-3,3 could work. Add vertical posts x=-3..-3,3..3,y=4..16,z=7. They don't interfere with windows at x=-7..-5 and 5..7, door x=-1..1. Good. But balcony door x=-2..2, y=13..15; studs at -3,3 are outside. Fine.
+- Add studs on back at x=-3,3? Could be. Side walls: studs at z=-3,0,3 maybe.
+- Add diagonal braces at front corners: v.line(-9,5,7,-5,10,7,timber) etc. But these lines may cross wall, only on surface z=7. Use v.line(-9,5,7,-5,10,7), `v.line` will produce voxels between endpoints, good. Add on other corners, maybe all corners.
+- Add timber "logs" horizontal on walls: The beams at y=10 and y=15 plus corner posts and studs give framing. Could add small cross ties at y=7,12? Might be too much.
+
+Need add window frames and windows after timber so they overlay.
+
+Window function:
+Let's write generic for front/back:
+```
+  function facadeWindow(x0,y0,x1,y1,z,cx? ) {
+    // Clear opening
+    clearBox(x0,y0,z,x1,y1,z);
+    // Frame around
+    v.box(x0-1,y0-1,z,x1+1,y0-1,z,timber); // sill/bottom frame
+    v.box(x0-1,y1+1,z,x1+1,y1+1,z,timber); // top lintel
+    v.box(x0-1,y0,z,x0-1,y1+1,z,timber); // left
+    v.box(x1+1,y0,z,x1+1,y1+1,z,timber); // right
+    // Pane
+    v.box(x0,y0,z,x1,y1,z,warmpane,"emissive");
+    // Mullions
+    const mx = Math.floor((x0+x1)/2);
+    const my = Math.floor((y0+y1)/2);
+    v.box(mx,y0,z,mx,y1,z,timberDark);
+    v.box(x0,my,z,x1,my,z,timberDark);
+    // Sill extending outward
+    const zOut = z > 0 ? z+1 : z-1;
+    v.box(x0-1,y0-1,zOut,x1+1,y0-1,zOut,woodLight);
+  }
+```
+But this places sill below window and top lintel above. The bottom frame at y0-1 and sill at y0-1 outward. Good.
+- Need clear only face voxel. The frame boxes around may overwrite neighboring wall; okay.
+- Add windows with these coordinates:
+  - Lower left: x0=-7,x1=-5,y0=6,y1=9
+  - Lower right: x0=5,x1=7,y0=6,y1=9
+  - Upper left: x0=-7,x1=-5,y0=12,y1=15
+  - Upper right: x0=5,x1=7,y0=12,y1=15
+- For back, call same with z=-7. But orientation of sill outward works (zOut = -8) automatically. Good.
+- For central balcony opening at z=7, we can use a larger window-like opening x=-2..2,y=13..15 with emissive? But for balcony, better custom.
+
+However, `clearBox(x0,y0,z,x1,y1,z)` only clears one voxel at z; since walls are solid, the emissive pane at z covers it. Fine.
+
+Add window frames with woodLight sills extending outward. On side walls, need separate function:
+```
+  function sideWindow(y0,z0,y1,z1,axis,cx) { ...}
+```
+Let's write a helper `windowOnSide(axis, fixed, x0,y0,z0,x1,y1,z1)` but simpler manual for x=±9:
+- For x=9 face, opening z0..z1, y0..y1.
+- Frame: top/bottom in z; sides in z; pane; mullions.
+- Sill extends outward x=10.
+
+Let's define generic `windowOnAxis(axis, fixed, a0,b0,a1,b1)` where:
+- axis = 'z' for front/back at fixed z, coordinates x/y.
+- axis = 'x' for sides at fixed x, coordinates z/y.
+This may be cleaner:
+```
+function windowOnAxis(axis, fixed, a0, y0, a1, y1) {
+  // a is x for z-axis face, z for x-axis face
+  // clear
+  for (let a=a0; a<=a1; a++) for(let y=y0;y<=y1;y++) {
+     if (axis==='z') v.clear(a,y,fixed); else v.clear(fixed,y,a);
+  }
+  // frame around
+  ...
+  // pane
+  ...
+  // mullion
+  ...
+  // sill outward
+  ...
+}
+```
+But need distinguish front/back and left/right for out direction. Use fixed and a coordinate.
+Let's implement manually maybe less bug.
+
+Could define:
+```
+function paneWindow(x0,y0,z0,x1,y1,z1) {
+  // opening is axis-aligned box; only for surface? We'll clear.
+}
+```
+Hmm.
+
+Let's write dedicated front/back helper and side helper.
+
+Front/back helper:
+```
+  function facadeWindows(z) {
+    // openings
+    clearBox(-7,6,z,-5,9,z);
+    clearBox(5,6,z,7,9,z);
+    clearBox(-7,12,z,-5,15,z);
+    clearBox(5,12,z,7,15,z);
+    // frames + panes
+    windowAtZ(-7,6,-5,9,z);
+    ...
+  }
+```
+But central balcony opening custom.
+
+Maybe better function `windowFrameZ(x0,y0,x1,y1,z)`:
+- clear opening.
+- bottom/top/left/right frames.
+- pane emissive.
+- mullions.
+- sill.
+Use call for each.
+
+Similarly `windowFrameX(y0,z0,y1,z1,x)`:
+- clear opening.
+- bottom/top/left/right frames.
+- pane.
+- mullions.
+
+Need ensure frame sizes don't go outside wall. For front x0=-7,y0=6,y1=9, frame at x=-8..-4,y=5..10. Good.
+Upper x0=-7,y0=12,y1=15: frame y=11..16, x=-8..-4. Good.
+Door/central opening frame x=-3..3,y=12..16. But that overlaps upper windows at x=-7..-5 and 5..7? No.
+Balcony deck and railings.
+
+Back windows: same.
+
+Side windows: choose maybe z=-5..-2 and z=2..5? Wait x=9 side wall z=-7..7. Add windows:
+- Ground left? On side x=9, maybe z=-4..-1,y=6..9; and upper z=1..4,y=12..15? But balcony front z=7 not interfering. On x=-9 similarly.
+- Could add a side door at z=3..5,y=4..9 on x=9? Not necessary.
+- Add a small side window at z=-3..0,y=6..9 and z=2..5,y=12..15 for each side.
+- Add timber studs at z=-3,0,3 on side faces; windows avoid these? z=-3 and 0 would hit window z=-4..-1? Maybe not. Let's place side windows at z=-3..0 and z=3..5? The studs at z=-3,0 would interfere. We can skip side studs or place at z=-6 and 6.
+
+Let's simplify: On side walls, add two windows each:
+- x=±9, z=-5..-2,y=6..9
+- x=±9, z=2..5,y=12..15
+- Timber studs at z=-6 and 6 maybe corners only.
+- Add horizontal beams y=10,15.
+
+Roof:
+- Need build after walls/timber/windows so roof covers top. But roof generation may overwrite some upper wall? The roof bottom at x=0 is y=24, well above wall. At x=11 eave bottom y=14, which intersects walls? Walls x=±9, so roof at x=11 not intersect. At x=10, bottom y=15, above wall top 16? Actually at x=10, roof bottom 15, top 17. Side wall top y=16 at x=9; roof at x=10 doesn't touch wall. Good.
+- The roof front/back overhang z=±11, overhanging wall z=±7.
+- Build roof with v.box per row? Use loop.
+- Add shingle color variation. Could set all roof voxels with one base color then random texture on top. If we fill with v.box, we can't vary per voxel easily. But we can set top surface colors. Let's do:
+```
+for x=-11..11:
+  for z=-11..11:
+    top=...
+    bot=top-2;
+    v.box(x,bot,z,x,top,z,"#2f2a30","matte");
+```
+This uses 23*23 calls; fine.
+- Then add shingle variation on top surface:
+  - For each x,z, set top voxel color to pick(roof palette); set top-1 maybe darker; and at eave edges maybe dark.
+  - Add rows on top surface: maybe alternate x? Use `Math.random`.
+- But roof top surface is only 1 voxel thick per x,z; the visible top is top. Good.
+- Add dark shingle courses: set top-1 and top-2 to roofDark? Could.
+- Add eave rim: at x=±11, top=16; set y=16 to roofDark maybe.
+- Add snow after.
+
+Snow on roof:
+```
+for x=-11..11:
+  for z=-11..11:
+    top = 26 - Math.floor(Math.abs(x)*10/11);
+    let n = 1 + rr(3); // 1..3
+    if (Math.abs(x) === 11) n = 4;
+    for (let y=top+1; y<=top+n; y++) v.set(x,y,z,pick([snow,"#f4faff"]), "matte");
+```
+- This will add snow on roof and eave top. But at x=0 ridge, n up to 3, and at x=11 eave top 16, snow up to 20. Good.
+- Add snow piles along ridge and eaves thicker.
+- Need "thick drifted white snow" so snow depth 1-3 blocks. At roof edges, maybe 4.
+- Add random drifts on roof: a few extra blobs at random x,z with snow.
+- Add icicles along eaves:
+  - For z=-10..10 step 2 at x=-11 and 11:
+    - length 2..5.
+    - set glass voxels from y=13 down to y=13-length.
+    - Add top snow at y=14.
+  - For x=-10..10 step 2 at z=-11 and 11:
+    - same.
+  - Need ensure icicles at x=±11, z edges and front/back edges not duplicate but okay.
+- Add snow on eave lip at y=14? Actually eave underside at y=14. Icicles start y=13.
+- Add snow on gable wall top maybe.
+
+Roof eave rafters:
+- Add dark timber under eave at x=±11, z=-11..11, y=14? Since roof underside at x=±11 y=14. Add rafter beams? Could be visible from front/side. Use v.box(11,14,-11,11,15,11,timber) or at y=14. But if roof fill y=14..16, we could set some dark at edges. Maybe.
+- Add front/back eave rafters at z=±11 across x.
+
+Chimney and smoke:
+- Build after roof.
+- Stone chimney x=6..8,z=1..3,y=12..29.
+- But if chimney starts at y=12 and roof at x=6..8 top ~21, it intersects. Good.
+- Add cap y=30..31 wider.
+- Add brick/stone variation.
+- Add metal band y=28 maybe material metal.
+- Add soot on roof under chimney? Use dark voxels at x=5..9,z=0..4,y=16? Maybe.
+- Smoke from y=32 upward.
+
+Smoke placement:
+```
+  let sx=7, sz=2;
+  for (let y=32; y<=50; y++) {
+    const k = y-32;
+    const dx = Math.round(Math.sin(k*0.32)*2.2);
+    const dz = Math.round(Math.cos(k*0.23)*2.0) + Math.round(k*0.05); // drift
+    const x = sx+dx;
+    const z = sz+dz;
+    v.set(x,y,z,pick(smokeColors),"matte");
+    if (k%2===0) v.set(x+1,y,z,pick(smokeColors),"matte");
+    if (k%3===0) v.set(x,y,z+1,pick(smokeColors),"matte");
+  }
+```
+- Ensure smoke stays within bounds.
+- Maybe add small "curl" ring? Not needed.
+
+Pines:
+Let's implement robustly:
+```
+  function pine(x,z,scale) {
+    const trunkColor = "#4a3524";
+    const height = 12 + scale*2;
+    // trunk
+    v.cylinder(x,1,z,1,3,trunkColor,"matte");
+    // foliage
+    for (let y=3; y<=height; y++) {
+      const t = (y-3)/Math.max(1,height-3);
+      let r = Math.max(1, Math.round((1-t)*(3+scale)+1));
+      const col = pick([pine1,pine2,pine3]);
+      v.cylinder(x,y,z,r,1,col,"matte");
+    }
+    // snow dust
+    for (let y=5; y<=height; y++) {
+      const t = (y-3)/Math.max(1,height-3);
+      let r = Math.max(1, Math.round((1-t)*(3+scale)+1));
+      // top surface maybe
+      const ox = rr(r+1)-?;
+      ...
+    }
+    // top snow cap
+    v.sphere(x,height+1,z,1,snow,"matte");
+    v.sphere(x,height+2,z,1,snow,"matte");
+  }
+```
+But using `v.cylinder` for each y with radius r creates a cone-like shape. However `v.cylinder` at y=3 with radius 4 and height 1 creates a cylinder of radius 4 at y=3. At y=4 same, etc. This forms a column. As radius decreases, a stepped cone. Good.
+- Snow dust on foliage: We can add snow on topmost voxel of each horizontal ring. But cylinder generates voxels within radius; the topmost y at a given (x,z) is not trivial. We can simply add snow voxels at random positions near surface:
+```
+for (let i=0;i<(scale+2)*10;i++) {
+  const ang = Math.random()*Math.PI*2;
+  const r = 1+Math.random()*(3+scale);
+  const xx = x + Math.round(Math.cos(ang)*r);
+  const zz = z + Math.round(Math.sin(ang)*r);
+  const y = 4 + Math.round(Math.random()*(height-4));
+  if (Math.hypot(xx-x,zz-z) <= 3+scale) v.set(xx,y,zz,Math.random()<0.75?snow:"#eaf5ff");
+}
+```
+But this may add snow in air because radius at that y may be smaller. Check:
+- At y, foliage radius should be `Math.max(1, Math.round((1-t)*(3+scale)+1))`. Use same t; if distance > radius, skip. Also only near surface, maybe `dist >= r-1`.
+- This gives snow speckles on outer surfaces.
+- Add cap: at y=height, for each x,z within radius 1 or 2, set snow.
+- Could also add snow on top of each tier: maybe set at y=height? Fine.
+
+Trunk: v.cylinder at y=1..3. Snow at base maybe.
+
+Place pines:
+- (-15,7),(-18,-5),(15,8),(18,-6), maybe (-13,-1),(13,0) smaller.
+- Need ensure they don't overlap step/firewood or foundation. Good.
+- Maybe tree at x=22,z=14? But bounds.
+
+Rocks/snowmounds:
+- Add a few rocks near foundation and pines.
+- Maybe add small evergreens near back.
+
+Front details:
+- Add lanterns:
+  - Near door: post at x=-4,z=10? y=3..6 with emissive sphere.
+  - Near balcony: hanging lanterns at x=-4,z=12 and x=4,z=12 under balcony, emissive.
+  - Add a lantern on foundation right.
+- Emissive lanterns add warm glow.
+- Add a small "welcome" sign? Not needed.
+- Add snow on steps? Maybe light layer.
+- Add a doormat? Could add dark mat.
+
+Let's ensure "warm glowing emissive paned windows and doorway":
+- Doorways on front and maybe back. Use emissive panes.
+- Door construction:
+  - Front door opening x=-1..1,y=4..10,z=7.
+  - Frame x=-2..2,y=3..11? But wall bottom y=4. Use frame y=3..11, x=-2..2. Then clear opening x=-1..1,y=4..10. Then emissive pane x=-1..1,y=4..10. Add door frame and mullion maybe.
+  - Add door threshold at y=4? Steps top y=4.
+  - Add a small overhang above door? Maybe.
+- Back door: x=-1..1,y=4..10,z=-7, frame, emissive.
+- Balcony door emissive.
+
+Let's define `makeDoor(x0,y0,z0,x1,y1,z1)`?
+- Door frame:
+  - outer frame box `x0-1..x1+1,y0-1..y1+1,z`.
+  - clear opening.
+  - emissive pane.
+  - add mullion.
+- Front door y0=4,y1=10.
+- Back door same.
+
+But if we fill wall cream then add timber, the frame boxes will sit over. Good.
+
+Need add "stepped stone foundation" maybe with stone color variation and steps? The front wooden steps are separate.
+
+Let's think about top view: Roof snow white with dark roof edges, chimney, smoke, pines with green/snow, snow ground. Good.
+
+Potential issue: The `v.box` API may fill axis-aligned box but our random texture calls `v.set` on existing voxels. That's fine. But if we call `v.set` with a coordinate outside bounds, no matter? We should keep within.
+
+Potential issue: Maximum 150,000 voxels. Our code might do many random sets but not huge. Need estimate:
+- Snow ground ~3600.
+- Foundation ~1300.
+- Walls body ~3700.
+- Gable ~2*? maybe 200.
+- Windows/doors frames ~300.
+- Roof ~1600.
+- Snow roof ~23*23*2.5 ~1300.
+- Icicles ~100.
+- Chimney ~200 + cap.
+- Smoke ~80.
+- Pines ~6*500=3000.
+- Trees maybe more with snow ~1000.
+- Steps/firewood/lanterns ~500.
+Total <20k. Good.
+
+Need not use `v.clear` except for openings; loops small.
+
+Let's write code carefully.
+
+First, helper functions:
+```
+function build(v) {
+  const PALETTE = {...};
+  function pick(a) { return a[Math.floor(Math.random()*a.length)]; }
+  function ir(n) { return Math.floor(Math.random()*n); }
+  function clearBox(x0,y0,z0,x1,y1,z1) {
+    for (let x=Math.min(x0,x1); x<=Math.max(x0,x1); x++) {
+      for (let y=Math.min(y0,y1); y<=Math.max(y0,y1); y++) {
+        for (let z=Math.min(z0,z1); z<=Math.max(z0,z1); z++) v.clear(x,y,z);
+      }
+    }
+  }
+```
+Need maybe `rr` returns int. Use `Math.floor(Math.random()*n)`.
+
+Snow:
+```
+const SNOW = "#f8fcff";
+const SNOW_DEEP = "#e4f0fb";
+```
+Add ground:
+```
+v.cylinder(0,0,0,34,1,SNOW,"matte");
+```
+But does v.cylinder generate a filled circle at y=0 with radius 34? likely yes. Need maybe y=0..0. Good.
+
+Add ground texture and drifts:
+```
+for (...) { if (Math.random()<0.18) v.set(x,0,z,pick([SNOW,"#eef7fe",SNOW_DEEP])); }
+```
+But if we overwrite all with random, it may look noisy; okay.
+- Drifts:
+```
+const drifts = [
+ [-25,-12,4],[-15,20,5],[24,-9,4],[26,14,5],[-26,4,4],[14,-25,5],[-8,26,4],[18,25,3],
+ [-12,-26,4],[30,0,3]
+];
+for each [dx,dz,r]:
+  v.box(dx-r,1,dz-r,dx+r,1,dz+r,SNOW,"matte");
+  v.box(dx-r+1,2,dz-r+1,dx+r-1,2,dz+r-1,SNOW,"matte");
+  if (r>4) v.box(dx-r+2,3,dz-r+2,dx+r-2,3,dz+r-2,SNOW,"matte");
+```
+But this adds snow drifts at y=1..2 that may overlap foundation. Foundation x -12..12,z -10..10, y=0..1; drifts outside mostly. Some drifts at x=-12,z=20 fine.
+- Add a snow bank around foundation? Later.
+
+Foundation:
+```
+const STONE = "#7d828c";
+const STONE_DARK = "#666b75";
+const STONE_LIGHT = "#9298a3";
+v.box(-12,0,-10,12,1,10,STONE,"matte");
+v.box(-10,2,-8,10,3,8,STONE_DARK,"matte");
+```
+Add variation:
+```
+const stoneCols=[STONE,STONE_DARK,STONE_LIGHT,"#838892"];
+for (let x=-12;x<=12;x++) {
+  for (let y=0;y<=1;y++) {
+    if(Math.random()<0.3) v.set(x,y,-10,pick(stoneCols));
+    if(Math.random()<0.3) v.set(x,y,10,pick(stoneCols));
+  }
+}
+for (let z=-10;z<=10;z++) { ... x=-12,12 ...}
+```
+But outer top ring and inner step surfaces also maybe. Add random on all faces:
+- Front/back outer, left/right outer, top faces, inner step faces.
+- Could be many loops but okay.
+```
+for (let x=-12;x<=12;x++) for(let y=0;y<=1;y++) {
+ for (let z=-10;z<=10;z++) {
+   // maybe only border?
+ }
+}
+```
+Not needed. Add stone blocks on top:
+```
+for (let i=0;i<40;i++) {
+  const x=-12+ir(25), y=pick([0,1]), z=-10+ir(21);
+  if (Math.abs(x)===12 || Math.abs(z)===10) v.set(x,y,z,pick(stoneCols));
+}
+```
+- Add foundation corners/stones protruding:
+```
+v.box(-13,0,-4,-13,0,-2,STONE,"matte");
+v.box(13,0,-3,13,0,-1,STONE,"matte");
+v.box(-13,0,3,-13,0,5,STONE,"matte");
+v.box(13,0,4,13,0,6,STONE,"matte");
+```
+Maybe.
+
+Steps:
+```
+const WOOD = "#c9a87b";
+const WOOD_DARK = "#a8825a";
+const TIMBER = "#3a2a1c";
+v.box(-4,0,8,-4,4,12,TIMBER,"matte");
+v.box(4,0,8,4,4,12,TIMBER,"matte");
+v.box(-3,1,11,3,1,12,WOOD,"matte");
+v.box(-3,2,10,3,2,12,WOOD,"matte");
+v.box(-3,3,9,3,3,12,WOOD,"matte");
+v.box(-3,4,8,3,4,12,WOOD,"matte");
+// plank lines/edges
+v.box(-3,1,12,3,1,12,WOOD_DARK,"matte");
+...
+```
+Wait step tops: y=1,2,3,4. Step at y=4 is 1 thick. Good.
+- Add snow on step edges? Maybe later.
+- Add doormat? Could add.
+
+Firewood:
+```
+const FWOOD = ["#b58a5c","#a3794d","#c29b6a"];
+v.box(6,4,9,8,4,10,WOOD,"matte");
+...
+```
+Let's design a small stack:
+- bottom row y=4: two logs along x? Let's orient along z:
+```
+v.box(6,4,9,8,4,10,WOOD,"matte");       // log 1
+v.box(6,4,11,8,4,11,WOOD_DARK,"matte");   // log 2
+v.box(6,5,9,8,5,11,WOOD,"matte");          // second layer
+v.box(6,6,10,8,6,10,WOOD_DARK,"matte");    // top
+```
+But this is just stacked slabs. Add end caps darker circles:
+- For each log end at z=9 and z=11, set woodDark on x=6..8,y=... maybe.
+- Add a wooden rack: side boards `v.box(5,4,9,5,6,11,TIMBER)` and x=9.
+- Keep small.
+- Could add snow on logs.
+
+Wall texture:
+Need order: walls then texture then timber then windows.
+```
+v.box(-9,4,-7,9,16,7,CREAM,"matte");
+function creamTexture(fixedAxis, fixed) { ... }
+```
+Let's write simpler:
+```
+const creamCols=[CREAM,CREAM_LIGHT,CREAM_DARK,"#fff7e8"];
+for (let x=-9;x<=9;x++) for(let y=4;y<=16;y++) {
+  if (Math.random()<0.1) v.set(x,y,7,pick(creamCols));
+  if (Math.random()<0.1) v.set(x,y,-7,pick(creamCols));
+}
+for (let z=-7;z<=7;z++) for(let y=4;y<=16;y++) {
+  if (Math.random()<0.1) v.set(-9,y,z,pick(creamCols));
+  if (Math.random()<0.1) v.set(9,y,z,pick(creamCols));
+}
+```
+But this adds texture to front/back and sides. Good.
+- Maybe add horizontal plank lines: not necessary.
+
+Gable triangle:
+```
+for (let x=-9;x<=9;x++) {
+  const top = 26 - Math.floor(Math.abs(x)*10/11) - 2; // underside
+  if (top >= 17) {
+    v.box(x,17,7,x,top,7,CREAM,"matte");
+    v.box(x,17,-7,x,top,-7,CREAM,"matte");
+    // texture
+  }
+}
+```
+Wait if x=0, top = 26-0-2 =24. Fill y=17..24. Good.
+At x=9, top=26-8-2=16, no fill (top<17). Good.
+- Add timber edges on gable? Maybe add dark ridge lines along gable slopes:
+```
+for x=-9..9, if top>=17, v.set(x,16,7,TIMBER?) ...
+```
+Could add a dark timber ridge beam at x=0,y=17..24? That's interior. Not visible.
+- Add snow on gable edge? Later.
+
+Timber framing:
+```
+// corner posts
+v.box(-9,4,6,-8,16,7,TIMBER,"matte");
+v.box(8,4,6,9,16,7,TIMBER,"matte");
+v.box(-9,4,-7,-8,16,-6,TIMBER,"matte");
+v.box(8,4,-7,9,16,-6,TIMBER,"matte");
+```
+Wait this creates corner posts on front/back but not side. Good.
+- Horizontal beams:
+```
+v.box(-9,10,7,9,11,7,TIMBER,"matte");
+v.box(-9,10,-7,9,11,-7,TIMBER,"matte");
+v.box(-9,10,-7,-9,11,7,TIMBER,"matte");
+v.box(9,10,-7,9,11,7,TIMBER,"matte");
+```
+Maybe this overwrites windows if placed before windows; fine.
+- Eave beam:
+```
+v.box(-9,15,7,9,16,7,TIMBER,"matte");
+v.box(-9,15,-7,9,16,-7,TIMBER,"matte");
+v.box(-9,15,-7,-9,16,7,TIMBER,"matte");
+v.box(9,15,-7,9,16,7,TIMBER,"matte");
+```
+- Base beam y=4..5? This may overlap door bottom and windows; okay.
+- Add vertical studs:
+```
+for z of [7,-7]:
+  v.box(-3,4,z,-3,16,z,TIMBER,"matte");
+  v.box(3,4,z,3,16,z,TIMBER,"matte");
+```
+But these overlap window at x? Windows x=-7..-5 and 5..7, so no.
+- On side walls, studs at z=-3,3:
+```
+v.box(-9,4,-3,-9,16,-3,TIMBER,"matte");
+v.box(9,4,-3,9,16,-3,TIMBER,"matte");
+```
+But this creates a line at x=-9,z=-3; from side view, a post. Good.
+- Add diagonal braces at front corners:
+```
+v.line(-9,6,7,-5,10,7,TIMBER,"matte");
+v.line(9,6,7,5,10,7,TIMBER,"matte");
+v.line(-9,6,-7,-5,10,-7,TIMBER,"matte");
+v.line(9,6,-7,5,10,-7,TIMBER,"matte");
+```
+Maybe also on gable? Not needed.
+- Add dark timber "log ends" on side walls at random y? Could.
+
+Now windows:
+Let's write a helper `windowZ`:
+```
+function windowZ(x0, y0, x1, y1, z) {
+  clearBox(x0, y0, z, x1, y1, z);
+  // frame
+  v.box(x0-1, y0-1, z, x1+1, y0-1, z, TIMBER,"matte");
+  v.box(x0-1, y1+1, z, x1+1, y1+1, z, TIMBER,"matte");
+  v.box(x0-1, y0, z, x0-1, y1+1, z, TIMBER,"matte");
+  v.box(x1+1, y0, z, x1+1, y1+1, z, TIMBER,"matte");
+  // pane
+  v.box(x0, y0, z, x1, y1, z, "#ffdd9a","emissive");
+  // mullions
+  const mx = (x0+x1)>>1; // careful negative rounding; for -7..-5 -> -6
+  const my = (y0+y1)>>1;
+  v.box(mx, y0, z, mx, y1, z, TIMBER,"matte");
+  v.box(x0, my, z, x1, my, z, TIMBER,"matte");
+  // sill
+  const zo = z > 0 ? z+1 : z-1;
+  v.box(x0-1, y0-1, zo, x1+1, y0-1, zo, WOOD,"matte");
+  // maybe snow on sill
+}
+```
+But `clearBox(x0,y0,z,x1,y1,z)` clears exactly opening. Frame boxes around may overwrite neighboring pixels. Good.
+- For windows with x0=-7,x1=-5,y0=6,y1=9:
+  - frame bottom y=5, top y=10, left x=-8, right x=-4.
+  - mullion mx = (-7+-5)>>1 = -6, my=(6+9)>>1=7. Good.
+- For upper window x0=-7,x1=-5,y0=12,y1=15:
+  - frame bottom y=11, top y=16. Good.
+- Add maybe window glass panes with slight variation: use two colors? Emissive material with `#ffdd9a`; mullions dark.
+- Add window glass "paned" with mullions.
+- Add glass reflections? Not needed.
+
+Need add a `windowX` helper for side walls:
+```
+function windowX(y0, z0, y1, z1, x) {
+  clearBox(x, y0, z0, x, y1, z1);
+  const xo = x > 0 ? x+1 : x-1; // outward
+  // frame
+  v.box(x, y0-1, z0, x, y0-1, z1, TIMBER,"matte");
+  v.box(x, y1+1, z0, x, y1+1, z1, TIMBER,"matte");
+  v.box(x, y0, z0, x, y1+1, z0, TIMBER,"matte");
+  v.box(x, y0, z1, x, y1+1, z1, TIMBER,"matte");
+  // pane
+  v.box(x, y0, z0, x, y1, z1, "#ffdd9a","emissive");
+  // mullions
+  const my = (y0+y1)>>1;
+  const mz = (z0+z1)>>1;
+  v.box(x, y0, mz, x, y1+? Actually mullion at mz between z0..z1, height y0..y1)
+  v.box(x, my, z0, x, my, z1, TIMBER,"matte");
+  // sill
+  v.box(xo, y0-1, z0-1, xo, y0-1, z1+1, WOOD,"matte");
+}
+```
+Need careful:
+- Left/right frame at z0 and z1.
+- Mullion vertical at mz spanning y0..y1.
+- Horizontal mullion at my spanning z0..z1.
+- Sill at x outward, y0-1, z0-1..z1+1.
+- But frame top y1+1 and sides y0..y1+1 includes top. Good.
+- The pane at x face.
+
+But side windows need not be huge. Let's call:
+- x=-9: windowX(6,-5,9,-2,-9); windowX(12,2,15,5,-9)
+- x=9: windowX(6,-5,9,-2,9); windowX(12,2,15,5,9)
+Need ensure they don't overlap studs at z=-3 and 3; the upper window z=2..5 includes z=3 where a stud is, so stud would be overwritten by glass? Since windows built after timber, yes glass overwrites stud. That's bad. We can place studs at z=-6,6 maybe corners; or side windows at z=-5..-2 and 2..5, and studs at z=-3,3 would overlap. Better remove side studs at z=-3,3 or place at z=-6 and 6. Let's use side studs at z=-6 and 6, near corners. Or side windows at z=-5..-2 and 4..7? But upper window z=2..5. Let's use:
+- side windows: z=-5..-2 (ground) and z=2..5 (upper).
+- side studs at z=-6 and 6 (corners). So no overlap.
+- But front/back studs at x=-3,3, and central door x=-1..1; fine.
+
+Let's also add side windows on back? Already.
+
+Add back facade:
+- facadeWindows(-7) function.
+- Add back door.
+
+Front facade windows:
+- We need also central balcony. Let's do:
+```
+facadeWindows(7);
+```
+But facadeWindows calls windowZ for 4 windows, plus maybe not door/balcony. We can separate.
+
+Define `function facadeWindows(z) { windowZ(-7,6,-5,9,z); windowZ(5,6,7,9,z); windowZ(-7,12,-5,15,z); windowZ(5,12,7,15,z); }`.
+
+Then add doors separately on front/back.
+
+Door helper `doorZ(x0,y0,x1,y1,z)`:
+```
+function doorZ(x0,y0,x1,y1,z) {
+  clearBox(x0,y0,z,x1,y1,z);
+  // frame
+  v.box(x0-1,y0-1,z,x1+1,y1+1,z,TIMBER,"matte"); // but x0-1 could be -2 etc
+  ...
+  // warm pane
+  v.box(x0,y0,z,x1,y1,z,"#ffcf80","emissive");
+  // mullion? maybe a transom at y1 and wooden planks dark lines
+  const mx = (x0+x1)>>1;
+  v.box(mx,y0,z,mx,y1,z,TIMBER,"matte");
+  // sill/threshold
+  const zo = z>0?z+1:z-1;
+  v.box(x0-1,y0-1,zo,x1+1,y0-1,zo,WOOD,"matte");
+}
+```
+But door opening bottom y=4, frame bottom at y=3, which is below wall bottom y=4, extending into foundation. Fine, door frame goes into foundation. Sill at y=3. Steps top y=4. Good.
+- Add warm emissive pane; perhaps make door look like a glowing open doorway.
+- Add door handle? Metal dot at y=7 x? maybe.
+- Add dark door frame around.
+
+But if door opening y0=4 and frame bottom y=3, clearBox(x0,y0,...,y1) and frame bottom at y=3 overwrites maybe foundation? It's at z=7, x=-2..2, y=3, which is foundation top? Inner foundation top y=3, so frame at y=3 sits on foundation. Fine.
+
+Balcony:
+- After windows/doors? Let's design central opening:
+```
+clearBox(-2,13,7,2,15,7);
+// frame
+v.box(-3,12,7,3,16,7,TIMBER,"matte");
+v.box(-2,13,7,2,15,7,"#ffbe78","emissive"); // glass door
+// mullion
+v.set(0,13,7,TIMBER); ...
+```
+But if we clear opening then add emissive pane, there is no frame. Add frame around:
+- bottom rail of balcony deck at y=12 might conflict? Let's build deck before or after. We'll build deck and railings after windows? Let's sequence:
+  - Build walls, timber.
+  - Build windows and doors.
+  - Build balcony deck and railings.
+  - The central opening frame can be done as part of balcony (a door frame) after deck.
+- Alternatively build balcony first then central door on top.
+
+Let's plan balcony details:
+```
+// deck
+v.box(-5,12,7,5,12,12,WOOD,"matte"); // deck top at y=12
+v.box(-5,11,7,5,11,12,TIMBER,"matte"); // support beam
+// deck planks variation
+for x... random set on top face y=12 maybe.
+// railings
+v.box(-5,13,12,5,13,12,TIMBER,"matte"); // bottom rail? Actually bottom rail at y=13, leaves gap between deck y=12 and rail y=13; fine for balusters.
+v.box(-5,16,12,5,16,12,TIMBER,"matte"); // top rail
+v.box(-5,13,12,-5,16,12,TIMBER,"matte"); // front posts
+v.box(5,13,12,5,16,12,TIMBER,"matte");
+// side rails
+v.box(-5,13,8,-5,16,12,TIMBER,"matte");
+v.box(5,13,8,5,16,12,TIMBER,"matte");
+// balusters front
+for x in [-5,-3,-1,1,3,5]: v.box(x,13,12,x,16,12,TIMBER)
+// side balusters
+for z in [8,10,12]: v.box(-5,13,z,-5,16,z,TIMBER); v.box(5,13,z,5,16,z,TIMBER)
+```
+But `v.box(-5,13,8,-5,16,12,TIMBER)` creates a solid side wall of thickness 1? Actually x=-5, y=13..16,z=8..12 filled. Good.
+- We may want open railings rather than solid sides; but side rails with balusters. Solid side rail may look heavy; acceptable. Let's make side rails as posts and horizontal rails:
+  - bottom rail y=13, side x=-5,z=8..12 and x=5,z=8..12.
+  - top rail y=16.
+  - balusters at z=8,10,12.
+- Add snow on rail top? Maybe.
+- Add a small roof over balcony? Not required.
+- Central opening/door:
+  - clear opening x=-2..2,y=13..15,z=7.
+  - frame x=-3..3,y=12..16,z=7.
+  - emissive door/glass x=-1..1,y=13..15,z=7.
+  - mullion at x=0,y=13..15.
+  - Add top transom at y=16 maybe emissive? But wall top.
+- But the deck at y=12 extends from z=7 to z=12 and covers the bottom frame. Fine.
+
+Wait if deck is at z=7..12, it covers wall at z=7 y=12 across x=-5..5. The central opening y=13..15 remains. Good. The lower wall at y=12 across x=-5..5 is covered by deck, so no opening at y=12. Fine.
+
+- Add balcony supports under deck: dark timber at y=11, z=8..12, x=-5..5. Good.
+- Add "carved" maybe use some clear notches in deck? Not needed.
+
+Firewood and steps maybe snow.
+
+Add lanterns:
+```
+function lantern(x,y,z) {
+  v.box(x,y,z,x,y,z, "#20242c","metal");
+  v.sphere(x,y+1,z,1,"#ffcf80","emissive");
+}
+```
+- Place one near door: post x=-4,z=9,y=3..6, lantern at y=7? But wall at z=7 and steps at z=8..12. Post at x=-4,z=9,y=3..6. Lantern at y=7.
+- Place two under balcony: x=-5,z=12 and x=5,z=12, maybe attached to rail top? Lanterns at y=17? Eaves? Could hang from rail top y=16 with emissive.
+- Place one near chimney? Not needed.
+- Add a small lantern on foundation beside firewood.
+
+Snow on deck/steps:
+- Add light snow patches on steps? But if steps are wooden, maybe snow on stringers. Could add white voxels on top of step edges maybe y+1. Not essential.
+- Add snow on rails top y=17.
+
+Roof building details:
+Let's write after all walls/windows/balcony? Roof should be built after walls, but balcony rails at y=16 could be covered by roof overhang? Roof at z=7 (front wall) has top y=18? Wait roof overhang z=11; at z=7 (front wall), roof top formula depends only on x, not z. At x=0, top=26, at x=9 top=18. The roof spans all z. If built after balcony, it will fill voxels over balcony? At balcony z=7..12, roof at x=-5..5,y=??? For x=0, roof fill y=24..26, above balcony rail y=16, so no overwrite. At x=5, top=26-4=22, fill 20..22, above rail. At x=9, top=18. Fine.
+- Build roof after balcony and windows, so roof overhang covers everything appropriately. Good.
+
+Order:
+1. snow ground
+2. foundation
+3. steps/firewood
+4. walls/texture
+5. gable
+6. timber framing
+7. windows/doors/lanterns
+8. balcony
+9. roof
+10. roof snow/icicles
+11. chimney/smoke
+12. pines/rocks/more snow
+13. final snow drifts around foundation and steps? Could add.
+
+Need maybe use `v.clear` to carve roof openings? Not necessary.
+
+Let's write roof loop:
+```
+const ROOF="#2f2a30";
+const ROOF_DARK="#221e25";
+const ROOF_LIGHT="#3c3642";
+for (let x=-11;x<=11;x++) {
+  for (let z=-11;z<=11;z++) {
+    const top = 26 - Math.floor(Math.abs(x)*10/11);
+    const bot = top - 2;
+    v.box(x,bot,z,x,top,z,ROOF,"matte");
+    // texture
+    const c = pick([ROOF,ROOF_DARK,ROOF_LIGHT]);
+    v.set(x,top,z,c,"matte");
+    if (Math.random()<0.5) v.set(x,top-1,z, pick([ROOF_DARK,ROOF]), "matte");
+  }
+}
+```
+But this loops 529 calls, fine. However if we use v.box for each x,z, and then set top, okay. Could instead use v.set for each y to vary. v.box is simpler.
+
+Potential issue with overhang: At x=0, roof fills y=24..26; at x=11, fills 14..16. The roof interior is a sloping thick slab. Good.
+
+- Add eave rim: set at x=±11, y=14..16, z=-11..11 dark; also front/back edges z=±11, y=14..16? Actually at front/back edges, roof top at x values; eave rim should be along roof perimeter. We can color the border of the roof top surface dark or wood. Maybe `if (Math.abs(x)===11 || Math.abs(z)===11) v.set(x,top,z,roofDark)`.
+- Add rafter tails under eaves: At x=±11, set y=14..15 to TIMBER? But that's under roof, visible from side. Add v.set(x,y,z, TIMBER) for x=±11, y=14..15, z=-11..11. Also front/back edges? Under roof at z=±11, y=14..top? Add timber tails at x=-10..10 maybe: v.set(x,14,±11,TIMBER). But at z=±11, roof underside at x=0 is 24, so y=14 would be well below underside, maybe floating; but roof overhang in z direction, so there is space under the roof from y=16 to 24. We could add rafters along front/back eaves at y=14? Actually the roof front edge at z=11 is a horizontal line; rafter tails could hang at various y? The roof is a slab from underside to top at each x, so at z=11 and x=0, fill y=24..26. Below y=24 is open space under roof overhang. To have rafter tails at front edge, we would add timber at y=14 along z=11? That would be disconnected from roof; floating. Better add eave beams under roof at front/back at y=14? But roof underside at front edge z=11 is y=24 at x=0; not at y=14. The overhang is in z direction with roof underside flat at y=24? Wait the roof slab is a sloping plane in x, but its underside is flat in z? For each x, fill y=bot..top where bot=top-2; at x=0, bot=24, so the underside is flat at y=24 across z. Thus the front/back overhang is a horizontal overhang at height 24, not low eave. The eaves are along x slopes at x=±11, where underside is y=14. The front/back edges at z=±11 are not eaves in the same sense; they are ridge ends with overhang above the wall. The roof overhangs front/back by 4 but at high y. So "wide overhanging eaves" mainly along x slopes. That's okay: wide eaves on sides. Front/back overhang also but not low.
+
+Maybe I chose ridge along z so side eaves are low; front/back overhangs are at roof underside y=24 at center, but at wall z=7, roof bottom 24, so there's a huge overhang over front facade. From front view, the roof at z=11 is above the gable wall and overhangs. Good.
+
+- Snow on roof will cover top; eaves at x=±11 with snow.
+- Icicles along x=±11 and maybe front/back edges at z=±11 under roof (could hang from underside y=24? Actually at front edge z=11, the roof underside is at y=24, so icicles along front eave at y=23 down to 18, but they would hang high above the facade (wall top 16) by 8 blocks. That's fine for a big overhang; maybe not "subtle". We could place icicles only along side eaves x=±11 and maybe front/back at lower points.
+- To make front facade have eaves, maybe ridge along x instead would put low eaves in front. But we decided gable front. "wide overhanging eaves" still plausible.
+
+Let's consider if the front view reads well: A triangular gable facade with roof above, side eaves low, front overhang high. A balcony under the gable. Could look nice.
+
+Could we instead make ridge along x to have low front eave and a front facade long side? That might read more like classic chalet: steep roof sloping toward front, balcony under roof, steps, chimney through front slope. But gable front with balcony is also good.
+
+The prompt says "steep A-frame / gabled dark-shingle roof with wide overhanging eaves blanketed in thick drifted white snow". A-frame often means front gable. Let's keep ridge along z.
+
+Need maybe make roof ridge longer in z, with ridge snow and chimney on side slope. Good.
+
+Let's make chimney on right slope x=7 maybe, not on front face. Add smoke.
+
+Top view: roof white, ridge along z, chimney at right slope near front. Good.
+
+Now, "carved upper wooden balcony with railing on the front (+z) facade": our balcony is on front gable facade. Good.
+
+"front (+z) wooden steps": yes.
+
+"small stack of cut firewood beside the entrance": yes, maybe near steps at x=6,z=9..11. Good.
+
+"snowy terrain & stone foundation: a snow-covered alpine ground patch around y = 0 with a stepped stone foundation": yes.
+
+"Two-story timber & stone chalet: dark timber log framing, warm cream/light-wood walls": yes.
+
+"warm glowing emissive paned windows and doorway": yes.
+
+"snow-dusted pines ... flanking chalet": yes.
+
+Let's refine pines to look good:
+- Place at x=±16,z=8 and x=±18,z=-6.
+- Add a couple more at x=±14,z=0? But might be too close.
+- Add small pine at front left x=-20,z=18? Bounds fine.
+- Need ensure they flank but not obscure facade. x=±16..18, good.
+- Add trees to back.
+
+Implement pine:
+```
+function pine(x,z,scale) {
+  const trunkH = 3 + scale;
+  v.cylinder(x,0,z,1,trunkH,"#513a24","matte");
+  const topY = 10 + scale*2;
+  for (let y=2; y<=topY; y++) {
+    const t = (y-2)/Math.max(1,(topY-2));
+    let r = Math.max(1, Math.round((1-t)*(3+scale)+1));
+    const col = pick([PINE1,PINE2,PINE3]);
+    v.cylinder(x,y,z,r,1,col,"matte");
+  }
+  // snow cap
+  const topR = Math.max(1, Math.round((1-1)*(3+scale)+1)); // 1
+  v.sphere(x,topY+1,z,1,SNOW,"matte");
+  // snow dust
+  for (let i=0;i<(scale+2)*8;i++) {
+    const y = 4 + ir(topY-3);
+    const t = (y-2)/Math.max(1,topY-2);
+    const r = Math.max(1, Math.round((1-t)*(3+scale)+1));
+    const ang = Math.random()*Math.PI*2;
+    const rr = Math.random()*r;
+    const xx = x + Math.round(Math.cos(ang)*rr);
+    const zz = z + Math.round(Math.sin(ang)*rr);
+    if (Math.hypot(xx-x,zz-z) <= r+0.1) {
+      v.set(xx,y,zz, Math.random()<0.8?SNOW:"#eaf5ff","matte");
+    }
+  }
+  // snow on a few branch tops
+  for (let y=5; y<=topY; y+=2) {
+    const t = (y-2)/Math.max(1,topY-2);
+    const r = Math.max(1, Math.round((1-t)*(3+scale)+1));
+    for (let dx=-r; dx<=r; dx++) for (let dz=-r; dz<=r; dz++) {
+      if (dx*dx+dz*dz <= r*r && Math.random()<0.35) v.set(x+dx,y+1,z+dz,SNOW,"matte");
+    }
+  }
+}
+```
+Wait `Math.hypot` is allowed? Math.hypot is global Math method. Fine. But perhaps to be safe use Math.sqrt.
+- This snow dust loops can be heavy: scale maybe 1, topY~12, i=24, plus branch loops; fine.
+- But `v.cylinder(x,y,z,r,1,col)` for each y; if r=4, that's a disk of ~13 voxels; sum ~100 per tree. Fine.
+- The snow cap sphere radius 1 at y=topY+1 creates snow. Good.
+- Maybe the topmost foliage at y=topY has r=1, so cap sphere radius 1 at y+1 sits above. Good.
+- Ensure no snow below y=0; not.
+
+Could use spheres for foliage to look rounder, but cylinder disk works.
+
+Add rocks:
+```
+function rock(x,z,r) {
+  v.sphere(x,0,z,r,STONE,"matte");
+  // snow
+  for random on top set snow
+}
+```
+- But spheres centered y=0 extend below; not issue. Better `v.sphere(x,1,z,r,STONE)` and then snow on top. Fine.
+- Place around.
+
+Snow drifts near foundation:
+```
+function snowDrift(x,z,r) { ... }
+```
+Add after building so it doesn't get overwritten.
+
+Add icicles:
+```
+function icicles(x,z0,z1) {
+  for (let z=z0; z<=z1; z+=2) {
+    let len = 2 + ir(4);
+    for (let y=13; y>=13-len; y--) {
+      v.set(x,y,z, "#d9eefc","glass");
+    }
+    v.set(x,14,z,SNOW,"matte");
+  }
+}
+icicles(-11,-10,10);
+icicles(11,-10,10);
+icicles(?? front/back edges)
+```
+- At x=±11, roof underside y=14, so icicles start y=13 and hang below. Good.
+- For front/back edges at z=±11, the roof underside at x=0 is y=24. Icicles there would start y=23. But along front edge, there is overhang; add icicles at z=±11, x values near center? They'd be high. Maybe add at x=±11? Already side eaves. For subtlety, add only along x=±11.
+- Add snow at eave lip: for x=±11, z=-11..11, v.set(x,14,z,SNOW). But x=11 roof top at y=16, snow already. Add y=15/17.
+
+Roof snow:
+- Need not use `v.set` outside bounds. x up to 11, z up to 11, y up to maybe 29. Fine.
+- Add "thick drifted" with random snow depth.
+- Add roof snow banks along ridge (x=0) thicker, and along eaves.
+- Add snow drifts that extend beyond eave at x=±11: for each z, set snow at x=±12? That would be in air but snow can overhang. Add a few voxels at x=±12,y=15..17. Good.
+
+Let's write more detailed roof snow:
+```
+for (let x=-11;x<=11;x++) {
+  for (let z=-11;z<=11;z++) {
+    const top = 26 - Math.floor(Math.abs(x)*10/11);
+    let d = 1 + ir(3);
+    if (Math.abs(x)===11) d=4;
+    if (Math.abs(x)===0) d=3; // ridge
+    for (let y=top+1;y<=top+d;y++) v.set(x,y,z,pick([SNOW,"#f2f8ff",SNOW_DEEP]),"matte");
+    if (Math.random()<0.2 && Math.abs(x)<11) v.set(x,y=z? maybe random offset)
+  }
+}
+```
+- Add random bumps:
+```
+for (let i=0;i<80;i++) {
+  const x=-10+ir(21), z=-10+ir(21);
+  const top = 26 - Math.floor(Math.abs(x)*10/11);
+  const y = top+1+ir(4);
+  v.set(x,y,z,SNOW,"matte");
+  if (i%2===0) v.set(x,y+1,z,SNOW,"matte");
+}
+```
+- Add snow on ridge: for z=-10..10, v.box(-1,top+1,z,1,top+3,z,SNOW). But ridge already from loop. Fine.
+- Add snow on eave lip: `v.box(-11,14,-11,-11,18,11,SNOW)` and x=11 similarly? But this adds a big vertical snow block at eave side face, making eave lip thick and snowy. Good. But x=11 roof already has snow y=17..20 from loop, plus box fills y=14..18. That's fine.
+- Maybe add snow overhanging at eave: x=±12, y=15..18, z=-11..11.
+
+- Need "thick drifted white snow" so maybe roof top mostly white.
+
+Now chimney and smoke.
+- Chimney should be tall. Let's build:
+```
+const CHX=7, CHZ=1;
+v.box(6,13,0,8,29,2,STONE,"matte");
+v.box(5,29,-1,9,30,3,STONE_DARK,"matte");
+v.box(6,30,0,8,30,2,"#3a3540","metal"); // maybe metal cap
+```
+Wait cap should be top at y=30; add dark stone/brick above.
+- Maybe chimney from y=12 to 29; base lower hidden in roof. Good.
+- Add stone variation on chimney: random set on faces.
+- Add chimney breast? Not needed.
+- Add snow on chimney cap: v.box(5,31,-1,9,31,3,SNOW).
+
+Smoke:
+- Build after chimney.
+- Start at y=31? Cap top y=31, snow at 31. Smoke starts y=32.
+- Use curl with sine and maybe drift to front.
+- Add 30-60 voxels.
+- Use a smoke palette `["#dcdfe6","#d2d6de","#e3e6ec"]`.
+- Add some smoke near chimney.
+
+Snow-dusted pines placement:
+- Need maybe not too many near foundation. Let's choose:
+  - Left front: (-15, 9)
+  - Left back: (-18, -5)
+  - Right front: (16, 10)
+  - Right back: (18, -6)
+  - Extra back: (-13, -16) with scale 1 maybe
+  - Extra side: (22, 1)
+- Ensure within [-64,64].
+- Also add a small pine at (10,-20) and (-10,-20) for back angle.
+- "flanking" includes left/right. Good.
+
+Add maybe a small frozen stream? Not required, but could add glass water? Not necessary.
+
+Add a path from steps to outside:
+- Snow-covered path with footprints? Could add darker snow or stones leading from steps.
+- Maybe not.
+
+Add foundation snow:
+- After all building, add snow banks around foundation:
+```
+for (let x=-14;x<=14;x++) {
+  v.box(x,0,-11,x,0,-11? wait)
+}
+```
+Better:
+- Add a ring of snow around foundation at y=0/1:
+```
+const ring = [
+ [-13,0,-10, -13,1,10], etc
+]
+```
+But snow ground cylinder extends to radius 34, so around foundation there is already snow. Add drift mounds near corners:
+- v.box(-14,0,-12,...)? We can call drift function.
+
+Let's write a helper `snowBump(x,z,r)`:
+```
+function snowBump(x,z,r) {
+  v.box(x-r,0,z-r,x+r,0,z+r,SNOW,"matte");
+  v.box(x-r+1,1,z-r+1,x+r-1,1,z+r-1,SNOW,"matte");
+  if (r>2) v.box(x-r+2,2,z-r+2,x+r-2,2,z+r-2,SNOW,"matte");
+}
+```
+- Place around foundation corners and steps.
+- But if it covers firewood/steps? Use positions outside.
+
+Add snow on steps? Maybe a small patch on step 4 at z=8? Not.
+
+Add snow on roof eaves.
+
+Need maybe add a "stone foundation" that is visible from all sides; our random texture.
+
+Potential issues with window frames and wall texture:
+- We build timber beams at y=10 and y=15/16 before windows. Then windows call `clearBox` on face and then place frames. Fine.
+- The window frame boxes may overlap with timber beams. That's okay; frames cover.
+
+Let's check exact coordinates for front facade:
+- Wall x -9..9, z=7, y=4..16.
+- Ground floor windows at y=6..9, frame y=5..10. Beam y=10..11 at same z=7; window frame top at y=10 overlaps beam, but we add frame after beam, so frame top at y=10 covers beam at y=10 only. The beam at y=11 remains as lintel? Good.
+- Upper windows at y=12..15, frame y=11..16. Beam y=15..16 overlaps top frame at y=16; frame top at y=16 covers beam? Fine.
+- Central balcony opening y=13..15, frame y=12..16. The beam y=15..16 overlaps; okay.
+- Corner posts at x=-9..-8 and 8..9, z=6..7, y=4..16. They don't overlap windows at x=-7..-5.
+- Studs at x=-3,3, z=7, y=4..16. They don't overlap windows/door/x? Door x=-1..1, so no. Balcony central x=-2..2, no.
+- Diagonal braces from x=-9,y=6 to x=-5,y=10 may pass over window at x=-7..-5,y=6..9? End at x=-5,y=10, could hit window top left. Since added before window, window frame/pane overwrites. Fine.
+
+Maybe add dark timber "log ends" on side walls horizontally:
+- At side walls x=±9, horizontal bands already at y=10 and 15. Add log ends protruding? Not necessary.
+
+Add door on back and maybe side? "doorway" singular; front enough. But to detail back, add a stone cellar door. Let's add:
+- Back facade: same four windows, plus a back door centered x=-1..1,y=4..10 with emissive.
+- Maybe back has a wooden door instead of emissive; but requirement says doorway warm glowing; front has. We can add back door emissive too.
+
+Need maybe add an upper balcony door on front as warm. Good.
+
+Let's plan `facadeWindows(z)` with windows; but for back we might also want a door. Use same.
+
+- Add front door:
+```
+doorZ(-1,4,1,10,7);
+```
+- Add back door:
+```
+doorZ(-1,4,1,10,-7);
+```
+- Add front upper balcony opening/door custom.
+
+Maybe add a small side door on right side with timber frame? Could add but not necessary.
+
+Let's also add a porch light/lantern.
+
+Add window sills with snow:
+- On sill voxel y0-1, add snow at y0? Wait sill is at y0-1 outward; snow could be at y0 (above sill). Not needed.
+
+Maybe add "glowing windows" by using emissive panes. We should ensure material "emissive". Yes.
+
+Need add interior light visible through windows? Emissive pane enough.
+
+Let's think about the roof snow and roof visibility. If we cover roof top with snow, the dark shingles may be hidden except edges. "dark-shingle roof with ... blanketed in thick drifted white snow" suggests snow on top, shingles visible on slopes. Our snow top covers the top layer, which is what camera sees from top/front/side; the roof will appear white with dark edges. Maybe that's okay. To show shingles, we can leave some dark patches showing through snow, or make snow depth 1-2 irregular. The dark shingle top is 1 voxel; snow above may cover it. From front/side, the roof surfaces at x=0..11 have top layer snow at y=top+1..top+3; the side view sees the snow block from above and front. The dark roof is underneath and may show at the eave. We can add dark shingle color on the sides of snow? Or make snow partially transparent? Not needed.
+
+Maybe make roof top dark shingles, and snow on top as a thinner blanket (1 voxel) with drifts of 2-3 in places. But requirement "thick drifted" implies thick. The camera may see from top, so snow dominates; still dark roof rim visible.
+
+Let's ensure "roof slope" visible in silhouette: our roof has a triangular gable facade and side eaves. Snow adds height. Good.
+
+Chimney through roof slope: our chimney at x=6..8, z=1..3, y=13..29. It intersects roof at x=6..8. At x=6, top=26-5=21; chimney passes through roof top region. At x=7, top=20; etc. Good. But roof at y=14..? For x=6, fill 19..21? Wait roof fill y=bot..top where bot=top-2: at x=6 top=21, bot=19; chimney from y=13..29 covers 19..21 region, replacing with stone. Good. The roof at x=6 around z=1..3 is replaced. It looks like chimney through. Good.
+- Add a small dark opening at chimney top maybe.
+- Add soot on roof just below chimney? The roof top at x=6 is 21; snow maybe covering. Not necessary.
+
+Chimney position relative to front facade: z=1..3, x=6..8, so at right slope, slightly behind front corner. Good.
+
+Smoke starting above cap y=32. Add a few voxels at y=32..34 near chimney.
+
+Now final steps:
+- Add snow bumps around base.
+- Maybe add snowdrifts on roof eaves.
+
+Let's write the code with comments? The user wants code only in fenced block. Comments inside are fine. Need exact one fenced js code block and nothing else outside. We can include comments inside.
+
+Let's write the code now. Need be careful with syntax and variable names.
+
+We'll define colors:
+```
+const SNOW="#f8fcff";
+const SNOW_DEEP="#e4f0fb";
+const STONE="#7d828c";
+const STONE_DARK="#666b75";
+const STONE_LIGHT="#9298a3";
+const TIMBER="#3a2a1c";
+const TIMBER_DARK="#2b1f14";
+const CREAM="#f2e6cf";
+const CREAM_LIGHT="#f9f1de";
+const CREAM_DARK="#e2d1b6";
+const WOOD="#c9a87b";
+const WOOD_DARK="#a8825a";
+const ROOF="#2f2a30";
+const ROOF_DARK="#221e25";
+const ROOF_LIGHT="#3c3642";
+const WARM="#ffdd9a";
+const WARM_DARK="#ffbe78";
+const ICICLE="#d9eefc";
+const PINE1="#26533a";
+const PINE2="#1f4530";
+const PINE3="#2d5f45";
+const SMOKE1="#dcdfe6";
+const SMOKE2="#d2d6de";
+const SMOKE3="#e3e6ec";
+```
+Need maybe not declare too many? Fine.
+
+Helpers:
+```
+const ir = (n) => Math.floor(Math.random()*n);
+const pick = (a) => a[ir(a.length)];
+const chance = (p) => Math.random() < p;
+function clearBox(x0,y0,z0,x1,y1,z1) { ... }
+```
+Need ensure `ir` returns nonnegative. Yes.
+
+Snow ground:
+- Since `v.cylinder` might not produce perfect patch but okay.
+- Add random mottling; but overwriting snow surface with random colors may include SNOW_DEEP at y=0. Good.
+- Drifts.
+
+Foundation and texture:
+Let's write loops.
+
+Need be careful not to accidentally call `v.box` with y0 > y1 due to formulas.
+
+Let's write foundation texture helper:
+```
+function stoneFace(x0,y0,z0,x1,y1,z1,cols) {
+  // set random colors on outer surfaces only? We'll manually do.
+}
+```
+Maybe simpler: random set on the surfaces:
+```
+for (let x=-12;x<=12;x++) {
+  for (let y=0;y<=1;y++) {
+    if (chance(0.35)) v.set(x,y,-10,pick([STONE,STONE_DARK,STONE_LIGHT]));
+    if (chance(0.35)) v.set(x,y,10,pick([STONE,STONE_DARK,STONE_LIGHT]));
+  }
+}
+for (let z=-10;z<=10;z++) {
+  for (let y=0;y<=1;y++) {
+    if (chance(0.35)) v.set(-12,y,z,pick([STONE,STONE_DARK,STONE_LIGHT]));
+    if (chance(0.35)) v.set(12,y,z,pick([STONE,STONE_DARK,STONE_LIGHT]));
+  }
+}
+```
+This only outer faces; top face y=1 gets texture from x/z loops? At x=-12,y=1,z etc? Top face interior not set. Add:
+```
+for(let x=-12;x<=12;x++) for(let z=-10;z<=10;z++) if(chance(0.12)) v.set(x,1,z,pick(stoneCols));
+```
+But this would set random on top face. Fine.
+- Inner step faces:
+```
+for x... v.set(x,2,-8...), etc.
+```
+Let's add some.
+
+Steps/firewood: implement.
+
+Walls:
+- Fill with cream.
+- Texture function as above.
+- Gable.
+
+Timber:
+- Add corner posts, beams, studs, braces, maybe log ends.
+
+Let's design timber more carefully to not cover windows incorrectly. Order: timber then windows.
+- Corner posts:
+```
+v.box(-9,4,6,-8,16,7,TIMBER,"matte");
+v.box(8,4,6,9,16,7,TIMBER,"matte");
+v.box(-9,4,-7,-8,16,-6,TIMBER,"matte");
+v.box(8,4,-7,9,16,-6,TIMBER,"matte");
+```
+- Beams:
+```
+v.box(-9,10,7,9,11,7,TIMBER,"matte");
+v.box(-9,10,-7,9,11,-7,TIMBER,"matte");
+v.box(-9,10,-7,-9,11,7,TIMBER,"matte");
+v.box(9,10,-7,9,11,7,TIMBER,"matte");
+```
+- Eave beam:
+```
+v.box(-9,15,7,9,16,7,TIMBER,"matte");
+v.box(-9,15,-7,9,16,-7,TIMBER,"matte");
+v.box(-9,15,-7,-9,16,7,TIMBER,"matte");
+v.box(9,15,-7,9,16,7,TIMBER,"matte");
+```
+- Base beam maybe:
+```
+v.box(-9,4,7,9,5,7,TIMBER,"matte");
+...
+```
+This could be a dark base line. Fine.
+- Studs:
+```
+for (const z of [7,-7]) {
+  v.box(-3,4,z,-3,16,z,TIMBER,"matte");
+  v.box(3,4,z,3,16,z,TIMBER,"matte");
+}
+```
+But these will be covered by windows? No windows at x=-3,3. Door x=-1..1. Balcony opening x=-2..2; no.
+- Side studs:
+```
+for (const x of [-9,9]) {
+  v.box(x,4,-6,x,16,-6,TIMBER,"matte");
+  v.box(x,4,6,x,16,6,TIMBER,"matte");
+}
+```
+- Add diagonal braces on front/back corners:
+```
+v.line(-9,6,7,-5,10,7,TIMBER,"matte");
+v.line(9,6,7,5,10,7,TIMBER,"matte");
+v.line(-9,6,-7,-5,10,-7,TIMBER,"matte");
+v.line(9,6,-7,5,10,-7,TIMBER,"matte");
+```
+- Add timber cross braces on sides maybe:
+```
+v.line(-9,6,-6,-9,10,2,TIMBER,"matte"); etc?
+```
+Could add.
+
+- Add horizontal log band at y=7 maybe? It would cross windows at y=6..9. Avoid.
+- Add dark timber at wall corners only.

@@ -28633,6 +28633,578 @@
    },
    "task": "dragon-perched",
    "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/sage-a1.5-27b/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/sage-a1.5-27b/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/sage-a1.5-27b/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/sage-a1.5-27b/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/sage-a1.5-27b/alpine-chalet/viewer.html",
+    "full": "shots/sage-a1.5-27b/alpine-chalet/viewport.webp",
+    "raw": "artifacts/sage-a1.5-27b/alpine-chalet/raw.txt",
+    "thumb": "shots/sage-a1.5-27b/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 7200.032,
+    "energy": {
+     "basis": "wall",
+     "j": 1497607.3,
+     "kwh": 0.416002028
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": "wall_clock",
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": null,
+    "natural_stop": false,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 4",
+      "height 0 < 12",
+      "footprint [0, 0] < [10, 10]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": null,
+   "judge": null,
+   "model": "sage-a1.5-27b",
+   "natural_stop": false,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 0,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/sage-a1.5-27b/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/sage-a1.5-27b/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/sage-a1.5-27b/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/sage-a1.5-27b/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/sage-a1.5-27b/lighthouse-cliff/viewer.html",
+    "full": "shots/sage-a1.5-27b/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/sage-a1.5-27b/lighthouse-cliff/raw.txt",
+    "thumb": "shots/sage-a1.5-27b/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 7200.035,
+    "energy": {
+     "basis": "wall",
+     "j": 1496481.8,
+     "kwh": 0.415689389
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": "wall_clock",
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token ')'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": null,
+    "natural_stop": false,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token ')'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token ')'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": null,
+   "judge": null,
+   "model": "sage-a1.5-27b",
+   "natural_stop": false,
+   "reason": "voxel build error: Unexpected token ')'",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 0,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/sage-a1.5-27b/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/sage-a1.5-27b/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/sage-a1.5-27b/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/sage-a1.5-27b/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/sage-a1.5-27b/steam-locomotive/viewer.html",
+    "full": "shots/sage-a1.5-27b/steam-locomotive/viewport.webp",
+    "raw": "artifacts/sage-a1.5-27b/steam-locomotive/raw.txt",
+    "thumb": "shots/sage-a1.5-27b/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 7200.035,
+    "energy": {
+     "basis": "wall",
+     "j": 1496970,
+     "kwh": 0.415825
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": "wall_clock",
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": null,
+    "natural_stop": false,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 755,
+      "metal": 754
+     },
+     "span": [
+      17,
+      9,
+      13
+     ],
+     "unique_colors": 7,
+     "voxels": 1509
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.817867,
+    "unique_quantized_colors": 24,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       8,
+       11,
+       -15
+      ],
+      "min": [
+       -8,
+       3,
+       -27
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 755,
+      "metal": 754
+     },
+     "span": [
+      17,
+      9,
+      13
+     ],
+     "unique_colors": 7,
+     "voxels": 1509
+    }
+   },
+   "finish_reason": null,
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 12,
+    "model": "default",
+    "points": 1,
+    "requirements": [
+     {
+      "id": "railway-bed-track",
+      "max_score": 2,
+      "reason": "No railway bed, gravel ballast, wooden crossties, or parallel steel rails are visible in any angle; the lone object rests on an empty background.",
+      "score": 0,
+      "title": "Railway bed & track"
+     },
+     {
+      "id": "cowcatcher-chassis",
+      "max_score": 2,
+      "reason": "There is no locomotive iron frame, angled front cowcatcher, or front buffer beam anywhere in the renders.",
+      "score": 0,
+      "title": "Cowcatcher & chassis"
+     },
+     {
+      "id": "boiler-brass-fittings",
+      "max_score": 2,
+      "reason": "The cylindrical boiler, brass bands, steam dome, and emissive front headlamp are completely absent.",
+      "score": 0,
+      "title": "Boiler & brass fittings"
+     },
+     {
+      "id": "smokestack-steam-plume",
+      "max_score": 2,
+      "reason": "Neither a flared smokestack nor a billowing steam plume is present in the scene.",
+      "score": 0,
+      "title": "Smokestack & steam plume"
+     },
+     {
+      "id": "driving-wheels-rods",
+      "max_score": 2,
+      "reason": "No red spoked driving wheels, front bogie wheels, or metal side rods are rendered; the sole object has no wheels at all.",
+      "score": 0,
+      "title": "Driving wheels & rods"
+     },
+     {
+      "id": "cab-tender",
+      "max_score": 2,
+      "reason": "An open black rectangular box filled with dark charcoal/black textured voxel coal (resembling an unwheeled coal tender) is present, but the enclosed engineer's cab, glass windows, arched roof, and coupling are completely missing.",
+      "score": 1,
+      "title": "Cab & tender"
+     }
+    ],
+    "score": 8.3,
+    "summary": "The scene renders only a single standalone black boxy container filled with dark irregular cubes resembling an unwheeled coal tender; the entire locomotive (chassis, cowcatcher, boiler, brass fittings, smokestack, steam plume, wheels, rods, and engineer's cab) as well as the railway bed and tracks are completely missing."
+   },
+   "model": "sage-a1.5-27b",
+   "natural_stop": false,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 0,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/sage-a1.5-27b/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/sage-a1.5-27b/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/sage-a1.5-27b/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/sage-a1.5-27b/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/sage-a1.5-27b/windmill-island/viewer.html",
+    "full": "shots/sage-a1.5-27b/windmill-island/viewport.webp",
+    "raw": "artifacts/sage-a1.5-27b/windmill-island/raw.txt",
+    "thumb": "shots/sage-a1.5-27b/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 7200.026,
+    "energy": {
+     "basis": "wall",
+     "j": 1495149.9,
+     "kwh": 0.415319417
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": "wall_clock",
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token '...'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": null,
+    "natural_stop": false,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token '...'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token '...'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": null,
+   "judge": null,
+   "model": "sage-a1.5-27b",
+   "natural_stop": false,
+   "reason": "voxel build error: Unexpected token '...'",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 0,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/sage-a1.5-27b/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/sage-a1.5-27b/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/sage-a1.5-27b/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/sage-a1.5-27b/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/sage-a1.5-27b/dragon-perched/viewer.html",
+    "full": "shots/sage-a1.5-27b/dragon-perched/viewport.webp",
+    "raw": "artifacts/sage-a1.5-27b/dragon-perched/raw.txt",
+    "thumb": "shots/sage-a1.5-27b/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 7200.036,
+    "energy": {
+     "basis": "wall",
+     "j": 1495645.4,
+     "kwh": 0.415457056
+    },
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": "wall_clock",
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: SyntaxError: Unexpected token '...'"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": null,
+    "natural_stop": false,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Unexpected token '...'",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": "Unexpected token '...'",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": null,
+   "judge": null,
+   "model": "sage-a1.5-27b",
+   "natural_stop": false,
+   "reason": "voxel build error: Unexpected token '...'",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 0,
+     "thinking_chars": 0
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "renders_broken"
   }
  ],
  "defaults": {
@@ -29100,6 +29672,17 @@
    "provider": "local",
    "quant": "basalt-NVFP4",
    "runtime": "basalt@v0.7.3"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "InternScience/Sage-A1.5-27B",
+   "hw_profile": "enthusiast",
+   "id": "sage-a1.5-27b",
+   "label": "sage-a1.5-27b",
+   "order": 65,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
   }
  ],
  "provenance": {
