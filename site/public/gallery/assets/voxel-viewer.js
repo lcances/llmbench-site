@@ -733,9 +733,18 @@
 
     renderNow();
 
+    function setAngles(azDeg, elDeg, zoom) {
+      az = (azDeg * Math.PI) / 180;
+      if (typeof elDeg === "number") el = (elDeg * Math.PI) / 180;
+      dist = defaultDist / (typeof zoom === "number" && zoom > 0 ? zoom : 1);
+      autoSpin = false;
+      renderNow();
+    }
+
     window.__VOXEL_STATS__ = stats;
     window.__VOXEL_VIEWER__ = {
       setPreset,
+      setAngles,
       setCaptureMode(enabled) {
         const display = enabled ? "none" : "flex";
         hud.style.display = display;
