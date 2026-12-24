@@ -1,2277 +1,481 @@
-We need to produce a single fenced js code block defining function build(v) { ... } using the voxel builder API. No imports etc. Need to design a 3D dragon perched atop ruined stone castle tower. Need to respect bounds, max 150k voxels. Need details: crumbled castle ruin: mossy gray stone circular or octagonal turret with broken crenellations, arched doorway or shattered wall section, scattered rubble at base, creeping green vines. Dragon body: perched, clawed feet gripping top ramparts, segmented armored torso and chest, spinal ridges, long curving tail coiled around tower. Neck, horned head & eyes: arched neck, expressive horned dragon head with snout, jaws, glowing emissive eyes. Spread wings: two large ribbed bat-like wings spread asymmetrically/dramatically. Fiery breath: sculpted burst of orange/yellow emissive flame erupting from jaws.
-
-Need to implement carefully. Since no external validation, but likely grader runs build with v and checks constraints. Must use only provided methods. We can use Math.random deterministic. Should avoid too many voxels; likely okay.
-
-Need to plan geometry.
-
-Coordinate: +y up, +z front camera, y=0 ground. Bounds x,z [-64,64], y [-32,128].
-
-We can build tower at origin-ish, e.g., center at (0,0,0), radius ~10. Turret circular (approx via hollow cylinder or custom rings). Need mossy gray stone. Broken crenellations top. Arched doorway at front maybe. Scattered rubble. Vines creeping (green voxels). Top ramparts at y ~ maybe 40. Dragon perched atop, size maybe 20-30 units. Tail coils around tower. Wings spread.
-
-Need to be mindful of voxel count: maybe up to 150k. Using boxes/cylinders/spheres could be fine, but hollowBox for walls reduces. Could use custom voxel iterations for rings with thickness.
-
-Need to ensure full 3D from front/back/side/top. Asymmetric wings. Fire breath forward direction (+z perhaps) from jaws. Front camera sees +z. Dragon maybe facing +z slightly angled. Need visible from all sides. Wings spread to left/right and up/back asymmetrically. Tail coil around back.
-
-Let's design coordinate layout:
-
-Tower:
-- center (0,0,0). Outer radius 12, inner radius maybe 9? Turret height from y=0 to y=40. Walls thickness 3. Could build a hollow box? Better circular via loop over x,z.
-- Base stone: box from y=0 to 2? Or cylinder.
-- Use v.cylinder(0,0,0,12,40,...) maybe fill? That's solid huge. Instead create ring: for each y, for each x,z in [-13..13]^2, if radius between 9 and 12 set voxel. That's 3*? Actually 40* (~perimeter 2π*10*3 thick?) Let's compute area annulus: π*(12^2 - 9^2) = π*(144-81)=63π≈198 voxels per layer, *40 ≈7920, okay. Could add stone color variation.
-- Top rim y=40..43 with crenellations: ring thickness 3 at outer, inner maybe 8. Crenellations are merlons (raised blocks) and gaps (broken). Broken crenellations: at various angles, blocks of varying height, some missing. Use angular positions.
-- Doorway front (+z) at ground: arched opening in wall at front. Could carve in front wall. Or shattered wall section: carve a chunk from one side. Add arched doorway with doorframe.
-- Rubble at base: scattered chunks around, small boxes/spheres/stones, moss? Use random.
-- Vines: green voxels climbing along walls, maybe along edges and top. Use random positions on surface, plus vine strands with tendrils.
-
-Dragon:
-- Perched atop tower top, maybe at center (0, 40.., 0) but needs space. Top of tower at y=40, ramparts maybe to 46. Dragon body around y=46-70, wings spread maybe x ±30, z ±20, y up to 90.
-- Segmented armored torso and chest: body shape: elliptical torso, maybe chest front. Could build via spheres/boxes. Spinal ridges along back. Segmented armored torso: use layered plates on sides/back.
-- Neck: arched from torso up to head. Head near front upper, maybe (0, 80, 15)? Need jaw with breath.
-- Horned head: skull, snout, jaws. Horns back/up. Eyes emissive.
-- Wings: bat-like with ribs, spread asymmetrically: left wing larger/raised, right wing lower/folded. Need membrane voxels and rib bones. Could use surfaces.
-- Clawed feet gripping top ramparts: place feet at edge top, with claws (metal? maybe dark). Use small boxes/cylinders.
-- Tail long curving coiled around tower: from rear of body, spiral down around tower outer wall, ending in arrowhead/spade. Use line or custom coil. Since coil wraps tower, ensure attaches to wall.
-
-Fiery breath: burst of orange/yellow emissive flame erupting from jaws forward. Use shapes: cone-ish cluster of emissive voxels with variation.
-
-Need to make sure materials: stone matte, moss maybe green; metal for claws maybe metal; emissive for eyes/fire; glass maybe windows? Could add glowing windows? Not required but maybe. Need rich color contrast.
-
-Need to avoid v.set calls too many? API allows 150,000. We'll be under.
-
-Potential risk: build function must not exceed execution time too much. Loop nested maybe millions of iterations? We can keep under maybe 2-3 million? Could be okay, but to be safe, use efficient loops and limit. We can do voxel rings with for x,z loops.
-
-Let's decide exact geometry and implement with helper functions inside build.
-
-We can define local helpers:
-const C = {
- stone: "#8a8f8a", stoneDark:"#656a66", stoneLight:"#a9ada8",
- moss:"#4f7a3d", mossLight:"#6fa24f",
- wood:"#6b4a2f",
- dragonBody:"#3c4a2f"? Dragon could be dark green/bronze. Need contrast with stone. Maybe deep teal/green scales: #2f4f43, plates #3f6b55, belly #5a7a6a. Or red/bronze: #8b3a2a. To read against gray stone, dark green dragon with orange fire and yellow eyes. Good.
- wingMembrane:"#3a2b3f" dark purplish, ribs "#e8d8b8" bone.
- spine:"#2f4f3f".
- horn:"#e8d8b8".
- claw:"#c8a848" metal? "metal" maybe brass.
- fire1:"#ff8c00", fire2:"#ffd400", fire3:"#ff3d00".
- eyes:"#ffe066" emissive.
-};
-
-Need use named colors? Hex okay.
-
-Let's design tower in detail:
-
-Ground base:
-- y=0 platform maybe a stone plinth: box(-15,0,-15,15,1,15, stoneDark, matte). Could add.
-- Tower base ring: y=1 to 39? Actually let's set tower bottom at y=1 and top at y=40. Use outer radius 13, inner 10. For each y, ring radius varying maybe taper? Circular turret. Use radius outer 12.5? We need integer x,z. Let's define outerR=12, innerR=9. For each y, radius factor maybe constant. For y=1..39, for x=-13..13, z=-13..13: r2=x*x+z*z; if r2<=12*12 && r2>=9*9 set stone. That's 39*~(144π-81π)=39*198=7722 plus. Good.
-- Add stone color variation: use Math.random to pick among stone colors, but deterministic. For texture, use pseudo noise based on x,y,z maybe. Use function hash. Could use Math.random per voxel but deterministic seeded. Fine.
-- To reduce loops maybe 299*39=11661 iterations, trivial.
-
-- Top rim: y=40..42, ring outer radius 13, inner 9? Slightly overhang. Crenellations:
-  - Build merlons: at top y=43..45 maybe blocky. Broken crenellations: choose angular sectors. For each angle step, create merlon block with height varying, some missing.
-  - Simpler: For each x,z in outer ring at y=40..42, set ring. Then add merlons (raised blocks) at positions around circumference: e.g., for i in 0..15, theta = i*2π/16 + offset. Choose random height h=0..4 and whether present (broken). Build a small rectangular prism (e.g., width 2, thickness 3) at radius 11 on top rim. Could create by looping x,z around center with a box of size 3x3, then clearing interior to keep thickness? Merlons on rim are solid blocks; okay.
-  - Need broken look: some merlons missing, some short, some tilted? Voxel grid can't tilt easily, but varying heights and shapes.
-  - Also add shattered wall section: carve a wedge from one side (e.g., back-left) of tower, maybe clear from y=10..28, angles around 200-250 degrees, radius >? Use v.clear on voxels in that sector and outside? Or carve a hole: for x,z in annulus region in sector, clear. That creates a broken opening. Additionally arched doorway front at ground.
-  - We can also add windows: hollow dark openings, maybe glass or emissive? Not required. Could add shattered windows in upper levels. Use clear.
-
-- Mossy: Add moss on top surfaces and lower parts. Use green voxels on rim top and around base. Since we have a top rim, moss can be on rim top at y=42, random. Also moss drips on wall: random voxels on inner/outer wall? Use surface detection: after building, could iterate and add moss on top of wall blocks where no voxel above. But simpler place moss on top of rim and random patches on wall faces. Need to avoid adding inside? Fine.
-  - For each x,z in outer wall, randomly add moss at certain y on outer surface: e.g., if (hash(x,y,z) > threshold) and wall exists, set moss at (x,y,z) maybe replacing stone? That would color patches green. Better override stone voxels with moss on some faces.
-  - Creeping green vines: use line-ish curves from base up walls, plus leaves. Use dark green and light green. We can define several vine paths with pseudo-random offsets. Use loops along y with x,z around tower surface. At each height, choose a theta that moves slowly, and place vine voxel at radius 10 (inner?) or 12 (outer). Add leaf clusters nearby. This will show from all sides if multiple vines around different angles.
-  - Add vines hanging from rim: strands descending outer wall, and some climbing.
-- Rubble: scatter at base around tower: small boxes/spheres/boxes of stone and moss. Use random positions in ring radius 13..25, y=0..3, with some variation. Avoid inside? okay.
-- Doorway: front (+z) at ground: arched opening in wall. Need clear a shape at front. The wall is annulus inner radius 9 outer 12. Front wall at z ~9..12, x ~ -2..2. Arch: for y=0..8, for x=-2..2, for z=9..12, clear. But need arch shape: for y<=6, width 5; y=7..9 narrower? Simpler: clear a box x=-3..3, y=0..7, z=9..12 (full front thickness), then add arched top: for y=8, clear x=-2..2; y=9 clear x=-1..1. Then add doorframe stone blocks around opening; maybe a broken door (wood) not needed. This creates an arched doorway.
-  - But front wall is ring thickness from radius 9 to 12, so z=9..12 at x small. Clear works.
-  - Add stone lintel/keystone? We can add some stone blocks above arch and slightly protruding.
-- Shattered wall section: choose back-left sector. clear a box from x=-16..-8, y=8..28, z=-16..-8? But only wall voxels are radius 9..12, so this clears a chunk of that sector. Add jagged edges via random clearing of adjacent voxels. We can just clear a rectangular region; silhouette shows hole.
-- Maybe also add shattered upper wall chunk missing in another sector for broken crenellations.
-
-Now dragon. Need to be careful not to intersect tower interior, but perched on top ramparts. Let's place dragon center at maybe (0, 52, 4) so body partly above tower. Since tower top rim y=42 and merlons to 45. Dragon perched with feet on top rim at y~45, torso above ~46-70.
-
-We can build in local coordinates then offset. Maybe helper functions with center offsets.
-
-Let's design dragon body:
-- Torso: an elongated ellipsoid. Could use sphere scaled? No scale except using multiple spheres or custom loops. We can approximate with filled boxes/spheres.
-  - Use a capsule-like body: for x in -3..3, z in -8..8, y in 46..62, distance check? We can use v.sphere at center (0,54,0) radius 8, then extend along z direction with boxes. Dragon body oriented along z (front to back) with neck toward +z, tail toward -z.
-  - Better: Build a body using v.sphere(0,54,0,7, bodyColor) for chest, then a series of spheres/boxes along -z for torso. Segmented armored torso: use overlapping plates.
-  - We can define body as a set of "torso segments" along z from -12 to +4, each segment a hollow-ish cylinder in x/y: for each z, radius varies sinusoidally. For each y, x? Use custom loops: for each z, radius, for x in -r..r, for y in center? But body should be 3D. Could use spheres at intervals: for z=-12..4 step 1, sphere at (0,54,z, radius varying). That's easy and creates smooth shape. Add chest front larger.
-  - Use v.sphere(0,54,-4,9, body) etc. But overlapping spheres fill; okay.
-  - Segmented armor: On dorsal side and sides, add plates: for each segment z step 2, a box or half-sphere in a lighter/darker color, perhaps protruding. Could place small boxes on top/sides.
-  - Spinal ridges: along back from neck to tail base: a line of raised boxes/voxels along z, y above body.
-  - Belly: add lighter underside plate.
-- Neck: arched from body front (z=+4, y~58) up to head around (0,74,14). Use series of spheres/boxes with decreasing radius. An arch: curve in z and y.
-- Head: near (0,76,15), facing +z slightly. Build skull: sphere/box, snout: elongated box, upper and lower jaw, maybe open mouth. Eyes: emissive voxels on top sides of head. Horns: two curved horn shapes going back/up from head, using line/voxels. Need expressive.
-  - Jaws: open mouth, so upper jaw and lower jaw separated, with flame erupting from between. Need flame at mouth opening, likely at z ~+22, y ~72. Breath extends forward +z.
-  - Could make head shape using custom voxel loops for skull.
-- Wings: bat-like, spread asymmetrically. Attach at shoulders near (±4, 60, -2). Left wing spreads to left/up (e.g., wingtip at (-34,78,-8)), right wing spreads right/down/back (wingtip at (26,62,12)). Need ribbed structure: bones (line or boxes) radiating from shoulder, membrane connecting.
-  - Build membrane as a thin surface: for each span in wing direction (parameter t), define leading edge and trailing edge, fill between with a few voxels thickness. Could use custom loops.
-  - Simpler: create wing as a filled polygon in a plane? E.g., for left wing, fill region in x-z plane with varying y? Need 3D silhouette. Use membrane as a planar-ish surface in y? Bat wings are roughly vertical. We can build a shape that reads from side front/back. Maybe use thin extruded shape in x-z plane at several y layers? Hmm.
-  - Could make wings as a swept "triangle" with thickness in y maybe 2 voxels, oriented mostly vertical in plane. For left wing, plane roughly x-y? No, wings extend horizontally in x, and forward/back in z, with y varying. Membrane can be built as a surface in 3D with thickness in one axis (e.g., z). But we need visible from front/back/side. If wing is vertical-ish, front view sees wingspan, side view sees profile.
-  - Let's design each wing as a polygon in the x-y plane (for side view), extruded in z with thickness 3-4, so from front (+z) it appears as a thin silhouette (not good) unless we orient differently. Actually if wing extends left/right in x and up in y, and is thin in z, from front camera (+z looking toward -z?) Wait +z faces front camera; camera at +z looking toward -z. Wing extending left/right in x and up in y, thin in z, from front you'd see its full width (since thickness z small but front view shows x-y plane). Yes front sees x-y, so wing spread reads well. Side camera sees z thickness (small) plus x extent, so profile might be less but still sees wing shape in x-y? From side (maybe +x direction) it sees z-y plane: the thin extrusion in z (3) + wings forward/back extent? If wing is in x-y plane extruded z, then side view would show only depth of extrusion and y, not width (since x collapsed). But wings also extend backward/forward maybe. Better orient wings with some z sweep.
-  - Alternative: model wings as surfaces roughly in x-z plane (horizontal) with y varying. From front, see x-z shape (some perspective). Bat wings have membrane mostly vertical, but a stylized voxel wing can be a flat surface in x-y plane with z thickness. That reads from front as spread. Side view sees thin edge if purely x-y. To ensure side silhouette, add forward/back sweep: wing spans x and z, with y varying, and membrane thickness in y (2-3). Then side view sees z-y profile. Front view sees x-z shape. This is good: wing surface mostly horizontal-ish with membrane thickness in y. But bat-like? Can have leading edge raised. We can create a "sail" shape sweeping in z and x, with thickness in y 2.
-  - Let's design left wing: from shoulder at (-5,62,-2) out to wingtip (-34,76,-10). The wing plane could be roughly x-z with y varying along span. The membrane is a surface defined by y = f(x,z) (a curved shell). We can generate points in polygon and fill.
-  - For each wing, define a polygon in x-z (span and chord). For each polygon x,z, set y values in a range (say base y to base y+thickness). This creates a thick slab in y, but also we can add rib bones as lines.
-  - Asymmetric: left wing larger and higher; right wing more folded, extending less.
-  - Need ribs: bones from shoulder to several points on wing edge, using v.line or thick lines, color bone. Membrane color dark, maybe with red/orange tint? Could use dark maroon.
-  - Add membrane detail: maybe holes? Not necessary.
-- Tail: long curving tail coiled around tower stonework. Start at rear of body (0,50,-10), spiral down around tower outer wall. Use custom spiral: theta from 0 to 4π, radius 13-14 on wall, y descending from maybe 44 to 10. But tail needs to attach to tower and coil. Build tail as a sequence of thick line segments from point to point along a helix around tower. At each step, place voxels. Could use v.line with thick? v.line is one voxel? Not specified thickness; line between endpoints likely one voxel at a time. Could use small spheres/cubes along path. Use v.cylinder? No. Better custom: for each point on helix, set a small 2x2x2 block. Need tail thick enough. Use v.box at each path point with small sizes, or v.sphere radius 1.5.
-  - Tail tip: arrowhead/spade: a flattened triangle.
-  - Ensure coil wraps around tower; tail path radius maybe 14 from center (outside wall 12), close to wall. Add attachments touching wall? We can have tail radius 13 so overlaps outer wall.
-- Clawed feet gripping top ramparts: Feet on rim at y=43. Use feet boxes with claw tips (metal). Need visible. Place at front-left and front-right or one front, one back? Dragon perched with two hind legs visible maybe. We can place feet gripping outer rim edges at angles.
-  - Each foot: a box from body leg down to rim, with toes curving around wall. Use small boxes and spherical claws. Add toe claws in metal color.
-  - Could add legs: from body underside to feet.
-- Need ensure dragon body doesn't obscure tower too much; but perched on top.
-
-Fiery breath: burst of orange/yellow emissive flame erupting from jaws. Mouth at z ~+22, y ~72, x 0. Build flame as several spheres/boxes extending in +z and upward with random variation. Use emissive. Add inner core white/yellow, outer orange/red. Since flames are emissive, visible. Maybe also add smoke? Not required.
-
-Need to ensure "expressive horned dragon head with snout, jaws, and glowing emissive eyes." Need horns perhaps curved. Use v.line and spheres. Could add multiple points.
-
-Vines: creeping green vines on tower. We'll implement vine strands.
-
-Also maybe add moss on stone: patching color in wall. Use noise.
-
-Now implementation constraints:
-- Must define function build(v) { ... }.
-- Only one fenced code block.
-- No imports/ DOM/network.
-- Use v.set, v.box, v.hollowBox, v.cylinder, v.sphere, v.line, v.clear.
-- Bounds: x,z [-64,64], y [-32,128]. We must be inside.
-- Max 150k voxels. Estimate.
-
-Let's estimate voxel counts:
-- Tower annulus 39*198 = 7722.
-- Rim and merlons maybe 4000.
-- Moss/vines/rubble maybe 3000.
-- Dragon body spheres overlapping: if we use many spheres of radius ~8, each sphere ~ 2/3*4/3πr^3 ≈ 2000 voxels. Maybe 10 spheres = 20k. Fine.
-- Wings: custom loops maybe 5000 each.
-- Tail: path points maybe 300 * 4 = 1200.
-- Fire: 1000.
-Total maybe < 60k. Fine.
-
-Need to avoid accidental huge boxes. Use reasonable dimensions.
-
-We can use helper functions inside build:
-function rng(seed)? Math.random deterministic seeded by environment, so just use Math.random.
-We can define hash(x,y,z) using sin for deterministic patterns across runs. But requirement says Math.random seeded; okay either. For reproducibility, Math.random is seeded. Use it.
-
-But careful: Math.random per voxel can lead to random colors, okay. However, if random is used too heavily maybe unpredictable. Use deterministic pseudo-random based on coordinates maybe better for architecture, but not required. We can use hash function.
-
-Let's think about voxel placement for tower walls with stone variation.
-
-Tower building code:
-const STONE = ["#8a8f8a","#7d837e","#929892","#6f7570"];
-function stoneColor(x,y,z) { return STONE[(Math.abs(x*7 + y*13 + z*19) % STONE.length)]; }
-But this may produce blocky. Fine.
-
-Building ring:
-for (let y=1; y<=39; y++) {
-  for (let x=-13; x<=13; x++) {
-    for (let z=-13; z<=13; z++) {
-      const r2 = x*x+z*z;
-      if (r2 <= 144 && r2 >= 81) {
-         v.set(x,y,z, stoneColor(x,y,z), "matte");
-      }
-    }
-  }
-}
-This is 27*27*39 = 28k iterations, fine.
-
-But we also need outer surface maybe with slight irregularity. Fine.
-
-Crenellations:
-- Top rim: y=40..42, radius between 9 and 13 maybe (outer overhang). Use same ring but outer 13.
-for y=40..42: for x,z: if r2<=169 && r2>=81 set stone.
-- Merlons: choose angles. For each i in 0..20 (21 positions), angle = i/20*2π. Build a merlon block centered at radius 11.5, with width in angular direction maybe 1.5 voxels. Since voxel grid discrete, we can place a small box centered at that center: x0=floor(cx-1.2), x1=ceil(cx+1.2), z similarly. Height from 43 to 43+random(0..3). But some missing. Need ensure they sit on rim. Use v.box(x0,43,z0,x1,43+h,z1, stone color). This creates protrusions. Some broken: for i in certain range, skip or h=0/1. We can make crenellations broken by removing random merlons and making heights vary. Also maybe add jagged top.
-- Also add "broken wall" at back-left: after merlons, clear region.
-
-Let's define clear sector for shattered wall:
-for (let y=14; y<=30; y++) for (let x=-14; x<=-7; x++) for (let z=-14; z<=-7; z++) if wall exists (r2 in [81,169]?) v.clear(x,y,z). But that clears all in box, including interior empty; fine.
-Need ensure no clearing of dragon? Dragon above, no conflict.
-Also clear another jagged piece maybe at front upper? But front doorway needed. Could add a shattered section on back-right.
-- Add broken chunks at edge: random clear a few voxels from wall to make rough. Could skip.
-
-Doorway:
-front at z positive. For y=0..7 clear x=-3..3, z=9..12. Then arch y=8 x=-2..2 z=9..12; y=9 x=-1..1 z=9..12. But note wall is radius 9..12. At x=0, z from 9 to 12. At x=±3, radius sqrt(9+z^2)? Actually r2 = x^2+z^2. For x=3, z=9 => 90, within wall. Good.
-After clear, add doorframe: blocks around opening maybe at x=±3, y=0..9, z=8..12? But some may be inside. Use boxes around lintel: v.box(-4,9,8,4,10,12, stoneDark) etc. Hmm could just leave. Add a stone lintel above arch: box(-3,9,8,3,10,12). But that may block? Let's think: opening front wall, arch top at y=9. Add frame blocks at x=-4 and 4 for y=0..9, z=9..12? That would thicken wall in front, maybe protrude. Fine.
-Maybe add half-open wooden door? Not required.
-
-Moss:
-- On rim top y=42: random set moss. But need not replace stone? We can set moss on top surfaces. For each x,z in rim region (r2<=169, r2>=81), if random<0.35 set (x,43,z)? Wait y=43 is above rim, would float unless merlon? Actually we want moss on top of rim at y=43? But y=42 top of rim; placing moss at y=43 (just above) would be floating but visible as cap? Better replace top layer y=42 with moss for some. Use v.set(x,42,z,moss). But if merlons occupy y=43+, they may cover. Fine.
-- Moss on lower stone: for random wall voxels within radius, replace with moss if random < 0.05. For each wall voxel, if random maybe set moss at same position, but if we override stone inside interior? It's surface? The ring includes thickness 3, but random replacing any voxel inside thickness could produce floating moss inside wall? Moss on wall interior not visible maybe. Better target outer surface: choose x,z with r2 close to 144 (outer). For each x,z, if r2<=144 && r2>=130, for y in 1..39, if random<0.04 set moss at (x,y,z). That's on outer surface. Could do 27*27*39 ~28k checks, okay. But random maybe not ideal. Use Math.random per voxel. Since deterministic. Might be okay.
-- Vines: we'll implement separate.
-
-Vine generation:
-We can create N vines, each starting at base with angle and climbing up. For each vine:
-  let theta = startAngle;
-  let r = 12.5 (outer surface) maybe 12.8;
-  for (let y=1; y<=40; y++) {
-     theta += 0.1 + (Math.random()-0.5)*0.08;
-     x = Math.round(Math.cos(theta)*r);
-     z = Math.round(Math.sin(theta)*r);
-     // Place vine voxel at (x,y,z) if inside bounds; maybe use dark green.
-     v.set(x,y,z, vineColor, "matte");
-     // Leaves occasionally
-     if (y % 2 === 0) { ... }
-  }
-This puts voxels on the cylinder surface, but due to rounding and wall thickness, they may be outside wall, floating? Actually at radius 12, outer wall surface. x,z with r ~12.5 rounds to 12/13. If r=12.5 and cos gives x maybe 12, z 5? Need radial distance from center maybe 13. But to ensure they touch wall outer surface, choose r=12.1 and rounding. Alternatively, for each y, compute x,z from theta at r=12.5, then set voxel. The wall outer radius is 12 (r2<=144), so some points at rounded radius 13 may be outside wall, floating. Not good; we can also set them at radius 11.5, then they may be embedded in wall (r2 ~132 <=144) but could be on outer face? Actually wall thickness from radius 9 to 12, so radius 11.5 is within wall thickness, likely inside stone; setting vine voxel inside wall would not be visible from outside but okay; but to show vines, need on surface. We can set at radius 12.0 and rounding; some points will be at radius 13 (outside wall by 1), floating but visually attached? They would look like green voxels just outside the wall, maybe acceptable. To be safe, we can set also one inward voxel or set at exactly outer face. But surface voxel coordinates have variable radius due to grid. Let's compute x,z and then if r2>144, adjust toward center until inside: while r2>144, shift. Or set both (x,y,z) and (x inward). Could simply use r=11.9 and round; many points inside the wall thickness. Since voxel set replaces stone with vine; visible from outside if on outer face? For example at x=12, z=0, r=12, wall includes it (since r2=144), yes replace outer face with vine. For points like x=8,z=9, r=12.04, round maybe 8,9 still r2=145 >144, slightly outside. Hmm.
-  - Better: build vine along the wall's outer surface by taking wall voxels and selecting those with a pseudo random chance and setting moss/vine. But we need a continuous strand. We can follow theta and for each y find the nearest wall voxel on outer boundary by scanning radius. But simpler: use vine voxels at radius ~12 and also fill adjacent inner voxel to ensure connection? For each theta step, set a couple of voxels at (round(cos*r), y, round(sin*r)) and neighbor toward center. That will attach.
-  - Alternatively, make vines as lines on the surface using v.line between points, but line may go through interior/air. Still visible.
-  - Let's make vines with two voxels per y: one at outer radius r (possibly just outside), and one at r-1 (inside wall maybe visible as recess). Add leaves around.
-  - It's fine visually.
-
-Leaves: At intervals, add leaf blobs: small spheres radius 1-2 in light green at random offsets near vine. Need to ensure not too many.
-
-Rubble:
-- For i in 0..60: random angle, radius 13..22, y=0 or 1; create small box or sphere. Use stone color with moss. For each, choose size 1-3. v.box(x0,y0,z0,x1,y1,z1). Could use sphere for rocks. Ensure bounds.
-- Some rubble on top rim? Could add small stones.
-- Need scattered at base. Good.
-
-Wings design in more detail:
-
-We need two large ribbed bat-like wings, spread asymmetrically. Let's design a wing generator.
-
-Approach: For each wing side (left/right), define a shape in x-z plane (span and chord) and thickness in y. For each grid cell in the polygon, set y from yBase to yBase+thickness. The wing should be curved and ribbed. We can define polygon via parametric coordinates.
-
-Left wing (larger, raised):
-- Shoulder at (-5, 62, -2).
-- Wingtip at (-34, 78, -12).
-- Trailing edge maybe at (-10, 58, 6).
-- The membrane shape: a triangle/quad in x-z: shoulder (-5,-2), wingtip (-34,-12), trailing tip (-12,10), maybe mid trailing (-8,2).
-- For each x along span, define chord in z from leading to trailing and y varies. But we can iterate over x and z in bounding box and test polygon.
-- Let's define polygon in x-z:
-  points: A(-5,-2) shoulder front, B(-34,-12) wingtip, C(-12,10) trailing back. Maybe D(-3,4) near body. Use convex hull or simple.
-- For each x from -34 to -3, and z from -14 to 12, test point inside polygon. For those inside, set y values in [yBase(x,z), yBase(x,z)+thickness]. But yBase should vary: e.g., y = 60 + interpolation; maybe wing membrane has a curve: yBase = 58 + spanFactor*8? Actually want raised near tip? left wing tip y=78. So set yBase = lerp(58,74, spanFactor) + chordFactor*4. Thickness maybe 2.
-- To make bat ribbed, define rib bones: lines from shoulder to points on the membrane edge. Use v.line(shoulder, tip, bone color) and thickening? v.line is probably thin. Could use multiple lines with offsets.
-- Membrane color dark e.g. "#3b2b3f", ribs bone "#e6d4b3".
-- For ribbed effect, also vary y thickness: at rib positions, set thicker.
-- Need wing visible from front/back/side. Left wing in x-z plane with thickness y; from front camera (+z), we see x-z shape (spread). From side (+x or -x), see z-y profile, maybe not huge but okay. Add forward/back sweep and varying y. Maybe make wing more vertical? Let's think.
-- A horizontal wing with thickness in y is like a flat plate; from side, you see a thin edge (2 voxels high) but length in z; from front, you see full span in x and depth in z. That could read as wing from front and back. For side, silhouette shows depth and y variation. Might be okay but not "large" from side. Could instead orient wings more vertical (in x-y plane) and extrude in z with thickness 3, and also add forward/back sweep so side view sees depth? Hmm.
-
-Maybe model wings as a series of ribbed "fins" oriented mostly vertical (like a fan), with membrane in x-y plane (vertical) and thickness in z. Then front view sees width/height (full wing shape), back view too, side view sees z thickness plus forward/back sweep. But side view might be thin. To improve side, add sweep in z along span. Actually if wing extends left/right in x and up in y, and also sweeps back and forward in z, then side view sees z-y profile with some depth.
-
-Let's design wings as vertical membranes in x-y plane, extruded in z with thickness maybe 4, and sweep z depending on x and y. For each x (span), y range from lower to upper, z thickness centered at zOffset(x,y). This makes shape. From side (x direction), see z-y; if zOffset varies with y, profile looks like wing. From front, see x-y spread. Good.
-- Left wing: x from -5 to -34. For each x, wing height y from yLower(x) to yUpper(x), z thickness 4-6 centered at zC(x). yUpper maybe near shoulder 64 increasing to tip 82. yLower maybe 50 decreasing to 60? Bat wings have a curved arc.
-- Right wing: x from 5 to 24 (smaller), spread lower.
-- Membrane: for each x step, for y in range, for z in zC-2..zC+2, set membrane color. But this would create a thick slab in z and could be chunky; okay.
-- Ribs: bones from shoulder at (±5,62,-2) to several points along lower/upper edge. Use line with thickness? v.line likely one voxel. We can draw several parallel lines offset in z. Or use small boxes along rib path.
-- Wing shape: We can define polygon in x-y plane:
-  Left wing points: shoulder (-5,62), tip (-34,80), lower trailing (-12,50), mid trailing (-22,56), maybe back edge ( -8,58). Use point-in-polygon.
-  Right wing: shoulder (5,62), tip (24,66), lower trailing (14,50), mid (8,58). Smaller.
-- For each x in range, for each y in range, test polygon. Set y maybe? Wait polygon is in x-y; z is thickness. y is the vertical dimension. For each point (x,y) inside polygon, set z from zC(x,y)-1..+1 (or 2). That gives wing slab.
-- Then add rib lines from shoulder to polygon vertices. But if we draw lines in 3D from shoulder to tip, they'd go outside/through membrane.
-- To make ribbed, we can set bone voxels along certain angles: choose t positions; for each rib i from 0..4, interpolate shoulder to a point on wing edge (tip, trailing), and set bone voxels in a line.
-- Membrane should be thinner at edges and thicker near body. Could use thickness 1 at tip, 3 near shoulder, and add ribs.
-- To avoid too many voxels: for each wing, bounding box maybe 30 x 40 x 4 = 4800, polygon fills maybe half = 2400; times thickness 3 = 7200. Fine.
-
-We need asymmetric spread: left wing spans to x=-34, tip y=80; right wing spans to x=24, tip y=64 and more forward? Add slight z offset: left wing sweeps back (z negative), right wing sweeps forward (z positive). That gives asymmetry.
-
-Also ensure wings don't intersect tower/head. They attach at shoulders near x ±5. Good.
-
-Dragon body and head in more detail.
-
-Let's define helper functions:
-- function setSphere(cx,cy,cz,r,color,mat) { v.sphere(...) }.
-- function fillEllipsoid? Could do loops.
-
-Need to design body with segment armor and spinal ridges.
-
-Maybe easiest: Build torso using a series of spheres with decreasing radius along z (back-to-front). Body center near (0,54,0). Use spheres:
-- pelvis/back at (0,56,-8) r=7
-- mid at (0,55,-3) r=8
-- chest at (0,56,3) r=9
-- shoulder front? Actually neck starts at (0,60,6).
-- Then head at (0,72,12).
-Use overlapping spheres to create volume. Color body dark green #3a5a48 or maybe #2f4f43. Add plate colors lighter #4a6f5a and darker.
-- Segment plates: for each z from -12 to 6, maybe add a "ring" of armor plates around body: for each x,z on surface? Could use v.sphere with slightly larger radius in a different color and then carve? Or add plate boxes around sides.
-  - We can add dorsal plates: at each z, a box on top/back: x -2..2, y = top+1, z-0.5..z+0.5, color plate. This forms spinal ridge. Also side plates.
-  - For segmented armored torso: add scales/plate shapes on sides: for z in [-10..4] step 2, add small boxes on left/right: x=±8? The body radius at that z ~7-9, so at x=±7, y ~55, z.., add boxes protruding.
-  - Spinal ridges: along back: a line of spikes from z=-12 to +4, y = body top+2. Use boxes.
-- Chest: add lighter plate on front: v.box(-4,50,6,4,62,9, chestColor). But avoid intersecting neck/head? fine.
-- Belly: add lighter underside: v.box(-4,48,-6,4,52,2, bellyColor).
-
-Neck:
-- Arch from chest to head. Use spheres along a curve:
-  points from (0,58,4) to (0,70,10) to (0,74,12). Use 5-7 spheres radius decreasing 6->5->4. Could use v.sphere.
-  Or use v.cylinder? no.
-- Need arched neck leading to head. Good.
-
-Head:
-- Skull: v.sphere(0,75,13,4, headColor).
-- Snout: v.box(-3,75,15,3,78,22, headColor). Upper jaw? Need mouth open.
-- Upper jaw: v.box(-3,76,15,3,79,22, headColor). Lower jaw: v.box(-3,72,15,3,75,20, headColor). Maybe open mouth gap between y=75 and 76? We can add.
-  Better: head at y 75, upper jaw from z=17..22, y=77..80; lower jaw z=17..21, y=72..75; gap y=76. Add teeth? maybe small bone voxels.
-- Nostril? not necessary.
-- Eyes: emissive, place at (±2,77,16), maybe 1 or 2 voxels each. Use v.sphere radius 1 with emissive, or set. Need glowing eyes visible. Use color #ffe066. Also maybe add dark eye socket.
-- Horns: two horns curving back/up from top of head. Use v.line and spheres. For left horn: from (-2,78,12) to (-6,86,6) to (-8,90,2). Draw with line and thick spheres. Right horn from (2,78,12) to (6,86,6) to (8,90,2). Use bone color.
-  - Maybe add smaller brow horns.
-- Jaws: add teeth as small white voxels, maybe not necessary. But expressiveness. Add a few.
-
-Clawed feet:
-- Hind legs from body underside to rim. We can place foot grips at outer rim. Let's choose two feet visible at front-left and front-right, with legs from body (±3,50,-4) down to (±6,45,8) maybe. Use v.line or boxes. Then feet: box on rim at y=43, with claws (metal) curving over wall.
-  - For each foot:
-     leg: v.cylinder? Could use line from hip to foot. Use v.line(±3,52,0, ±6,44,7, legColor, "matte"). Then thicken with spheres.
-     foot: box (-? ) at y=43..44. For left foot at x=-6,z=8: v.box(-8,43,6,-4,44,10, legColor).
-     toes/claws: small boxes at front edge of foot and around wall: use v.box(-8,44,10,-8,45,11, clawColor, "metal") etc. Or use v.sphere with metal? v.sphere with material metal.
-  - Need grip: claws should protrude over outer wall. Place at outer radius maybe 12-13.
-  - Add a tail anchoring? Not needed.
-
-Tail:
-- Start at body rear (0,54,-8). Spiral down around tower:
-  Use helix path around tower with radius 13 (just outside wall 12), y descending from 50 to 8, theta from maybe -π/2 to -π/2 - 5π? Let's define direction.
-  - We want tail coils around tower stonework, visible from all sides. Use points around center.
-  - For t from 0 to 1 in ~120 steps:
-     theta = start + t * 5*π (2.5 turns).
-     y = 48 - t*42 (descend to 6).
-     radius = 13.2 - t*0.8 maybe.
-     x = cos(theta)*radius; z = sin(theta)*radius.
-     Place a small sphere radius 1.4 at (x,y,z), or box size 3. Use v.sphere for smooth tail. At each step maybe step 0.01 -> 120 spheres; each sphere radius 1.4 ~ 10 voxels, total 1200. Good. But overlapping spheres will merge.
-     Color tail slightly gradient: body color to darker.
-  - To make tail taper: radius of tail cross-section from 1.8 at base to 0.8 at tip.
-  - At tip, add an arrowhead/spade: maybe a flattened box or cone. Use a few voxels: a diamond shape in x-y plane at end. Since tail end direction roughly tangent? We can just add a small flat plate: v.box at end with size 3x5x1, color dark.
-  - Ensure tail stays within bounds and doesn't intersect tower interior? It wraps outside.
-  - But note y descends to 6, near ground; tail coil might clip tower base? It wraps around outside radius 13, okay. At low y, maybe radius 12.5, wall outer 12, so tail sits just outside. Good.
-- Could also include a small tail base connection at body rear.
-
-Fiery breath:
-- Mouth at z ~22, y ~76, x=0. Build a burst of flame erupting forward/up.
-- Flame shape: several spheres/boxes with emissive colors, varying.
-  - Core: white/yellow at mouth (0,76,23) radius 2.
-  - Middle orange around (0,77,26) radius 3.
-  - Outer red further (0,79,30) radius 4, plus side tongues at (±4,74,25), (±2,82,27), etc.
-  - Add flame "particles" small boxes/spheres outward with random offsets and decreasing size.
-  - Use emissive material for all flame voxels.
-  - Need burst sculpted; maybe use elongated shape: a cone from mouth to (0,80,38). Use loops: for z from 22 to 38, x,y circle radius decreasing or varying. Use v.sphere with decreasing radius. Could add flicker.
-  - Add smoke? not needed.
-- Ensure flames not inside head. They start outside mouth.
-- Could add glowing embers: small emissive voxels floating forward.
-
-Need to add "mossy gray stone" maybe use material matte. "Creeping green vines." We'll do.
-
-Need to ensure silhouette reads from front, back, side, top. The dragon on top should be visible from front: spread wings, body, head with horns, fire; from back: tail coil, wings; from side: wing profile, tail; top: wingspan, body.
-
-Let's think about colors/materials:
-- Stone: matte gray with moss.
-- Dragon body: matte dark green/teal, chest lighter, plates.
-- Wings: membrane dark with ribs bone; maybe material matte for membrane, matte for ribs.
-- Claws: metal (gold/brass).
-- Eyes: emissive.
-- Fire: emissive.
-- Vines: matte green.
-- Moss: matte green.
-- Doorway maybe dark interior: set interior voxels black? The tower is hollow; camera might see inside through doorway, could be dark. We can add interior floor, maybe dark. Since we built hollow ring with inner radius 9; inside empty. For depth, add a dark interior floor and maybe stairs? Could add a dark floor at y=1 inside and maybe a dark interior wall? Not necessary. But if camera enters, empty could look odd. Add stone floor box inside at y=0..1 (radius <=9) dark stone. Also maybe add a wooden door frame? Not required.
-- Add windows: small openings on tower walls, maybe with glass or emissive. Not required but "rich architectural detail". Could add a couple of arched windows on upper levels with dark or glass. But not necessary. Let's focus on required.
-
-Need to be careful with "maximum 150,000 voxels". Our loops maybe:
-- Tower ring 27*27*39 = 28k checks, ~8k placements.
-- Rim 27*27*3 ~2k checks.
-- Merlons 20 boxes maybe 20*100 = 2k.
-- Door clear + interior floor.
-- Moss/vines/rubble maybe 5k.
-- Body spheres: let's estimate. If we use 8 spheres radius 7-9, each sphere ~ 1600-3000 voxels; 8 could be 15k. Fine.
-- Wings: left bounding box x 30, y 35, z 3 => 3150, polygon maybe 40%*2 = 2500; right ~15*25*2=750. Fine.
-- Tail: 120 spheres radius up to 1.8 ~ 20 voxels each = 2400.
-- Fire: 20 spheres ~ 2000.
-- Claws etc.
-Total < 80k. Good.
-
-Potential issue: v.sphere with radius as float? API probably supports radius float; uses voxel sphere algorithm. Fine.
-
-Need to use v.hollowBox at least? Not required. But "Tip" maybe. We can use it for a ruined structure? Could use hollowBox for stone blocks. Not necessary.
-
-Need to ensure no voxels outside bounds. Our coordinates x up to ±34 for wings, z maybe ±14, y up to ~95 maybe. Within bounds (128 max). Tower z ±13. Fine.
-
-Potential issue with overlapping shapes causing unexpected colors; okay.
-
-Let's refine dragon geometry to look good.
-
-Maybe it's better to build in a local coordinate system and offset. But straightforward absolute coordinates.
-
-Let's define colors:
-const STONE = ["#8b908c", "#7d827e", "#959a95", "#747975"];
-const STONE_DARK = "#5e635f";
-const MOSS = ["#3f6b34", "#4f7f3f", "#5a8f45"];
-const VINE = "#2f5d2a";
-const VINE_LIGHT = "#5fa04f";
-const DRAGON = "#35594a"; // deep green
-const DRAGON_DARK = "#27473a";
-const DRAGON_LIGHT = "#4a7a66";
-const BELLY = "#6f8f80";
-const PLATE = "#4d7a68";
-const BONE = "#e8d9b8";
-const WING = "#3b2f3f"; // dark purplish
-const WING_DARK = "#2b2130";
-const CLAW = "#c9a227"; // brass/gold metal
-const FIRE = ["#ff9900", "#ffb700", "#ff4d00", "#ffd400", "#ff6a00"];
-const EYE = "#ffe066";
-
-Need maybe dragon body more brown? Let's choose dark green with orange fire. Good contrast.
-
-Now more detailed dragon body:
-
-We can create a "torso" as a set of ellipsoid slices. Using spheres:
-- Rear segment (pelvis): sphere(0,55,-9,6, DRAGON)
-- Mid-back: sphere(0,56,-4,7, DRAGON)
-- Torso: sphere(0,57,1,8, DRAGON)
-- Chest: sphere(0,58,5,8, DRAGON)
-- Front chest? maybe sphere(0,57,8,6, DRAGON).
-This creates a capsule from z=-15 to +14. Need body not too long.
-- Add shoulders: sphere(-5,58,-1,4, DRAGON) and (5,58,-1,4), to attach wings.
-- Neck base: sphere(0,62,7,5, DRAGON).
-- Head as above.
-
-Segment armored torso:
-- For each z from -12 to 8 step 2:
-   - Add dorsal plate: v.box(-2, yTop+1, z-1, 2, yTop+2, z+1, PLATE). But yTop depends on body surface; hard. Could approximate body top at y ~ 55-60. We can place dorsal ridges at fixed y values based on body. Maybe use a line of boxes along back from z=-12 to 6, at y=61..63. But body top maybe y=63 at chest; dorsal ridge should sit above body, maybe y=64. It may float slightly but okay, attached via body.
-   - Could use v.sphere at (0, 62, z, 2, PLATE) along spine? That creates bumps.
-- Spinal ridges: from neck to tail base, a row of spikes:
-   - For z=-12 to 8 step 1: v.box(-1, 63, z-1, 1, 65, z+1, DRAGON_DARK). But need varying y to follow body? Body top at z=-9 maybe 61; at z=1 maybe 65. If ridge at y63-65 may float over chest. Better adjust y with body top.
-   - Could compute body radius at each z and set ridge on top. Since body from spheres, approximate.
-   - Simpler: add a raised spine line using several boxes in steps, with y from 60 to 66, maybe not perfectly flush but attached with overlapping spheres.
-- Side plates: for each z step 2, add box on left/right at x=±? We can compute body radius:
-   - Body radius at z from spheres: at z=-9, r=6; at z=-4, r=7; at z=1, r=8; at z=5, r=8; at z=8, r=6.
-   - Add plates at x=±(r+1), y=56, z-1..z+1. Use small boxes.
-- Scales: maybe use random light/dark on body surface. Could be expensive. Maybe add a few.
-- Belly: add a box under chest: v.box(-4,50,-4,4,54,4,BELLY).
-- Chest plate: v.box(-5,54,4,5,58,7,PLATE).
-- Thorax: maybe add a lighter color.
-
-Neck:
-- Use spheres along path:
-  const neckPoints = [[0,62,7],[0,66,8],[0,70,9],[0,73,11]];
-  for each, sphere radius 5,5,4,4.
-- Add neck scales: maybe v.box plates.
-
-Head:
-- Base skull sphere(0,76,12,4,DRAGON).
-- Top of skull to horns.
-- Upper jaw: box(-3,77,13,3,80,21,DRAGON_DARK) maybe.
-- Lower jaw: box(-3,73,13,3,76,20,DRAGON_DARK).
-- Mouth gap between y76 and y77. Could add dark interior: box(-2,76,14,2,77,20, "#222222", "matte") to make mouth open.
-- Snout: box(-4,74,13,4,79,23, DRAGON). Actually overlapping jaws? We need snout as upper jaw.
-  Let's structure:
-  - Skull sphere (0,76,12,4) covers z=8..16.
-  - Upper snout: box(-3,76,15,3,80,23, DRAGON).
-  - Lower jaw: box(-3,72,15,3,75,22, DRAGON_DARK).
-  - Mouth gap y=76? Upper starts 76, lower ends 75, so gap at y=76? But upper snout occupies y76-80; lower jaw y72-75; gap at y? Actually if upper lower bound 76 and lower upper 75, there is a gap at y=76 between 75 and 76? Voxel y integer, so gap one layer at y? Upper y=76, lower y=75 => no gap, adjacent. Need a gap at y=76 maybe lower ends 75, upper starts 77 (y=77). Could set upper snout y=77..80, lower y=72..75, gap at y=76. Add dark interior box at y=76. Let's do:
-     upper jaw/snout: box(-3,77,15,3,80,23, DRAGON)
-     lower jaw: box(-3,72,15,3,75,22, DRAGON_DARK)
-     mouth interior: box(-2,76,16,2,76,21, "#201a1a")
-  - This creates open mouth with upper jaw above and lower jaw below.
-- Teeth: small bone voxels:
-     upper teeth at y=76? Actually gap at y=76. Add teeth from upper and lower into gap maybe not possible. Could place at z=20: v.set(-1,76,20,BONE), v.set(1,76,20,BONE) etc. Use small boxes.
-- Nose: two small dark dots at z=23, x=±1, y=79 maybe.
-- Eyes: at (±2,78,16). Use emissive sphere radius 1.2 and set. Add eye socket darker around? Maybe set dark voxel behind.
-- Horns: two long curved horns:
-   Left: line from (-2,79,11) to (-7,87,5) to (-9,92,0). Use v.line for first segment and second. Add spheres along for thickness? Let's write a thick line helper using spheres along interpolation:
-   function thickLine(x0,y0,z0,x1,y1,z1,r,color,mat) { const n = Math.ceil(Math.hypot(...)); for t... v.sphere(cx,cy,cz,r,color,mat) }
-   This may be many spheres; fine.
-   Use r=1.2, color BONE, material matte.
-   Right horn mirrored.
-   Maybe add smaller back horns.
-- Jaw expression: maybe open lower jaw wide; we have.
-- Head facing +z slightly; perhaps rotate? Not needed.
-
-Wings: Need to attach at shoulders and spread asymmetric.
-
-Let's design wing generator with polygon points.
-
-Helper:
-function pointInPoly(px, py, poly) { ... } // 2D point in polygon.
-function wing(side) { ... }
-
-We'll implement left wing and right wing separately or generic with scale.
-
-Left wing:
-- shoulder (-5,60,-2); tips etc.
-- polygon in x-y:
-  A = (-5,60) shoulder
-  B = (-32,82) wingtip
-  C = (-16,58) trailing mid
-  D = (-9,50) trailing rear (near body)
-  maybe E = (-5,58) back to shoulder.
-  Actually need wing shape like bat: leading edge curves from shoulder to tip; trailing edge has scallops. Let's use polygon:
-  shoulder (-5,60)
-  upper leading mid (-18,74)
-  wingtip (-33,82)
-  trailing mid (-20,64)
-  trailing back (-10,52)
-  near body (-5,56)
-  back to shoulder (-5,60)
-- For each integer x from -33 to -5, y from polygon? Wait polygon in x-y; we iterate x and y. For each (x,y) inside, set membrane voxels at z = zCenter(x,y) + thickness.
-- Determine zCenter: base at shoulder z=-2, wingtip z=-10, trailing maybe z=+4? We can define z = lerp based on x and y: zC = -2 + (x+5)/(-28) * -8 + (y+? ) ...
-  Simpler: zC = -2 + ((x + 5)/(-28)) * -8? For x=-5 -> 0, x=-33 -> -8. So z from -2 to -10. Add trailing edge z offset +2 based on y? E.g. zC += (y - 60) * 0.2. Then thickness maybe 3.
-- Membrane voxels: for z from zC-1 to zC+1 (or 2) set WING.
-- But if we use thickness 2, from front you see full wing shape; from side you see 2 voxels thick and z variation. Good.
-- Ribs: from shoulder to a set of points on trailing edge; use thickLine with bone color. But if bones are on top of membrane, they'd need to be placed around zC ± thickness maybe. Could draw lines at zC+1 (leading side) or zC. Use line in x-y plane at z=zC+1. Use thickLine with r=0.8. That will show from front and side.
-- Add rib ridges: at certain x values, set bone voxels on membrane surface.
-- Add membrane detail: random holes? Not needed.
-- Add wing tips claws? Maybe small bone spikes at tip.
-
-Right wing:
-- shoulder (5,58,-1).
-- polygon smaller:
-  (5,58), (16,70), (25,68) wingtip, (17,56), (10,48), (5,52)
-- zC from 0 to +6 (sweep forward), thickness maybe 1.
-- This gives asymmetry: left bigger/raised/back, right smaller/lower/forward.
-
-But we need to ensure wings not intersect head/tower. Shoulders at x ±5, y ~58-60, z -1/-2; body around center; fine. Wing membranes at z -2 to -10 and +? right z 0..6. They may extend behind and forward. Good.
-
-Wing ribbed look: The membrane should be dark, ribs bone. We can draw 4-5 ribs per wing. Also maybe add a second bone layer.
-- For each rib t from 0 to 1 step 0.2, endpoint on trailing edge (interpolate between trailing points). Draw thickLine from shoulder to endpoint, radius 1, color BONE.
-- But if we draw before membrane, membrane may cover ribs. Draw ribs after membrane, so they appear on top. But line may go through air above membrane? Use zC.
-- Could add rib "spars" using v.box? line with radius 1 works.
-
-Membrane thickness: if we set voxels in a z slab at each (x,y), then front view sees shape. Good.
-
-Need to be careful with pointInPoly and loops. We can iterate over x and y bounding boxes; for each inside, determine z center and thickness. Use integer z offsets. Use v.set.
-
-Let's implement generic wing function:
-function buildWing(poly, shoulderX, shoulderZ, tipZ, thickness, membraneColor, ribColor) {
-  const minX = Math.min(...poly.map(p=>p[0]));
-  const maxX = Math.max(...poly.map(p=>p[0]));
-  const minY = Math.min(...poly.map(p=>p[1]));
-  const maxY = Math.max(...poly.map(p=>p[1]));
-  for (let x=Math.ceil(minX); x<=Math.floor(maxX); x++) {
-    for (let y=Math.ceil(minY); y<=Math.floor(maxY); y++) {
-      if (!pointInPoly(x,y,poly)) continue;
-      const spanX = (x - shoulderX) / (tipX? maybe). We can compute a factor t = (x - shoulderX)/(minX - shoulderX) for left; but generic maybe use normalized: t = (x - Math.min(shoulderX,maxX?)). Let's define a "span" factor using x direction: t = (x - shoulderX)/(minX - shoulderX) (left wing shoulderX=-5, minX=-33 => t from 1 to 0). For right wing shoulderX=5, minX=5? Actually right wing extends to +25, so x>=shoulderX. We can allow sign: t = (x - shoulderX)/(maxX - shoulderX). For right, maxX=25, good.
-      const zC = Math.round(shoulderZ + t*(wingZ - shoulderZ) + (y - shoulderY)*0.15);
-      const thick = thickness;
-      for (let z = zC - Math.floor(thick/2); z <= zC + Math.ceil(thick/2); z++) {
-         v.set(x,y,z, membraneColor, "matte");
-      }
-    }
-  }
-  // ribs
-  const ribs = [0.1,0.3,0.5,0.7,0.9];
-  For each rib, choose point on trailing edge: we can define an array of edge points (e.g., trailing from shoulder to tip through points) and interpolate by t. Then thickLine from shoulder to edge point.
-}
-But we need to know trailing edge points. We can pass a trailing array.
-
-Alternatively, we can add ribs by drawing lines from shoulder to each x's trailing y: for each x where polygon boundary trailing exists, find min y (lower edge). Then draw thickLine from shoulder to (x, minY(x), zC(x)). This creates ribs across wing. Could be many lines (30), but they overlap; okay. But each line with sphere r=1 adds ~10 voxels, total 300. Fine.
-- Compute for each x, find min y inside polygon (lower edge) and max y. We can precompute while iterating.
-- Then draw ribs to (x, ymin, zC) for selected x where ymin changes? Could draw lines to lower edge at every 3 x values.
-- Better: after membrane, for x from shoulderX to tip step maybe 3, find ymin (the lowest y in polygon at that x) and yTop; draw a rib from shoulder to (x,ymin,zC).
-- Also draw leading edge (top boundary) as a bone maybe.
-- This gives ribbed bat wings.
-
-Need to make sure zC computation gives reasonable. Let's compute for left wing:
-- shoulderX=-5, shoulderY=60, shoulderZ=-2.
-- minX=-33, maxX=-5 (for left).
-- spanT = (x - shoulderX)/(minX - shoulderX) => t from 1 at x=-5 to 0 at x=-33.
-- zC = round(-2 + t*(-10 - -2?) Wait wingZ should be tipZ maybe -10; zC = shoulderZ + t*(tipZ-shoulderZ) = -2 + t*(-8) = at x=-5, -2; at x=-33, -10. Good.
-- Add (y - shoulderY)*0.1: for y=82, +2.2; zC up to -8. Fine.
-- thickness 3.
-- For right wing: shoulderX=5, maxX=25, tipZ=+8; t=(x-5)/(25-5). zC = -1 + t*9 + (y-58)*0.1. thickness 2.
-- Good.
-
-But note wings may be too high/low? left wing tip y=82; tower top ~45; dragon head ~80; so wing tip around head level. Good. Right wing tip y=68 lower.
-- Spread: left x=-33, right x=+25, asymmetric.
-
-Ribs:
-- If we draw thickLine from shoulder (x=shoulderX,y=shoulderY,z=shoulderZ) to (x,ymin,zC), it might pass through membrane; but since drawn after, it appears as bone on surface. Good.
-- We can also draw from shoulder to wingtip and trailing mid.
-
-Could add wing membrane "scallops" by adjusting polygon points. Let's define left polygon with more bat-like shape:
-[
- [-5,60],
- [-12,70],
- [-22,78],
- [-33,82],
- [-28,74],
- [-20,66],
- [-12,54],
- [-7,52],
- [-5,56]
-]
-This creates trailing edge with concave? Maybe okay.
-Right:
-[
- [5,58],
- [10,66],
- [17,70],
- [25,68],
- [22,62],
- [16,56],
- [9,50],
- [5,52]
-]
-These polygons are simple.
-
-But using integer loops, point in polygon may be tricky for collinear edges. Fine.
-
-Potential issue: if polygon includes a hole? No.
-
-Let's test pointInPoly mentally:
-Left polygon points:
-(-5,60), (-12,70), (-22,78), (-33,82), (-28,74), (-20,66), (-12,54), (-7,52), (-5,56), back to (-5,60).
-This is a closed polygon. At x=-5, polygon includes y from 56 to 60? The edge from (-7,52) to (-5,56) then (-5,60) then ... Actually the left boundary includes x=-5 from y=56 to 60? Let's see: from (-5,56) to (-5,60) is vertical edge. Good.
-At x=-10, polygon maybe between lower edge around y=53? and upper edge around 74? Good.
-- The polygon is convex-ish.
-
-Right polygon similarly.
-
-Wing z thickness: using v.set for each x,y, each z. The membrane is a slab in z. But note if zC changes with y, the slab might be twisted. Good.
-
-Ribs: We can draw thick lines in x-y plane at z=zC (membrane center). But if membrane center varies with y, the line should follow zC. Our thickLine interpolation includes z. If we pass zC at target point. Good.
-
-Need to also add wing membrane "underside" maybe a second color? Not necessary.
-
-Dragon head:
-- Maybe add small wings? no.
-
-Feet:
-- We need two feet. But dragon body at y ~55, feet on rim y ~43. Legs from body underside to rim. Use thickLine with radius 1.5, color DRAGON_DARK.
-  - Left foot target: (-7,44,9) maybe. But rim outer radius 13, inner 9; at x=-7,z=9, r=sqrt(49+81)=11.4, inside ring (wall). Good. Place foot on top rim surface y=43.
-  - Right foot target: (7,44,7) maybe. r=sqrt(49+49)=9.9, inside wall. Good.
-  - Legs: thickLine from (±3,52,-2) to (±7,44,8). ThickLine with r=1.2 and color DRAGON_DARK. The thickLine path may pass through air and attach to rim. Since it's a solid line from body to foot, okay.
-  - Foot: v.box at target:
-     left: v.box(-9,43,7,-5,44,10, DRAGON_DARK, "matte");
-     right: v.box(5,43,5,9,44,9, DRAGON_DARK).
-  - Toes/claws: For each foot, add claws around the front edge (z larger) and maybe side:
-     left claws:
-       v.box(-9,44,10,-9,45,11, CLAW,"metal")
-       v.box(-7,44,10,-7,45,11, CLAW,"metal")
-       v.box(-5,44,10,-5,45,11, CLAW,"metal")
-     right similar.
-     Add side claws: v.box(-9,44,7,-9,45,8,CLAW), etc.
-  - Make sure claws are on top rim; rim top y=42 and merlons may be around; feet at y=43-44 above rim. Good.
-  - Add tail base? The tail starts at body rear and goes around tower. Good.
-
-But the body currently bottom at y ~47 (chest sphere). Legs from y52 to 44. Good.
-
-Tail:
-- Start at body rear (0,54,-8). But tail base should attach to body. We'll draw thickLine from (0,52,-8) to (0,50,-12) then helix.
-- Helix:
-  let theta = Math.PI*0.75 maybe start at back-right? Could choose start at back (negative z). Since body rear at z=-8, we can start theta such that x≈0,z≈-12. theta = 3π/2 gives x≈0, z≈-r. Good.
-  For t in 0..1 (maybe 1 step 1/140):
-    theta = 3π/2 + t*5*Math.PI*2? 5 rotations maybe too much; 3 rotations enough. Use 3.5 turns.
-    y = 48 - t*42; // from 48 down to 6
-    radius = 13.2 - t*1.0; // maybe 13.2 to 12.2
-    x = cos(theta)*radius;
-    z = sin(theta)*radius;
-    tailRadius = 1.8*(1-t) + 0.8*t;
-    v.sphere(x,y,z,tailRadius, tailColor, "matte")
-  - This will create coil. Note tail path near tower at radius ~13; might intersect wall at places. But it should look coiled.
-  - To attach to stonework, we can also add small "root" voxels at wall voxels near tail points? Not necessary.
-  - At each step, sphere radius 1.8 => ~20 voxels; 140 steps => 2800. Fine.
-  - For tail tip: at end t=1 point (theta=3π/2+3.5*2π = 3π/2+7π=... => 8.5π? Actually 3.5*2π = 7π; theta=3π/2+7π = 8.5π => cos=0, sin=-1, radius=12.2 => x=0,z=-12.2,y=6). So tip near back bottom. Add an arrowhead at (0,5,-12): a flat plate maybe. But since tail wraps around tower back, tip not visible from front maybe. Could end tail near front to show. Let's choose a start/end that makes coil visible from all angles; starting back and ending front? 3 turns means end at same orientation as start plus half turn? Let's compute: 3.5 turns = 7π; starting 3π/2; end = 3π/2+7π = 8.5π = 2π*4 + 0.5π? 8.5π - 8π = 0.5π => theta=π/2 => x=0,z=+r. So tip at front bottom (0,6,12). Good, visible from front. Nice.
-  - So tail tip at front near doorway. Could add spade.
-  - Add tail spike: v.box(-2,4,-13,2,10,-11, DRAGON_DARK) maybe in front. But if tip at front, we can add an arrowhead at (0,6,12): v.box(-1,4,11,1,9,13, DRAGON_DARK). Good.
-  - However if tail coil is at radius 13 and outer wall 12, it sits just outside. Good.
-
-Need to ensure tail doesn't intersect door opening (front z positive) at low y; tip near doorway but fine.
-
-Now the tower top rim and merlons. Let's define more carefully.
-
-Building ring:
-- For y 1..39:
-  outer radius maybe 12.5? Use r2 <= 150? We want outer radius ~12.5. If we use r2 <= 160, outer radius ~12.6. inner radius >= 8^2=64? Then thickness ~4.6. But wall thickness maybe 3-4. Let's use outer 12 (144) and inner 9 (81). Good.
-- For each x,z with r2 <=144 && r2 >=81 set stone. But if we later clear doorway, etc.
-- Add some outer stone variation: maybe at random positions add a voxel outward (bulge) or clear to make rough. Could skip.
-
-Crenellations:
-- Top rim y=40..42, outer 13 (169), inner 9.
-- Merlons:
-  Need to place around circumference. Use 16 merlons, some missing.
-  For i 0..15:
-    theta = i/16*2π + 0.1;
-    cx = round(cos(theta)*11.5); cz = round(sin(theta)*11.5);
-    // check if this is on the rim (r2 between 81 and 169).
-    const missing = (i % 4 === 0) || (Math.random() < 0.2); // broken
-    if missing continue;
-    const h = 1 + Math.floor(Math.random()*4); // 1..4
-    const w = 2; // half-width? 
-    const x0 = cx-1, x1=cx+1, z0=cz-1,z1=cz+1;
-    v.box(x0,43,z0,x1,43+h,z1, stoneColor(cx,43,cz), "matte");
-    // Add jagged top maybe remove random voxels.
-  This creates blocks. Need to ensure they sit on rim. If cx,cz at radius ~11.5, the box extends to radius maybe 13; fine.
-- Also add broken crenellation edges: random clear some voxels on rim near merlon bases.
-- Broken wall: clear a chunk:
-  for x=-14..-8, z=-14..-8, y=12..30: if r2 between 81 and 169? Actually we want to clear wall in that sector. Use v.clear(x,y,z) regardless; but if we clear only inside ring, it makes jagged opening. Use r2 <= 169 && r2 >= 64? Let's clear x in [-14,-8], z in [-14,-8]. The ring outer radius 12/13, so sector is back-left. Clear y 12..30 and x,z in box. This will create a rectangular opening; add jagged by random extra clears.
-- Maybe clear more to make broken top: at back-left, remove merlons and top rim partially.
-
-- Doorway:
-  front +z. Let's clear a box x=-3..3, y=0..7, z=9..12. But wall thickness is from radius 9 to 12, so z=9..12. However x=±3, z=9: r2=90, inside wall; okay.
-  Then arch: y=8 clear x=-2..2, z=9..12; y=9 clear x=-1..1, z=9..12.
-  Add doorframe: stone blocks around opening:
-    v.box(-4,0,8,-4,9,12, STONE_DARK); // left jamb
-    v.box(4,0,8,4,9,12, STONE_DARK);
-    v.box(-3,9,8,3,10,12, STONE_DARK); // lintel
-  But this may block doorway? Actually j amb at x=±4, z=8..12, y0..9. That's fine.
-- Perhaps also a shuttered upper window: clear at x=-2..2, y=24..29, z=9..12? But then no wall there. Add frame and maybe dark/glass. Could add one or two windows on other faces. Not required, but "arched doorway or shattered wall section" is enough. Could add a window for richness. But maybe keep.
-
-- Stone interior floor: v.box(-9,0,-9,9,0,9, "#3a3d3a", "matte")? The ring is at radius 9-12; interior radius <9, so floor covers. Use y=0. Also interior back wall? not needed.
-- Maybe interior stairs? no.
-
-Moss:
-- For each wall voxel with r2 between 120 and 144, randomly override with moss. But this would create moss inside wall, not visible from outside except if on outer face. At r2=144 (outer face), yes. We can specifically replace voxels at r2 >= 130 with moss if random < 0.05. This may create green patches on outer wall. Good.
-- Rim top moss: for each x,z in rim area (r2<=169, r2>=81), if random<0.2 and y=42 set moss. But this may affect merlons? They are above, no.
-- Vines: We'll add several strands as described.
-
-Vine generation code:
-for (let vi=0; vi<6; vi++) {
-  let theta = vi * (Math.PI*2/6) + Math.random()*0.5;
-  for (let y=1; y<=41; y++) {
-    theta += 0.08 + (Math.random()-0.5)*0.06;
-    const r = 12.2 + (Math.random()-0.5)*0.4;
-    let x = Math.round(Math.cos(theta)*r);
-    let z = Math.round(Math.sin(theta)*r);
-    // keep within bounds
-    const col = Math.random()<0.5 ? VINE : VINE_LIGHT;
-    v.set(x,y,z,col,"matte");
-    // add leaf near
-    if (y % 2 === 0) {
-      const lx = x + (Math.random()<0.5?-1:1);
-      const lz = z + (Math.random()<0.5?-1:1);
-      v.set(lx,y,lz,VINE_LIGHT,"matte");
-    }
-  }
-}
-But as noted, some points may be outside wall. Let's adjust to ensure attachment: after computing x,z, if r2>144, shift toward center? Actually outer wall at 12, so if r2>144, it's outside. We can reduce radius: while x*x+z*z > 150) { const rr=Math.hypot(x,z); x=Math.round(x*144/rr? no). }
-Better: choose r=11.8 so round mostly r2<=144. But some rounding can be 13. We can ensure by moving inward if r2>144:
-  const rr=Math.hypot(x,z);
-  if (rr>12.2) { x=Math.round(x*12.2/rr); z=Math.round(z*12.2/rr); }
-But if r2 becomes 146 due to rounding, maybe still >144. Use if rr>12.0 then scale to 12.0. Then x^2+z^2 may still be 145? If rr=12, x^2+z^2 <= 144 (by rounding). Could use radius 12.0. But then vines may be inside wall thickness and not visible from outside except where outer face. At radius 12, most points are on the wall outer face (r2 around 144), good.
-- Let's use r=12.0 and if rr>12.0 scale to 12.0.
-- Then some vine voxels inside wall but visible from front if they replaced stone on outer face. Fine.
-- For leaf at offset, might be outside; okay.
-
-Vine strands starting at base and climbing, but also hanging from rim. Good.
-
-Could add vines on inner wall? not visible. no.
-
-Rubble:
-for i 0..50:
-  angle = random*2π;
-  radius = 13 + random*8; // 13..21
-  x=round(cos*r), z=round(sin*r);
-  y = random<0.5?0:1;
-  size = 1+floor(random*3);
-  color = random<0.3 ? MOSS : STONE;
-  v.box(x,y,z,x+size,y+size,z+size,color,"matte");
-But some boxes might overlap tower? radius >=13 ensures outside outer wall 12. Good.
-Also add a few small rocks at top rim.
-
-Now, potential issue: We may place moss/vine over the doorway area. Shouldn't matter.
-
-Need to add "creeping green vines". Our vines will be visible from all sides due to 6 strands.
-
-Need to ensure no use of undefined helpers outside build. We'll define all inside build, or outside? Requirement: exactly one fenced js code block defining function build(v) { ... } and nothing else outside it. So all helpers must be inside build. That's fine. We can define const/functions inside build.
-
-Could define at top-level inside build.
-
-Need to use only given API. No array methods? Fine.
-
-Potential issue: v.sphere with radius maybe float and negative? Ensure positive. Our thickLine with r positive.
-
-Potential issue: v.line maybe not supported with color/mat? We'll use v.line in our thickLine? Our thickLine uses v.sphere, not v.line. We can use v.line optionally for simple lines or v.sphere for thickness. We can use v.line for rib lines too; but v.sphere with radius is fine. The API includes v.line so we can use it for vines? But thick line with spheres is easier.
-
-Need to consider maximum number of voxels. Let's estimate our loops:
-- Tower ring: 39 layers * 27*27 = 28,629 iterations, but only ~7,700 set.
-- Rim: 3*729=2187 iterations.
-- Merlons: ~12 boxes of maybe 3*3*(1..4) = 36-108 each, total ~1000.
-- Door clearing, shattered.
-- Interior floor 19*19=361.
-- Moss/vines/rubble ~5k.
-- Dragon body spheres: each radius 6-8. Sphere voxel count: r=6 => ~500, r=7=>800, r=8=>1200. If 8 spheres, maybe 7k.
-- Neck spheres 4 * 500 = 2k.
-- Head spheres/boxes maybe 2k.
-- Wings: left bbox ~28x33=924 points; polygon maybe 40% -> 370; thickness 3 -> 1110. Right bbox 20x22=440; 40% ->176; thickness2 ->352. Ribs ~10 lines * 10 voxels=100. Total 1.6k.
-- Tail spheres: 140 * maybe 20 = 2800.
-- Fire spheres ~20 * 200 = 4000.
-- Feet/legs/claws ~200.
-Total maybe 30k. Good.
-
-Potential issue: We should avoid calling v.set for out-of-bounds. All coordinates within [-64,64]. For wings x -33 to 25. Fire z up to 38, y up to 85. Bounds okay.
-
-Now, "sculpted 3D dragon" maybe they expect a more organic shape. Our voxel shape with spheres/boxes should be okay.
-
-Let's refine colors and materials.
-
-Need "mossy gray stone" -> use gray stone with moss patches. Could add darker stone at base.
-Need "broken crenellations" -> varied heights, missing merlons.
-Need "arched doorway or shattered wall section" -> we do both.
-Need "scattered rubble at the base" -> yes.
-Need "creeping green vines" -> yes.
-Dragon:
-- "sculpted 3D dragon gripping the top ramparts with clawed feet" -> yes.
-- "segmented armored torso and chest" -> we'll add plates.
-- "spinal ridges" -> row of boxes along back.
-- "long curving tail coiled around the tower stonework" -> helix.
-- "arched neck leading to expressive horned dragon head with snout, jaws, and glowing emissive eyes" -> yes.
-- "two large, ribbed bat-like wings spread asymmetrically or dramatically in 3D space so silhouette reads clearly from front, back, and side" -> yes.
-- "fiery breath" -> yes.
-
-We should ensure the dragon doesn't look like a blob. Add more details:
-- Add legs/feet, body contour.
-- Add wing ribs.
-- Add spinal ridges.
-- Add armored plates.
-
-Let's code carefully.
-
-Pseudo-structure:
-
-function build(v) {
-  // color constants
-  const STONE_COLORS = ["#8b908c", "#7d827e", "#959a95", "#747975"];
-  ...
-  function stoneColor(x,y,z) {
-    const i = (Math.abs(x*13 + y*7 + z*29) % STONE_COLORS.length);
-    return STONE_COLORS[i];
-  }
-  function rand(n) { return Math.floor(Math.random()*n); }
-
-  // Build tower wall
-  for (let y=1; y<=39; y++) {
-    for (let x=-13; x<=13; x++) {
-      for (let z=-13; z<=13; z++) {
-        const r2 = x*x+z*z;
-        if (r2 <= 144 && r2 >= 81) {
-          v.set(x,y,z,stoneColor(x,y,z),"matte");
-        }
-      }
-    }
-  }
-
-  // Interior floor
-  v.box(-9,0,-9,9,0,9,"#3a3d3a","matte");
-
-  // Moss patches on outer wall
-  for (let y=1; y<=39; y++) {
-    for (let x=-13; x<=13; x++) {
-      for (let z=-13; z<=13; z++) {
-        const r2 = x*x+z*z;
-        if (r2 >= 120 && r2 <= 144 && Math.random()<0.04) {
-          v.set(x,y,z, MOSS_COLORS[rand(MOSS_COLORS.length)], "matte");
-        }
-      }
-    }
-  }
-
-  // Top rim
-  for (let y=40; y<=42; y++) {
-    for (let x=-13; x<=13; x++) {
-      for (let z=-13; z<=13; z++) {
-        const r2 = x*x+z*z;
-        if (r2 <= 169 && r2 >= 81) {
-          v.set(x,y,z, stoneColor(x,y,z), "matte");
-        }
-      }
-    }
-  }
-
-  // Moss on rim top
-  for (let x=-13; x<=13; x++) for (let z=-13; z<=13; z++) {
-    const r2=x*x+z*z;
-    if (r2<=169 && r2>=81 && Math.random()<0.25) {
-      v.set(x,42,z, MOSS_COLORS[rand(MOSS_COLORS.length)], "matte");
-    }
-  }
-
-  // Merlons
-  for (let i=0;i<18;i++) {
-    const theta = i/18*Math.PI*2 + 0.2;
-    const cx=Math.round(Math.cos(theta)*11.5);
-    const cz=Math.round(Math.sin(theta)*11.5);
-    const r2=cx*cx+cz*cz;
-    if (r2<81 || r2>169) continue;
-    if (i%4===0 || Math.random()<0.25) continue; // broken
-    const h=1+rand(4);
-    const x0=cx-1,x1=cx+1,z0=cz-1,z1=cz+1;
-    v.box(x0,43,z0,x1,43+h,z1,stoneColor(cx,43,cz),"matte");
-    // Jagged top
-    if (h>2) {
-       for (let k=0;k<2;k++) {
-          v.clear(x0+rand(3),43+h,z0+rand(3));
-       }
-    }
-  }
-
-  // Shattered wall section (back-left)
-  for (let y=12;y<=32;y++) {
-    for (let x=-15;x<=-8;x++) {
-      for (let z=-15;z<=-8;z++) {
-        const r2=x*x+z*z;
-        if (r2<=169 && r2>=64) {
-          v.clear(x,y,z);
-        }
-      }
-    }
-  }
-  // jagged edge extra
-  for (let y=10;y<=34;y++) {
-    for (let x=-9;x<=-6;x++) {
-      for (let z=-9;z<=-6;z++) {
-        if (Math.random()<0.2) v.clear(x,y,z);
-      }
-    }
-  }
-
-  // Doorway front
-  // Clear opening
-  for (let y=0;y<=7;y++) for (let x=-3;x<=3;x++) for (let z=9;z<=12;z++) v.clear(x,y,z);
-  for (let x=-2;x<=2;x++) for (let z=9;z<=12;z++) v.clear(x,8,z);
-  for (let x=-1;x<=1;x++) for (let z=9;z<=12;z++) v.clear(x,9,z);
-  // Frame
-  v.box(-4,0,8,-4,9,12,STONE_DARK,"matte");
-  v.box(4,0,8,4,9,12,STONE_DARK,"matte");
-  v.box(-3,9,8,3,10,12,STONE_DARK,"matte");
-  // Maybe add lintel above arch
-  v.box(-2,10,8,2,11,12,stoneColor(0,10,12),"matte");
-
-  // Rubble
-  for (let i=0;i<55;i++) {
-    const ang=Math.random()*Math.PI*2;
-    const rad=13+Math.random()*9;
-    const x=Math.round(Math.cos(ang)*rad);
-    const z=Math.round(Math.sin(ang)*rad);
-    if (Math.abs(x)>60 || Math.abs(z)>60) continue;
-    const y=Math.random()<0.6?0:1;
-    const s=1+rand(3);
-    const col=Math.random()<0.35?MOSS_COLORS[rand(MOSS_COLORS.length)]:stoneColor(x,y,z);
-    v.box(x,y,z,x+s,y+s,z+s,col,"matte");
-  }
-
-  // Add some fallen blocks near base
-  for (let i=0;i<8;i++) {
-    const ang=Math.random()*Math.PI*2;
-    const rad=13+Math.random()*4;
-    const x=Math.round(Math.cos(ang)*rad);
-    const z=Math.round(Math.sin(ang)*rad);
-    v.box(x,0,z,x+2,3,z+2, stoneColor(x,1,z), "matte");
-  }
-
-  // Vines
-  for (let vi=0; vi<7; vi++) {
-    let theta = vi*(Math.PI*2/7)+Math.random()*0.4;
-    for (let y=1;y<=41;y++) {
-      theta += 0.07 + (Math.random()-0.5)*0.05;
-      let r=12.0;
-      let x=Math.round(Math.cos(theta)*r);
-      let z=Math.round(Math.sin(theta)*r);
-      const rr=Math.hypot(x,z);
-      if (rr>12.0) { x=Math.round(x*12.0/rr); z=Math.round(z*12.0/rr); }
-      v.set(x,y,z, Math.random()<0.6?VINE:VINE_LIGHT, "matte");
-      if (y%2===0) {
-        const lx=x+(Math.random()<0.5?-1:1);
-        const lz=z+(Math.random()<0.5?-1:1);
-        v.set(lx,y,lz,VINE_LIGHT,"matte");
-      }
-    }
-  }
-  // hanging vines from rim
-  for (let i=0;i<5;i++) {
-    const ang=Math.random()*Math.PI*2;
-    const x=Math.round(Math.cos(ang)*12);
-    const z=Math.round(Math.sin(ang)*12);
-    for (let y=42;y>=36;y--) {
-      v.set(x,y,z,VINE,"matte");
-      if (y%2===0) v.set(x+(Math.random()<0.5?-1:1), y, z+(Math.random()<0.5?-1:1), VINE_LIGHT,"matte");
-    }
-  }
-
-  // Dragon colors
-  ...
-}
-
-But note: Moss replacement inside wall may include inner side of wall (r2=120..144 includes inner face at r2=121) - okay, moss on inner wall visible if looking through doorway. Good.
-
-Potential issue: Doorway front clearing box x=-3..3, z=9..12 includes y=0..7; the ring at x=0,z=9..12. Good. But frame boxes at z=8..12 may overlap with wall, okay.
-
-Could add dark interior beyond doorway: v.box(-3,0,0,3,7,8, "#1f1f1f")? Actually interior empty, but camera from front might see hollow interior through doorway; dark helps. Let's add dark interior:
-v.box(-8,0,-8,8,9,8, "#2a2d2a", "matte")? That would fill interior with dark. But then maybe hides? It's inside. We could paint interior walls dark? Not necessary.
-But adding a dark floor and interior back wall might be fine.
-
-Now dragon body:
-
-Let's define helper functions:
-function sphere(cx,cy,cz,r,color) { v.sphere(cx,cy,cz,r,color,"matte"); }
-function thickLine(x0,y0,z0,x1,y1,z1,r,color,mat) {
-  const dx=x1-x0, dy=y1-y0, dz=z1-z0;
-  const len=Math.max(1,Math.ceil(Math.hypot(dx,dy,dz)));
-  for (let i=0;i<=len;i++) {
-    const t=i/len;
-    const cx=Math.round(x0+dx*t);
-    const cy=Math.round(y0+dy*t);
-    const cz=Math.round(z0+dz*t);
-    v.sphere(cx,cy,cz,r,color,mat);
-  }
-}
-This uses sphere with r. For r=1, sphere count ~ 4? Actually sphere radius 1 gives 4? Fine.
-
-function thickSpline(points, r, color, mat) { for consecutive points thickLine }
-
-We can define these inside build.
-
-Body:
-sphere(0,55,-8,6,DRAGON);
-sphere(0,56,-3,7,DRAGON);
-sphere(0,57,2,8,DRAGON);
-sphere(0,57,7,8,DRAGON);
-sphere(0,56,11,6,DRAGON);
-sphere(-5,58,-1,4,DRAGON);
-sphere(5,58,-1,4,DRAGON);
-
-But body front at z=11+6=17, which is near head start z=12? Actually head at z maybe 12-23. The body chest sphere at z=7 radius8 extends to z=15; head sphere at z=12 radius4 extends to z=16; okay overlapping.
-- Body bottom: sphere at y57 radius8 => y49; legs start y52. Good.
-- Back sphere at z=-8 radius6 extends z=-14, so tail starts at z=-12? Good.
-- Body x radius: at front z=7, radius8 => x±8. Wings attach at ±5.
-
-Segmented armored plates:
-- Dorsal ridge: for z from -12 to 8 step 1:
-  - Determine body top: approx at z=-8 y~61, z=0 y~64, z=7 y~65, z=11 y~62. We can place a box at y = 60 + something. But let's just draw a line of boxes along the back and add spikes.
-  - For a given z, compute the body y center maybe 56-57; top y = center + radius. We can approximate radius. Simpler: use a function bodyTop(z):
-       let t = (z + 12) / 20; // 0 to 1
-       let y = 60 + t*4; // from 60 to 64? But body extends to 65 at chest. Hmm.
-     Could just place dorsal ridge at y = 63..65 for z=-12..10; it will overlap with body top? Body top at chest (z=7) is 65, so ridge at 63 is inside body maybe but still visible.
-  - Let's add a row of plate boxes: for each z, box(-1, 63, z-1, 1, 65, z+1, PLATE). This creates a ridge. At back (z=-12) body top maybe 61; ridge at 63 floats 2 voxels but attached via neighboring boxes? Maybe use thickLine along back from z=-12 to 8 at y=63, r=1.2. It would float slightly but fine.
-  - Better: add spikes at intervals: for z=-12..8 step 2, box(-1, 64, z, 1, 68, z, DRAGON_DARK). That gives prominent spinal ridges.
-- Side plates: for z=-10..8 step 2:
-  - left plate: box(-9,54,z-1,-7,58,z+1, PLATE)
-  - right: box(7,54,z-1,9,58,z+1, PLATE)
-  But body radius at z maybe 6-8, so these plates protrude. Good.
-- Chest plate: box(-5,52,6,5,60,10, PLATE).
-- Belly: box(-5,48,-6,5,53,-2, BELLY).
-- Scale texture: maybe random light patches on body surface: for each body sphere, add a few voxels. Could skip.
-
-But "segmented armored torso and chest" maybe better with rings of plates around body. We can add ring segments around the body: for each z, add plates around circumference. But body is roughly spherical; we can generate plate voxels on the surface:
-  For z from -12 to 8 step 2:
-    const rad = approx body radius at z.
-    For angle 0..2π step maybe 0.5:
-      x = round(cos(angle)*rad), y = 56+round(sin(angle)*rad*0.8), z? If plate at that z.
-      v.set(x,y,z, PLATE).
-  This creates a segmented ring of plates around body. However this may place plates on front/back; okay.
-  - But body shape from spheres radius up to 8; approximate rad = sphereRadius(z). We can define a lookup:
-     z=-12:5, -10:6, -8:6, -6:7, -4:7, -2:8, 0:8, 2:8, 4:8, 6:8, 8:7, 10:6, 12:5, 14:3.
-    For z outside range, skip.
-    For each angle, set plate voxel at x=round(cos*rad), y=56+round(sin*rad*0.8). But these plates would be on surface and maybe visible. This adds many voxels.
-  - Use this for armored segments. Good.
-- Need to ensure plates don't overwrite eyes/flame etc. fine.
-
-Let's implement body radius function:
-function bodyRadius(z) {
-  if (z<=-12) return 0;
-  if (z>=14) return 0;
-  const r = 6 + (z+12)/26*2; // from 6 to 8? Hmm.
-  // Actually shape is from spheres; let's use piecewise:
-  const t=(z+12)/26;
-  return 6 + t*2 - Math.abs(z-2)*0.05;
-}
-Not crucial. Could use simpler.
-
-Alternatively, add plates only on sides and dorsal.
-
-Segmented armor: maybe use a series of "band" boxes/ellipsoids around the body. We can make each segment a sphere with a slightly larger radius in a different color, then carve? Hard.
-
-Let's design body with overlapping "segments" like a caterpillar but dragon:
-- Use a series of spheres with slightly varying radii and colors:
-  for z from -12 to 8:
-    const r = ...;
-    v.sphere(0, 56, z, r, color, "matte")
-  But overlapping spheres with alternating colors create segmentation! Each sphere at a different z with slightly larger radius and alternating color. This is easy and gives segmented look. But overlapping spheres of same size create smooth shape. We can alternate colors and radius small variation.
-  - Let's do:
-    for (let z=-12; z<=10; z++) {
-      let r;
-      if (z<-8) r=5; else if (z>-4) r=7; else r=6; etc.
-      const col = z%2===0 ? DRAGON : DRAGON_DARK;
-      v.sphere(0,56,z,r,col,"matte");
-    }
-  This creates a segmented body. But spheres overlapping heavily; maybe okay.
-- Then add plates on top/sides with PLATE color.
-
-Maybe easier to create body with a "capsule" and then add distinct plate geometry on top and sides.
-
-We want visually clear segmentation. Let's use bands:
-for each z from -12 to 10 step 1:
-  compute radius r[z].
-  Create a disc/ring at that z? A filled circle at that z would produce a smooth body. To show segmentation, alternate a slightly larger radius and color. We can also add grooves by clearing? Hard.
-  Add on dorsal side a plate at each z; that's segmentation.
-
-Let's do body with spheres and then add:
-- A dorsal ridge of boxes.
-- Side plates in alternating offset.
-- Chest plate.
-
-Neck:
-- Use spheres along path. Add scales on neck: maybe boxes.
-
-Head geometry with mouth and eyes.
-
-Let's define more precisely with coordinates:
-
-Body center at (0,56,0). Torso length z=-12..+10.
-- Pelvis sphere (0,55,-9,6)
-- Back sphere (0,55,-4,7)
-- Torso sphere (0,56,1,8)
-- Chest sphere (0,57,6,8)
-- Front chest sphere (0,56,10,6)
-- Shoulders spheres (±5,58,-1,4)
-
-Neck:
-- (0,62,6,5)
-- (0,66,8,5)
-- (0,70,10,4)
-- (0,73,12,4)
-
-Head at (0,76,13):
-- skull sphere radius4.
-- Upper jaw box(-3,77,15,3,80,23, DRAGON)
-- Lower jaw box(-3,72,15,3,75,22, DRAGON_DARK)
-- Mouth interior box(-2,76,16,2,76,21, "#1a1a1a")
-- Teeth: v.set(-1,76,20,BONE); v.set(1,76,20,BONE); maybe more.
-- Nostrils: v.set(-1,80,23,"#2a2a2a"); v.set(1,80,23,"#2a2a2a");
-- Eyes: v.sphere(-2,78,16,1.2,EYE,"emissive"); v.sphere(2,78,16,1.2,EYE,"emissive");
-  Maybe eye sockets: v.set(-2,79,15,"#1a1a1a") etc. not necessary.
-- Brow horn? add.
-
-Horns:
-- left: thickLine(-2,79,11, -6,86,5, 1.2, BONE, "matte"); then thickLine(-6,86,5, -9,91,0, 1.2, BONE).
-- right mirrored.
-- Add smaller horns: v.sphere(-3,80,10,0.8,BONE), etc.
-
-Claws:
-- Left leg: thickLine(-3,52,-2, -7,44,8, 1.3, DRAGON_DARK, "matte")
-- Right leg: thickLine(3,52,-2, 7,44,8, 1.3, DRAGON_DARK)
-- Feet boxes as above.
-- Add toes: small boxes at front and sides, plus claws metal.
-
-Tail helix as described.
-
-Wings: Need to ensure they attach to shoulder. We'll add a small "shoulder spike" at attachment.
-
-Fiery breath:
-- Core spheres:
-  v.sphere(0,76,24,2.5,"#fff2b0","emissive");
-  v.sphere(0,77,28,3.5,"#ffd400","emissive");
-  v.sphere(0,79,33,4.5,"#ff9900","emissive");
-  v.sphere(0,81,38,5.0,"#ff6a00","emissive");
-  v.sphere(0,83,42,4.0,"#ff4d00","emissive");
-  Add side flames:
-  v.sphere(-4,75,26,2.5,"#ffd400","emissive");
-  v.sphere(4,75,26,2.5,"#ffd400","emissive");
-  v.sphere(-2,84,30,2.0,"#ff9900","emissive");
-  v.sphere(2,84,30,2.0,"#ff9900","emissive");
-  v.sphere(-6,78,33,1.8,"#ff6a00","emissive");
-  v.sphere(6,78,33,1.8,"#ff6a00","emissive");
-  Add random small embers forward:
-  for i in 0..8: v.sphere(random*3-1.5, 76+random*5, 27+random*8, 0.6, "#ffd400","emissive").
-- Maybe ensure flame bursts are sculpted: add a cone of flames from mouth outward. The spheres create a burst.
-
-Need to add emissive eyes, maybe make them bigger so visible: radius 1.5. Use color "#ffea80".
-
-Potential issue: v.sphere with radius 0.6 maybe too small but okay.
-
-Now need to ensure the wings don't intersect the tower top? Shoulder at y=58, z=-2, body at x±5. Wings at z -2 to -10 and forward +? left sweep back. Fine.
-
-Let's examine the wing generator more carefully.
-
-Implement pointInPoly:
-function pointInPoly(x,y,poly) {
-  let inside=false;
-  for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
-    const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
-    if (((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) inside=!inside;
-  }
-  return inside;
-}
-Need handle division by zero? The cross product check ensures yj != yi when yi>y != yj>y. Good.
-
-Wing builder:
-function buildWing(poly, shoulderX, shoulderY, shoulderZ, tipX, tipZ, thick, membraneColor, ribColor) {
-  const minX = Math.floor(Math.min(...poly.map(p=>p[0])));
-  const maxX = Math.ceil(Math.max(...poly.map(p=>p[0])));
-  const minY = Math.floor(Math.min(...poly.map(p=>p[1])));
-  const maxY = Math.ceil(Math.max(...poly.map(p=>p[1])));
-  const xSpan = (tipX - shoulderX) || 1;
-  // fill membrane
-  for (let x=minX; x<=maxX; x++) {
-    for (let y=minY; y<=maxY; y++) {
-      if (!pointInPoly(x,y,poly)) continue;
-      const t = (x - shoulderX) / xSpan; // 0 at shoulder to 1 at tip. But for left, tipX=-33, shoulderX=-5, t increases from 0 to 1. Good.
-      const zC = Math.round(shoulderZ + t*(tipZ-shoulderZ) + (y-shoulderY)*0.1);
-      const half = Math.floor(thick/2);
-      for (let z=zC-half; z<=zC+half; z++) {
-        v.set(x,y,z,membraneColor,"matte");
-      }
-    }
-  }
-  // ribs: draw from shoulder to lower edge at selected x
-  for (let x=minX+2; x<=maxX-2; x+=3) {
-    let ymin = -1, ymax = -1;
-    for (let y=minY; y<=maxY; y++) {
-      if (pointInPoly(x,y,poly)) {
-        if (ymin<0) ymin=y;
-        ymax=y;
-      }
-    }
-    if (ymin<0) continue;
-    const t = (x - shoulderX) / xSpan;
-    const zC = Math.round(shoulderZ + t*(tipZ-shoulderZ) + (ymin-shoulderY)*0.1);
-    thickLine(shoulderX,shoulderY,shoulderZ, x, ymin, zC, 0.9, ribColor, "matte");
-    // Also a leading rib to upper edge
-    thickLine(shoulderX,shoulderY,shoulderZ, x, ymax, zC, 0.8, ribColor, "matte");
-  }
-  // Tip claw
-  const t=1;
-  const zC = Math.round(shoulderZ + (tipZ-shoulderZ) + (poly? maybe maxY - shoulderY)*0.1);
-  thickLine(tipX, Math.max(...poly.map(p=>p[1])), zC, tipX+ (tipX<0?-2:2), Math.max(...poly.map(p=>p[1]))+2, zC, 0.8, ribColor,"matte");
-}
-But this draws many lines from shoulder to every 3 x along lower and upper edges, overlapping; still okay. We need to ensure ribs don't float above membrane: we draw from shoulder (z=shoulderZ) to lower edge point (z=zC). The line may pass through air and membrane, but since it uses spheres of radius 0.9, it will show as a raised bone on the wing; okay. However, if the line goes from shoulder z=-2 to target z=-10, it passes through the membrane slab. Fine.
-- Draw leading rib along upper edge and lower rib along trailing edge.
-- Add a main spar from shoulder to tip.
-
-But we must be careful: drawing lines with thickLine radius 0.9 may create small blobs. Fine.
-
-One issue: The membrane at each (x,y) gets 3 voxels in z. For left wing thickness 3, zC from -2 to -10. Right thickness 2, zC from -1 to +8. The membrane may be quite thick and blocky, but okay.
-
-Could add wing membrane color variation: alternate colors. Use random.
-
-Let's compute wing polygon fill counts:
-Left polygon with vertices spanning x -33..-5, y 52..82: bounding box 29x31=899. Polygon area maybe ~300; times thickness 3=900. Fine.
-Right 21x21=441, area ~130*2=260.
-
-Now, body and wings: The dragon silhouette from front: wings spread x=-33 to 25; body at center; head at center; fire forward (+z). Good.
-From back: wings visible behind body; tail coil on tower. Good.
-From side: wings extend in z (left back z -10, right forward z +8). Body shape. Good.
-From top: wings spread asymmetrically, body, tail coil.
-
-Potential issue: The dragon body is centered at x=0 and z~0, which is above the tower center; wings spread to x=-33 and +25, z from -10 to +8. That's fine. The tower radius 12, so wings overhang.
-
-Potential issue: The head at y~76 and z~13-23; fire up to z~45 and y~85. Bounds okay (128 max).
-
-Now, "spinal ridges" maybe we need to make them visible on back. Add dorsal ridge:
-- For z from -12 to 10 step 1:
-   const y = bodyTopApprox(z) + 1;
-   v.set(0, y, z, DRAGON_DARK, "matte");
-   v.set(0, y+1, z, DRAGON, "matte");
-This gives a line of ridges. But at top, body radius changes. Could just use y=64.
-- Also add spikes along back: for z=-12 to 6 step 2:
-   v.box(-1, 64, z, 1, 67, z, PLATE, "matte").
-- This is prominent.
-
-Segmented armored torso:
-- Add plate rings at z=-10..6 step 2:
-   const rad = 8; // approximate
-   for angle=0; angle<2π; angle+=0.5:
-      x=round(cos(angle)*rad), y=round(56+sin(angle)*rad*0.8);
-      v.set(x,y,z, PLATE, "matte");
-But this may not follow body exactly. Let's approximate body radius per z:
-   function radiusAtZ(z) {
-      // from spheres: body z=-9 r6 at y55, z=-4 r7 y56, z=1 r8 y57, z=6 r8 y57, z=10 r6 y56
-      if (z<-12) return 0;
-      if (z<-7) return 5;
-      if (z<-3) return 6;
-      if (z<2) return 7;
-      if (z<7) return 8;
-      return 6;
-   }
-   center y maybe 56-57.
-   For each angle step 0.6: set plate at x=round(cos*rad), y=round(centerY + sin*rad*0.8), z current. This creates ring of plates. But the body surface at that z may not be exactly there; plates will be near surface, visible.
-   To avoid plates on belly? okay.
-- Could also add alternating color based on z: PLATE and DRAGON_LIGHT.
-
-Let's implement this.
-
-Need to be cautious: v.set at same voxel overwritten by later shapes (e.g., wings, head). Fine.
-
-Let's decide to not overdo loops; but we have time.
-
-Potential issue: The tower ring may intersect the dragon tail coil; tail wraps outside, okay.
-
-Let's now think about material usage:
-- Stone matte.
-- Moss/vines matte.
-- Dragon body matte.
-- Claws metal.
-- Eyes emissive.
-- Fire emissive.
-- Maybe add glass windows? Not required.
-- Horns matte.
-- Ribs bone matte.
-
-Need to use "glass" maybe not needed. But maybe add a shattered window with glass or dark. The scene requirements don't mention windows. Could add a small emissive window or dark opening. Not necessary.
-
-"Rich silhouettes, color contrast, and layered architectural or organic detail." We have.
-
-Need to maybe include "sculpted 3D" not flat. Our shapes are 3D.
-
-Let's consider adding a "ruined stone castle tower" with circular turret; we have. But maybe add an outer tower wall thickness and top ramparts. Good.
-
-Let's ensure the arched doorway looks like an arch from the front: clearing a box and arch top. Good.
-Could add a door frame with stone blocks above and a broken door? Not needed.
-
-Now, the biggest risk is code bugs causing runtime errors (e.g., using undefined variable, infinite loop). We must be very careful.
-
-Let's write final code with clear helper functions inside build.
-
-Before final, let's simulate the code mentally or maybe run with a dummy v object? We can execute node with a mock v that counts and captures. We can write a temporary script? We have no file tools? The tool set is none? Wait available tools: (none). The prompt says we are an expert coding assistant with tools like read/write, but in this environment "Available tools: (none)". We cannot run code? Actually we can use the "analysis" and maybe not run. We need to rely on reasoning.
-
-But we can still carefully write code.
-
-Let's define constants:
-
-const STONE = ["#8b908c", "#7d827e", "#959a95", "#747975", "#868b87"];
-const STONE_DARK = "#5e635f";
-const MOSS = ["#3f6b34", "#4f7f3f", "#5a8f45", "#35602c"];
-const VINE = "#2f5d2a";
-const VINE_LIGHT = "#5fa04f";
-const DRAGON = "#35594a";
-const DRAGON_DARK = "#27473a";
-const DRAGON_LIGHT = "#4a7a66";
-const PLATE = "#4f8270";
-const BELLY = "#6f8f80";
-const BONE = "#e8d9b8";
-const WING = "#3b2f3f";
-const WING_SHADOW = "#2b2130";
-const CLAW = "#c9a227";
-const EYE = "#ffec7a";
-const FIRE = ["#fff3b0", "#ffd400", "#ff9900", "#ff6a00", "#ff4d00"];
-
-Helper functions:
-function stoneColor(x,y,z) {
-  const h = Math.abs(x*13 + y*7 + z*29);
-  return STONE[h % STONE.length];
-}
-function ri(n) { return Math.floor(Math.random()*n); }
-function sphere(cx,cy,cz,r,color,mat) { v.sphere(cx,cy,cz,r,color,mat||"matte"); }
-function thickLine(x0,y0,z0,x1,y1,z1,r,color,mat) {
-  const dx=x1-x0, dy=y1-y0, dz=z1-z0;
-  const len=Math.max(1, Math.ceil(Math.hypot(dx,dy,dz)));
-  for (let i=0;i<=len;i++) {
-    const t=i/len;
-    sphere(Math.round(x0+dx*t), Math.round(y0+dy*t), Math.round(z0+dz*t), r, color, mat);
-  }
-}
-Wait: thickLine uses sphere helper. If r is 0.9, v.sphere may produce 1 voxel? Need to ensure radius positive. Good.
-But if len=1 and r=0.9, sphere at endpoints maybe small. Fine.
-- Using sphere for every step with same center may be redundant but okay.
-
-pointInPoly:
-function pointInPoly(px,py,poly) {
-  let inside=false;
-  for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
-    const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
-    if (((yi>py)!==(yj>py))) {
-      const xInt = (xj-xi)*(py-yi)/(yj-yi)+xi;
-      if (px < xInt) inside=!inside;
-    }
-  }
-  return inside;
-}
-
-Now build.
-
-Tower wall:
-for (let y=1;y<=39;y++) {
-  for (let x=-13;x<=13;x++) {
-    for (let z=-13;z<=13;z++) {
-      const r2=x*x+z*z;
-      if (r2<=144 && r2>=81) v.set(x,y,z,stoneColor(x,y,z),"matte");
-    }
-  }
-}
-
-Interior floor dark:
-v.box(-9,0,-9,9,0,9,"#3a3d3a","matte");
-Could add dark interior walls? Let's not.
-
-Moss patches:
-for y 1..39, x,z loops, r2>=120 && r2<=144 && Math.random()<0.04 set moss.
-This loops 28k, fine.
-But we need to make sure moss doesn't cover all stone; 4% is okay.
-
-Top rim:
-for y=40..42, ring r2<=169 && r2>=81. But we should ensure the rim connects to wall; yes.
-
-Rim moss:
-for x,z with r2<=169 && r2>=81, random<0.2, v.set(x,42,z,moss). But this overwrites the top layer with moss. Good.
-
-Merlons:
-for i 0..17, choose theta. Some missing (i%4===0 or random<0.2). Heights 1..4. Box.
-- Need to ensure merlon boxes don't overlap interior? They sit on rim, okay.
-- Add jagged top by clearing 1-2 voxels on top.
-
-Shattered wall:
-for y 12..32, x -15..-8, z -15..-8: if r2 between 64 and 169 clear. Note wall ring 81..169; clearing inner region 64..80 doesn't affect anything (interior air), fine.
-Jagged extra.
-
-Doorway:
-clear box. Then add frame.
-
-Might add a second window or broken wall on another side. Maybe not needed.
-
-Add rubble.
-
-Vines.
-
-Now dragon.
-
-Let's think about the order of dragon building relative to tower: build dragon after tower/vines. It may overwrite some vines/stone at top, but that's okay (dragon perched). The feet should be on top rim.
-
-One issue: the tail helix wraps over the tower, and we may want it to appear coiled around stonework. Since we set tail voxels outside wall at radius ~13, it will be adjacent to wall. Good.
-
-But the helix will cross itself? It wraps around, with different y, so no intersection except close. Good.
-
-Now we should ensure the dragon body is positioned above the tower top, not inside. Tower top at y=42, merlons to 45. Dragon body bottom around y=48 (chest sphere at y57 radius8 -> y49). Legs from y52 to y44. Good.
-
-Feet at y=43-44. Should be on top of rim/merlons? If a merlon exists under foot, it might be at height up to 46; foot at 43-44 may intersect. But feet at x=±7,z=8; merlons around circumference at angles random. Could be near; but we can clear a small area under feet to ensure placement. Let's add clearing around feet:
-for left foot x=-8..-5,z=6..10, y=40..45 clear? That clears merlons/rim there. But we want foot on rim; clearing makes hole and foot sits. Maybe do:
-v.clear? We can clear a small box under each foot to ensure it doesn't intersect. But clearing rim at y=40..42 removes top surface; still foot at 43-44. Good.
-Let's clear:
-for y=40..46, x=-9..-5, z=6..10 clear; and x=5..9,z=4..9 clear. This may remove some rim, but okay.
-Then add feet above.
-
-Legs:
-thickLine(-3,53,-1, -7,44,8, 1.3, DRAGON_DARK, "matte");
-thickLine(3,53,-1, 7,44,8, 1.3, DRAGON_DARK, "matte");
-Feet boxes:
-v.box(-9,43,7,-5,44,10, DRAGON_DARK, "matte");
-v.box(5,43,5,9,44,9, DRAGON_DARK, "matte");
-Claws:
-for each foot, add metal claws at front edge and sides.
-Left:
-v.box(-9,44,10,-9,45,11, CLAW,"metal");
-v.box(-7,44,10,-7,45,11, CLAW,"metal");
-v.box(-5,44,10,-5,45,11, CLAW,"metal");
-v.box(-9,44,7,-9,45,8, CLAW,"metal");
-v.box(9,44,7,9,45,8,...) careful right.
-Right:
-v.box(9,44,9,9,45,10, CLAW,"metal");
-v.box(7,44,9,7,45,10, CLAW,"metal");
-v.box(5,44,9,5,45,10, CLAW,"metal");
-v.box(9,44,5,9,45,6, CLAW,"metal");
-Also maybe add claws under foot to grip wall: small boxes at y=42? But rim is at 42; foot at 43; claws could curve under front edge. Add v.box(-9,42,10,-9,43,11,CLAW,"metal") etc. But y=42 is rim top; okay.
-- Add a few toe pads: v.box(-9,43,10,-5,43,11, CLAW,"metal") maybe.
-
-Wings:
-- Build left and right wings after body, before tail maybe. Since wings are large and may overlap body, drawing wings after body is fine; they attach.
-- Add shoulder pads: sphere(-6,58,-2,3,DRAGON_DARK), sphere(6,58,-2,3,DRAGON_DARK).
-
-Let's define wing polygons:
-const LEFT_WING = [
- [-5,60],
- [-12,70],
- [-22,78],
- [-33,82],
- [-28,74],
- [-20,66],
- [-12,54],
- [-7,52],
- [-5,56]
-];
-const RIGHT_WING = [
- [5,58],
- [10,66],
- [17,70],
- [25,68],
- [22,62],
- [16,56],
- [9,50],
- [5,52]
-];
-- Left wing shoulderX=-5, shoulderY=60, shoulderZ=-2, tipX=-33, tipZ=-10, thick=3.
-- Right wing shoulderX=5, shoulderY=58, shoulderZ=-1, tipX=25, tipZ=8, thick=2.
-
-In buildWing, we need to calculate t correctly. For left: xSpan = tipX - shoulderX = -28. t = (x - shoulderX)/xSpan. For x=-33, t=1; x=-5, t=0. Good.
-For right: xSpan = 20. x=25 ->1; x=5->0.
-
-But what about points at x between shoulder and tip? good.
-
-zC: Math.round(shoulderZ + t*(tipZ-shoulderZ) + (y-shoulderY)*0.1)
-- For left: at shoulder y60 z=-2; at tip y82 z=-10 + (22*0.1)=+2.2 => -7.8, so wingtip near z=-8. Good, sweep back.
-- For right: shoulder z=-1; tip y68 => z=8+(10*0.1)=9; forward.
-- Thickness: left 3, right 2.
-
-Rib drawing:
-- We need to draw from shoulder to lower/upper edge. But shoulder coordinates are (shoulderX,shoulderY,shoulderZ), while polygon includes that point (vertex). Good.
-- For each x step 3, compute ymin,ymax. Then thickLine from shoulder to (x,ymin,zC). zC computed at ymin. But if t is small, zC near shoulder; line follows membrane. Good.
-- Draw both lower and upper ribs. Also main spar to tip.
-- For upper edge ribs, maybe draw at ymax.
-
-But note: The membrane at each point has thickness. The ribs drawn after membrane may intersect but visible.
-
-Wing tip claw:
-- At wingtip, add a bone spike: thickLine(tipX, tipY, tipZ, tipX + (tipX<0?-2:2), tipY+2, tipZ, 1.0, BONE,"matte").
-- For left, tipY = max y = 82; right tipY=70.
-- Need zC at tip. Use zC = Math.round(shoulderZ + (tipZ-shoulderZ) + (tipY-shoulderY)*0.1).
-
-Wing membranes should maybe have a darker outer edge. We can color based on t or random:
-const col = (t > 0.7 && Math.random()<0.5) ? WING_SHADOW : WING;
-But t is computed per x, not y. Use random for variation.
-- Could also add holes: skip some random membrane voxels? Not necessary.
-
-Need to ensure the wings don't look like solid slabs with no detail. Ribs and different color help.
-
-Now spinal ridges and armor:
-After body spheres:
-- Dorsal ridge: v.box(-1,63,-8,1,66,8, DRAGON_DARK,"matte");? This would be a long box along back, maybe visible.
-- Add spikes: for z=-10; z<=6; z+=2: v.box(-1,64,z-1,1,68,z+1, PLATE,"matte");
-- Side plates: for z=-10; z<=6; z+=2: v.box(-9,54,z-1,-7,58,z+1, PLATE,"matte"); v.box(7,54,z-1,9,58,z+1, PLATE,"matte");
-- Chest plate: v.box(-5,52,6,5,60,10, PLATE,"matte");
-- Belly: v.box(-5,48,-6,5,53,-2, BELLY,"matte");
-- Armored rings: for z=-10; z<=6; z+=2:
-   const rad = bodyRadiusAtZ(z);
-   for (let a=0;a<Math.PI*2;a+=0.55) {
-      const x=Math.round(Math.cos(a)*rad);
-      const y=Math.round(56 + Math.sin(a)*rad*0.8);
-      v.set(x,y,z, (z%4===0?PLATE:DRAGON_LIGHT),"matte");
-   }
-But need function bodyRadiusAtZ.
-
-Define:
-function bodyRadiusAtZ(z) {
-  if (z < -12) return 0;
-  if (z < -7) return 5;
-  if (z < -3) return 6;
-  if (z < 2) return 7;
-  if (z < 7) return 8;
-  return 6;
-}
-- For each angle, set plate voxels on body. This will create segmented plates. Good.
-
-But note: At z=0, rad=8, x,y around (±8, 56±6.4). Body sphere at z=1 has radius8, so surface includes x=±8, y=57; plates overlap near body. Fine.
-- The plates may be placed inside the body in some angles, but visible.
-- Could also add a dorsal ridge of smaller spheres along the back.
-
-Neck scales:
-- For y=62..74, z=7..12, maybe add plates on neck. Could use v.set at random positions? Not necessary.
-
-Head details:
-- Add skull sphere, jaws.
-- Add jaw lines maybe with box; mouth interior dark.
-- Add teeth.
-
-Wings may overlap head? Right wing at z up to +9, head at z12-23, so no.
-Left wing extends to z-10; body back at z=-12; tail base at z=-12. Fine.
-
-Tail:
-- Draw helix after wings? Tail may pass over wings? It wraps around tower; wings at y~58-80, tail y from 48 down to 6. So no overlap.
-- Use v.sphere with radius varying.
-
-Let's define tail path:
-let theta = Math.PI*1.5; // start at back (0,-)
-const turns = 3.5;
-const step = 180; // points
-for (let i=0;i<=step;i++) {
-  const t=i/step;
-  const ang = theta + t*turns*Math.PI*2;
-  const y = Math.round(48 - t*42);
-  const radius = 13.2 - t*1.0;
-  const x = Math.cos(ang)*radius;
-  const z = Math.sin(ang)*radius;
-  const r = 1.8*(1-t)+0.8*t;
-  v.sphere(x,y,z,r, DRAGON_DARK,"matte");
-  // Add lighter scale on top? maybe
-}
-This yields tail coil from y48 to y6. But does it attach to body? At t=0: ang=1.5π, x=0,z=-13.2, y=48. Body at z=-14, y55; tail start at (0,48,-13.2), close to body (body pelvis sphere at z=-9 radius6 extends to z=-15). Body bottom at y49; tail at y48 just below. Good.
-- As tail wraps, radius 13.2 to 12.2, always outside wall 12 (except maybe 12.2 > 12, fine).
-- Turn count 3.5 means end at (0,6,12.2). Good.
-- Add tail base thicker: v.sphere(0,52,-12,2.2, DRAGON_DARK).
-- Add spade at end:
-  v.box(-2,4,11,2,10,14, DRAGON_DARK,"matte");
-  maybe add a flat plate oriented? Since end at (0,6,12), a box extends forward z=11..14, y4..10. Good.
-- Add tail segment color variation: at each step, maybe alternate DRAGON_DARK and DRAGON? But helix with spheres overlapping, alternating color might look weird. Use dark.
-
-Could add a tail "spine" ridge: not needed.
-
-Now, "spinal ridges" on body and "segmented armored torso and chest" need to be visible. Let's ensure plate color PLATE is lighter than body, giving contrast.
-
-Now, maybe the dragon body is too small relative to tower? Tower diameter 24, height 42. Dragon wingspan ~58 (x -33 to 25), body length ~22. That's large; good.
-
-Now let's think about camera angles:
-- Front: camera at +z looking -z. Tower front shows arched doorway, vines, rubble. Dragon head at z13, fire at z23-45 (in front), wings spread x -33..25, body. Great.
-- Back: camera at -z. Tail coil, wings from behind, dragon body. Good.
-- Side: camera at +x or -x. Wings: left wing x -33 (back side), right wing x25 (front side); body profile, tail coil. Good.
-- Top: wingspan, body, tower rim, rubble. Good.
-
-Potential issue: Dragon is centered over tower; front camera might see head and fire centered. Good.
-
-Now, check bounds:
-- Tail radius 13.2, y up to 48, down to 6. x,z within ±14.
-- Wings x -33 to 25, z -10 to +9, y up to 82.
-- Fire y up to ~86, z up to 42. All within bounds.
-- Horns y up to 93, x ±9, z 0..11. y<128.
-- Merlons y up to 46.
-
-No out-of-bounds.
-
-Now, we need to make sure the code doesn't accidentally use unsupported features like `Math.hypot`? Math is fine. `Array.prototype.map` is fine (standard JS). `Math.PI` fine.
-- We should avoid using `v.clear` with multiple arguments? API says v.clear(x,y,z) one voxel. We'll use loops.
-- `v.box` endpoints inclusive.
-- `v.hollowBox` not needed.
-- `v.cylinder` not needed.
-- `v.sphere` may accept float radius.
-- `v.line` not used? That's okay.
-- `v.set` used for many.
-
-Now, the code must be exactly one fenced js code block and nothing else outside it. The answer should be:
 ```js
 function build(v) {
-  ...
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function normalize(a) {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0] / l, a[1] / l, a[2] / l];
+  }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function scale(a, t) { return [a[0] * t, a[1] * t, a[2] * t]; }
+
+  const stoneColors = ["#7b7d76", "#84867f", "#6f726b", "#8a8c84", "#757871"];
+  function stoneColor(y) {
+    if (y !== undefined && y < 6) return stoneColors[2];
+    return stoneColors[Math.floor(Math.random() * stoneColors.length)];
+  }
+
+  // Ground disc
+  v.cylinder(0, -1, 0, 22, 1, "#565749", "matte");
+
+  // Circular ruined turret wall
+  for (let y = 0; y <= 38; y++) {
+    for (let x = -12; x <= 12; x++) {
+      for (let z = -12; z <= 12; z++) {
+        const d2 = x * x + z * z;
+        if (d2 <= 144 && d2 >= 81) v.set(x, y, z, stoneColor(y), "matte");
+      }
+    }
+  }
+
+  // Inner floor
+  v.cylinder(0, 0, 0, 8, 1, "#5b5d57", "matte");
+
+  // Moss on lower outer stone
+  for (let y = 0; y < 18; y++) {
+    for (let x = -12; x <= 12; x++) {
+      for (let z = -12; z <= 12; z++) {
+        const d2 = x * x + z * z;
+        if (d2 <= 144 && d2 >= 81 && d2 >= 100 && Math.random() < 0.10) {
+          v.set(x, y, z, Math.random() < 0.5 ? "#4f7a3a" : "#5a8a44", "matte");
+        }
+      }
+    }
+  }
+
+  // Moss on the rim
+  for (let x = -12; x <= 12; x++) {
+    for (let z = -12; z <= 12; z++) {
+      const d2 = x * x + z * z;
+      if (d2 <= 144 && d2 >= 81 && Math.random() < 0.12) v.set(x, 38, z, "#5a8a44", "matte");
+    }
+  }
+
+  // Darker stone patches
+  for (let i = 0; i < 24; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 10 + Math.random() * 1.5;
+    const x = Math.round(r * Math.cos(a));
+    const z = Math.round(r * Math.sin(a));
+    const y = Math.floor(Math.random() * 32);
+    v.set(x, y, z, "#5f625c", "matte");
+  }
+
+  // Arched doorway at the front
+  for (let y = 0; y <= 8; y++) {
+    const maxAbs = y <= 5 ? 3 : (y === 6 ? 2 : (y === 7 ? 1 : (y === 8 ? 0 : -1)));
+    for (let z = 8; z <= 12; z++) {
+      for (let x = -maxAbs; x <= maxAbs; x++) {
+        if (maxAbs >= 0) v.clear(x, y, z);
+      }
+    }
+  }
+  // Rubble around the doorway
+  v.box(-3, 0, 12, -2, 1, 13, stoneColor(), "matte");
+  v.box(1, 0, 12, 2, 2, 13, stoneColor(), "matte");
+
+  // Shattered wall section on the left
+  for (let y = 8; y <= 24; y++) {
+    for (let z = -7; z <= 7; z++) {
+      for (let x = -12; x <= -9; x++) {
+        const d2 = x * x + z * z;
+        if (d2 <= 144 && d2 >= 81) {
+          const edge = (x === -12 || x === -9 || z === -7 || z === 7);
+          if (Math.random() < (edge ? 0.65 : 0.9)) v.clear(x, y, z);
+        }
+      }
+    }
+  }
+  // Broken chunks near the shattered wall
+  v.box(-14, 0, -8, -12, 2, -5, stoneColor(), "matte");
+  v.box(-15, 0, -1, -13, 1, 2, stoneColor(), "matte");
+  v.box(-13, 0, 5, -11, 2, 7, stoneColor(), "matte");
+
+  // Broken crenellations
+  const skipMerlons = [0, 1, 4, 5, 9, 10, 13, 14];
+  for (let i = 0; i < 16; i++) {
+    if (skipMerlons.indexOf(i) >= 0) continue;
+    const theta = i * Math.PI * 2 / 16;
+    const cx = Math.round(11 * Math.cos(theta));
+    const cz = Math.round(11 * Math.sin(theta));
+    const h = 2 + (i % 2);
+    v.box(cx - 1, 39, cz - 1, cx + 1, 38 + h, cz + 1, stoneColor(), "matte");
+    const corners = [[cx - 1, 38 + h, cz - 1], [cx + 1, 38 + h, cz - 1], [cx - 1, 38 + h, cz + 1], [cx + 1, 38 + h, cz + 1]];
+    for (const c of corners) if (Math.random() < 0.45) v.clear(c[0], c[1], c[2]);
+    if (Math.random() < 0.5) v.set(cx, 38 + h, cz, "#5a8a44", "matte");
+  }
+
+  // Creeping vines
+  function addVine(theta0, y0, steps) {
+    let theta = theta0, y = y0;
+    const cols = ["#2f6b2a", "#3f7b3a", "#35702f"];
+    for (let i = 0; i < steps; i++) {
+      theta += (Math.random() - 0.5) * 0.3;
+      y += Math.random() < 0.75 ? 1 : (Math.random() < 0.5 ? -1 : 0);
+      if (y < 1) y = 1;
+      if (y > 37) y = 37;
+      const x = Math.round(12 * Math.cos(theta));
+      const z = Math.round(12 * Math.sin(theta));
+      if (x * x + z * z <= 144 && x * x + z * z >= 81) {
+        const col = cols[Math.floor(Math.random() * cols.length)];
+        v.set(x, y, z, col, "matte");
+        const nx = Math.round(13 * Math.cos(theta));
+        const nz = Math.round(13 * Math.sin(theta));
+        if (nx * nx + nz * nz > 144) v.set(nx, y, nz, col, "matte");
+        if (Math.random() < 0.35) {
+          const ly = y + (Math.random() < 0.5 ? 1 : -1);
+          v.set(nx, ly, nz, cols[Math.floor(Math.random() * cols.length)], "matte");
+        }
+      }
+    }
+  }
+  const vineAngles = [0.1, 0.8, 1.5, 2.2, 2.9, 3.6, 4.3, 5.0, 5.7, 6.2];
+  for (const a of vineAngles) addVine(a, 2 + Math.floor(Math.random() * 8), 18 + Math.floor(Math.random() * 14));
+
+  // Scattered rubble at the base
+  for (let i = 0; i < 34; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 13 + Math.random() * 15;
+    const x = Math.round(r * Math.cos(a));
+    const z = Math.round(r * Math.sin(a));
+    const w = 1 + Math.floor(Math.random() * 2);
+    const d = 1 + Math.floor(Math.random() * 2);
+    const h = 1 + Math.floor(Math.random() * 2);
+    v.box(x - w, 0, z - d, x + w, h, z + d, stoneColor(), "matte");
+    if (Math.random() < 0.5) v.set(x, 1, z, "#5a8a44", "matte");
+    if (Math.random() < 0.3) v.set(x - w, 1, z - d, "#4f7a3a", "matte");
+  }
+  for (let i = 0; i < 20; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 12 + Math.random() * 18;
+    const x = Math.round(r * Math.cos(a));
+    const z = Math.round(r * Math.sin(a));
+    v.sphere(x, 0, z, 1, stoneColor(), "matte");
+  }
+  for (let i = 0; i < 24; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 4 + Math.random() * 18;
+    const x = Math.round(r * Math.cos(a));
+    const z = Math.round(r * Math.sin(a));
+    v.sphere(x, 0, z, 1, "#4f7a3a", "matte");
+  }
+
+  // Carve small notches where the dragon's feet will grip
+  function carveFoot(x, z) {
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dz = -2; dz <= 2; dz++) {
+        v.clear(x + dx, 38, z + dz);
+        v.clear(x + dx, 39, z + dz);
+        v.clear(x + dx, 40, z + dz);
+      }
+    }
+  }
+  carveFoot(5, 10); carveFoot(-5, 10); carveFoot(5, -9); carveFoot(-5, -9);
+
+  // Dragon body
+  const bodySpheres = [
+    { x: 0, y: 48, z: -8, r: 5 },
+    { x: 0, y: 50, z: -3, r: 6 },
+    { x: 0, y: 52, z: 2, r: 6 },
+    { x: 0, y: 55, z: 6, r: 5 },
+    { x: 0, y: 57, z: 10, r: 4 },
+    { x: 0, y: 59, z: 13, r: 3 }
+  ];
+  function bodyAt(x, y, z) {
+    for (const s of bodySpheres) {
+      const dx = x - s.x, dy = y - s.y, dz = z - s.z;
+      if (dx * dx + dy * dy + dz * dz <= s.r * s.r) return true;
+    }
+    return false;
+  }
+  function isBodySurface(x, y, z) {
+    return !bodyAt(x + 1, y, z) || !bodyAt(x - 1, y, z) || !bodyAt(x, y + 1, z) ||
+      !bodyAt(x, y - 1, z) || !bodyAt(x, y, z + 1) || !bodyAt(x, y, z - 1);
+  }
+  const scaleColors = ["#3f5c46", "#46664e", "#3a543f", "#446149"];
+  function scaleColor() { return scaleColors[Math.floor(Math.random() * scaleColors.length)]; }
+
+  for (let y = 42; y <= 64; y++) {
+    for (let x = -8; x <= 8; x++) {
+      for (let z = -14; z <= 16; z++) {
+        if (bodyAt(x, y, z)) v.set(x, y, z, scaleColor(), "matte");
+      }
+    }
+  }
+
+  // Segmented armored torso: dark bands and lighter belly
+  const bandYs = [49, 50, 53, 54, 57, 58];
+  for (let y = 42; y <= 64; y++) {
+    for (let x = -8; x <= 8; x++) {
+      for (let z = -14; z <= 16; z++) {
+        if (!bodyAt(x, y, z) || !isBodySurface(x, y, z)) continue;
+        if (bandYs.indexOf(y) >= 0) v.set(x, y, z, "#2c4233", "matte");
+        else if (z > 2 && y < 55) v.set(x, y, z, "#8a9a7a", "matte");
+        else if (Math.random() < 0.03) v.set(x, y, z, "#2f4a38", "matte");
+      }
+    }
+  }
+
+  // Chest and armor plates
+  v.sphere(0, 53, 7, 4, "#9aa886", "matte");
+  v.box(-2, 52, 10, 2, 56, 12, "#6a7a6a", "metal");
+  v.box(-7, 49, -4, -5, 52, -1, "#6a7a6a", "metal");
+  v.box(5, 49, -4, 7, 52, -1, "#6a7a6a", "metal");
+  v.box(-6, 52, 1, -4, 55, 4, "#6a7a6a", "metal");
+  v.box(4, 52, 1, 6, 55, 4, "#6a7a6a", "metal");
+
+  // Legs
+  function limb(x0, y0, z0, x1, y1, z1, r, col) {
+    const dist = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
+    const steps = Math.max(1, Math.ceil(dist));
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
+      v.sphere(Math.round(x0 + (x1 - x0) * f), Math.round(y0 + (y1 - y0) * f), Math.round(z0 + (z1 - z0) * f), r, col, "matte");
+    }
+  }
+  limb(0, 52, 5, 5, 42, 10, 3, "#3f5c46");
+  limb(0, 52, 5, -5, 42, 10, 3, "#3f5c46");
+  limb(0, 49, -8, 5, 42, -9, 3, "#3a543f");
+  limb(0, 49, -8, -5, 42, -9, 3, "#3a543f");
+  v.sphere(5, 44, 10, 2, "#3a543f", "matte");
+  v.sphere(-5, 44, 10, 2, "#3a543f", "matte");
+  v.sphere(5, 45, -8, 3, "#3a543f", "matte");
+  v.sphere(-5, 45, -8, 3, "#3a543f", "matte");
+
+  // Clawed feet gripping the ramparts
+  function foot(x, z, dir) {
+    v.box(x - 2, 39, z - 2, x + 2, 40, z + 2, "#3a543f", "matte");
+    for (let i = -1; i <= 1; i++) {
+      v.box(x + i, 38, z + dir * 2, x + i, 40, z + dir * 3, "#3a543f", "matte");
+      v.set(x + i, 37, z + dir * 3, "#241f1c", "matte");
+    }
+    v.box(x - 2, 38, z - dir * 2, x - 1, 39, z - dir * 3, "#2f4a38", "matte");
+    v.box(x + 1, 38, z - dir * 2, x + 2, 39, z - dir * 3, "#2f4a38", "matte");
+  }
+  foot(5, 10, 1); foot(-5, 10, 1); foot(5, -9, -1); foot(-5, -9, -1);
+
+  // Shoulders
+  v.sphere(-6, 56, 3, 3, "#3a543f", "matte");
+  v.sphere(6, 56, 5, 3, "#3a543f", "matte");
+
+  // Long coiled tail wrapped around the tower
+  function tailPoint(t) {
+    if (t < 0.15) {
+      const f = t / 0.15;
+      return [0, 48 - 4 * f, -8 - 6 * f];
+    }
+    const s = (t - 0.15) / 0.85;
+    const angle = -Math.PI / 2 + s * Math.PI * 4;
+    const radius = 15 + 1.2 * Math.sin(s * Math.PI * 3);
+    const y = 44 - 16 * s;
+    return [radius * Math.cos(angle), y, radius * Math.sin(angle)];
+  }
+  const tailCount = 220;
+  for (let i = 0; i <= tailCount; i++) {
+    const t = i / tailCount;
+    const p = tailPoint(t);
+    const r = Math.max(1, Math.round(3.2 - 2.4 * t));
+    const col = t < 0.33 ? "#3f5c46" : (t < 0.66 ? "#34503e" : "#27382b");
+    v.sphere(Math.round(p[0]), Math.round(p[1]), Math.round(p[2]), r, col, "matte");
+  }
+  // Tail ridges
+  for (let i = 0; i <= tailCount; i += 14) {
+    const p = tailPoint(i / tailCount);
+    const out = normalize([p[0], p[2], 0]);
+    v.sphere(Math.round(p[0] + out[0] * 1.5), Math.round(p[1]), Math.round(p[2] + out[2] * 1.5), 1, "#27382b", "matte");
+  }
+  // Tail fin
+  const tip = tailPoint(1);
+  v.box(Math.round(tip[0]) - 1, Math.round(tip[1]) - 1, Math.round(tip[2]) - 1,
+    Math.round(tip[0]) + 1, Math.round(tip[1]) + 2, Math.round(tip[2]) + 1, "#27382b", "matte");
+  v.set(Math.round(tip[0]), Math.round(tip[1]) + 2, Math.round(tip[2]), "#27382b", "matte");
+
+  // Large ribbed bat-like wings
+  function addWing(side) {
+    const isLeft = side < 0;
+    const shoulder = [side * 6, isLeft ? 57 : 55, isLeft ? 2 : 6];
+    const spanLen = isLeft ? 40 : 34;
+    const s = normalize([side * 1, isLeft ? 0.22 : 0.06, isLeft ? -0.26 : 0.45]);
+    const n = normalize([0, 1, isLeft ? 0.12 : -0.12]);
+    const c = normalize(cross(s, n));
+    const Wbase = isLeft ? 11 : 9;
+    const Wtip = 1.5;
+    const th = 1.0;
+
+    function wingW(u) {
+      const t = Math.min(1, Math.max(0, u / spanLen));
+      return Wbase * Math.pow(1 - t, 0.7) + Wtip * t;
+    }
+
+    const cA = shoulder;
+    const cB = add(shoulder, scale(s, spanLen));
+    const cC = add(add(shoulder, scale(s, spanLen)), scale(c, Wbase));
+    const cD = add(shoulder, scale(c, Wbase));
+    const xs = [cA[0], cB[0], cC[0], cD[0]];
+    const ys = [cA[1], cB[1], cC[1], cD[1]];
+    const zs = [cA[2], cB[2], cC[2], cD[2]];
+    const minX = Math.floor(Math.min(...xs)) - 2;
+    const maxX = Math.ceil(Math.max(...xs)) + 2;
+    const minY = Math.floor(Math.min(...ys)) - 2;
+    const maxY = Math.ceil(Math.max(...ys)) + 2;
+    const minZ = Math.floor(Math.min(...zs)) - 2;
+    const maxZ = Math.ceil(Math.max(...zs)) + 2;
+
+    // Membrane
+    for (let x = minX; x <= maxX; x++) {
+      for (let y = minY; y <= maxY; y++) {
+        for (let z = minZ; z <= maxZ; z++) {
+          const rx = x - shoulder[0], ry = y - shoulder[1], rz = z - shoulder[2];
+          const u = rx * s[0] + ry * s[1] + rz * s[2];
+          const vv = rx * c[0] + ry * c[1] + rz * c[2];
+          const w = rx * n[0] + ry * n[1] + rz * n[2];
+          if (u >= -0.1 && u <= spanLen && vv >= -0.1 && vv <= wingW(u) && Math.abs(w) <= th) {
+            let col = "#4a3a42";
+            if (u < 2) col = "#5a4650";
+            else if (Math.random() < 0.08) col = "#3f3038";
+            v.set(x, y, z, col, "matte");
+          }
+        }
+      }
+    }
+
+    // Leading edge bone
+    for (let t = 0; t <= 1.0001; t += 0.02) {
+      const u = Math.min(spanLen, t * spanLen);
+      const p = add(shoulder, scale(s, u));
+      v.sphere(Math.round(p[0]), Math.round(p[1]), Math.round(p[2]), 2, "#a89878", "matte");
+    }
+
+    // Finger ribs
+    const fingers = [0.22, 0.45, 0.68, 0.9];
+    for (const fr of fingers) {
+      const u = fr * spanLen;
+      const end = add(add(shoulder, scale(s, u)), scale(c, wingW(u) * 0.88));
+      const dir = sub(end, shoulder);
+      for (let f = 0; f <= 1.0001; f += 0.125) {
+        const p = add(shoulder, scale(dir, f));
+        v.sphere(Math.round(p[0]), Math.round(p[1]), Math.round(p[2]), Math.max(1, Math.round(2 - f)), "#a89878", "matte");
+      }
+    }
+
+    // Trailing edge rib
+    for (let t = 0; t <= 1.0001; t += 0.03) {
+      const u = Math.min(spanLen, t * spanLen);
+      const p = add(add(shoulder, scale(s, u)), scale(c, wingW(u)));
+      v.sphere(Math.round(p[0]), Math.round(p[1]), Math.round(p[2]), 1, "#8a7a6a", "matte");
+    }
+
+    // Wing tip
+    const wingTip = add(add(shoulder, scale(s, spanLen)), scale(c, Wtip * 0.5));
+    v.sphere(Math.round(wingTip[0]), Math.round(wingTip[1]), Math.round(wingTip[2]), 1, "#8a7a6a", "matte");
+  }
+  addWing(-1);
+  addWing(1);
+
+  // Arched neck and horned head
+  v.sphere(0, 58, 14, 3, "#3f5c46", "matte");
+  v.sphere(0, 59, 15, 3, "#46664e", "matte");
+  v.sphere(0, 60, 16, 3, "#3f5c46", "matte");
+  v.sphere(0, 61, 17, 3, "#46664e", "matte");
+  v.sphere(0, 62, 18, 3, "#3f5c46", "matte");
+
+  v.sphere(0, 63, 18, 4, "#46664e", "matte");
+  // Brow ridges
+  v.box(-4, 64, 17, -2, 66, 19, "#3a543f", "matte");
+  v.box(2, 64, 17, 4, 66, 19, "#3a543f", "matte");
+  // Upper snout and lower jaw
+  v.box(-2, 64, 20, 2, 66, 26, "#46664e", "matte");
+  v.box(-2, 60, 20, 2, 62, 26, "#3a543f", "matte");
+  // Open mouth
+  for (let z = 21; z <= 25; z++) {
+    for (let x = -1; x <= 1; x++) v.clear(x, 63, z);
+  }
+  // Jaw hinge and cheek spikes
+  v.set(3, 62, 20, "#3a543f", "matte");
+  v.set(-3, 62, 20, "#3a543f", "matte");
+  v.set(3, 63, 20, "#2c4233", "matte");
+  v.set(-3, 63, 20, "#2c4233", "matte");
+  // Teeth
+  for (let x = -2; x <= 2; x += 2) {
+    v.set(x, 63, 25, "#e8e0d0", "matte");
+    v.set(x, 63, 26, "#e8e0d0", "matte");
+  }
+  // Nostrils
+  v.set(-1, 65, 26, "#241f1c", "matte");
+  v.set(1, 65, 26, "#241f1c", "matte");
+  // Glowing emissive eyes
+  v.box(3, 64, 21, 3, 65, 21, "#ffcc00", "emissive");
+  v.box(-3, 64, 21, -3, 65, 21, "#ffcc00", "emissive");
+  v.set(3, 64, 22, "#ffdd44", "emissive");
+  v.set(-3, 64, 22, "#ffdd44", "emissive");
+  // Brow shadow
+  v.set(3, 66, 21, "#2c4233", "matte");
+  v.set(-3, 66, 21, "#2c4233", "matte");
+  // Horns
+  function addHorn(x) {
+    const dir = Math.sign(x);
+    const pts = [[x, 65, 17], [x + dir, 67, 15], [x + 2 * dir, 70, 12], [x + 2 * dir, 72, 9]];
+    const radii = [2, 2, 1, 1];
+    for (let i = 0; i < pts.length; i++) {
+      v.sphere(pts[i][0], pts[i][1], pts[i][2], radii[i], "#e8dcc0", "matte");
+    }
+  }
+  addHorn(2); addHorn(-2);
+  // Head spikes
+  v.set(0, 64, 14, "#2c4233", "matte");
+  v.set(3, 62, 15, "#2c4233", "matte");
+  v.set(-3, 62, 15, "#2c4233", "matte");
+
+  // Spinal ridges along back and neck
+  function topY(x, z) {
+    for (let y = 70; y >= 30; y--) if (bodyAt(x, y, z)) return y;
+    return 30;
+  }
+  function addSpineSpike(x, z) {
+    const y = topY(x, z);
+    if (y < 30) return;
+    v.box(x - 1, y - 1, z - 1, x + 1, y, z + 1, "#2c4233", "matte");
+    v.set(x, y + 1, z, "#233528", "matte");
+    v.set(x, y + 2, z, "#233528", "matte");
+  }
+  for (let z = -8; z <= 14; z += 2) addSpineSpike(0, z);
+
+  // Fiery breath erupting from the jaws
+  function flame(x, y, z, r, col) { v.sphere(x, y, z, r, col, "emissive"); }
+  flame(0, 63, 26, 3, "#fff288");
+  flame(0, 64, 30, 3, "#ffdd44");
+  flame(0, 62, 34, 2, "#ffdd44");
+  flame(0, 63, 38, 2, "#ff8800");
+  flame(0, 64, 42, 1, "#ff8800");
+  flame(0, 66, 46, 1, "#ff4400");
+
+  flame(0, 68, 30, 2, "#ffdd44");
+  flame(0, 72, 34, 1, "#ff8800");
+  flame(0, 76, 38, 1, "#ff4400");
+
+  flame(0, 58, 30, 2, "#ffdd44");
+  flame(0, 54, 34, 1, "#ff8800");
+  flame(0, 50, 38, 1, "#ff4400");
+
+  flame(-3, 65, 29, 2, "#ffdd44");
+  flame(-5, 67, 33, 1, "#ff8800");
+  flame(-7, 69, 37, 1, "#ff4400");
+
+  flame(3, 65, 29, 2, "#ffdd44");
+  flame(5, 67, 33, 1, "#ff8800");
+  flame(7, 69, 37, 1, "#ff4400");
+
+  flame(-2, 62, 28, 1, "#ff8800");
+  flame(2, 62, 28, 1, "#ff8800");
+  flame(-2, 64, 28, 1, "#ffdd44");
+  flame(2, 64, 28, 1, "#ffdd44");
+
+  for (let i = 0; i < 36; i++) {
+    const x = Math.round((Math.random() - 0.5) * 10);
+    const y = Math.round(58 + Math.random() * 14);
+    const z = Math.round(27 + Math.random() * 18);
+    v.set(x, y, z, Math.random() < 0.5 ? "#ffdd44" : "#ff8800", "emissive");
+  }
 }
 ```
-No extra text.
-
-Let's write the code carefully.
-
-Potential improvements:
-- Add subtle moss on merlons and rim.
-- Add vines on rim hanging.
-- Add stone color variation with deterministic hash.
-
-Let's think about the stoneColor function using Math.abs and modulo; could produce negative mod but Math.abs ensures positive.
-
-Now let's reason about possible voxel placement conflicts:
-- The tower wall is built first. The ring at y=1..39. The top rim y=40..42. Merlons at y=43+.
-- The dragon body at y~48+ is above.
-- The feet at y=43..44. If merlons exist near feet, we may have conflict. We'll clear a small area under feet (maybe not necessary but do).
-- The tail helix wraps around and may intersect merlons at top? Since tail starts at y48 descending to 6. At y40..42, tail radius ~13; merlons at radius 11-13, could intersect, but that's okay (tail coiling around).
-- The tail might intersect vines/rubble; okay.
-- The fire might intersect the head? Fire starts at z24, head ends at z23. Good.
-
-Now, one issue: if the tower ring is at x,z with r2<=144, and we later place vines at radius 12, they are on the wall surface. Good.
-
-Let's consider if we should add a slight stone outer variation: random clear outward voxels? not needed.
-
-Now, let's write the code.
-
-We need to be careful with function definitions inside build. Since build is a function, nested function declarations are allowed.
-
-Let's draft:
-
-function build(v) {
-  const STONE = ["#8b908c", "#7d827e", "#959a95", "#747975", "#868b87"];
-  const STONE_DARK = "#5e635f";
-  const MOSS = ["#3f6b34", "#4f7f3f", "#5a8f45", "#35602c"];
-  const VINE = "#2f5d2a";
-  const VINE_LIGHT = "#5fa04f";
-  const DRAGON = "#35594a";
-  const DRAGON_DARK = "#27473a";
-  const DRAGON_LIGHT = "#4a7a66";
-  const PLATE = "#4f8270";
-  const BELLY = "#6f8f80";
-  const BONE = "#e8d9b8";
-  const WING = "#3b2f3f";
-  const WING_SHADOW = "#2b2130";
-  const CLAW = "#c9a227";
-  const EYE = "#ffec7a";
-  const FIRE_CORE = "#fff3b0";
-
-  function stoneColor(x,y,z) { const h = Math.abs(x*13 + y*7 + z*29); return STONE[h % STONE.length]; }
-  function ri(n) { return Math.floor(Math.random()*n); }
-  function ball(cx,cy,cz,r,color,mat) { v.sphere(cx,cy,cz,r,color,mat || "matte"); }
-  function thickLine(x0,y0,z0,x1,y1,z1,r,color,mat) {
-    const dx=x1-x0, dy=y1-y0, dz=z1-z0;
-    const len=Math.max(1, Math.ceil(Math.hypot(dx,dy,dz)));
-    for (let i=0;i<=len;i++) {
-      const t=i/len;
-      ball(Math.round(x0+dx*t), Math.round(y0+dy*t), Math.round(z0+dz*t), r, color, mat);
-    }
-  }
-  function pointInPoly(px,py,poly) { ... }
-  function bodyR(z) { ... }
-
-  // tower wall...
-}
-
-Need to be careful with `ball` name; `ball` could conflict? No.
-
-Now let's include all sections.
-
-Potential issue: `v.sphere(cx,cy,cz,r,color,mat)` with mat undefined? We pass mat or default. In ball, if mat is undefined, use "matte". Good.
-
-Now, let's think about whether `v.sphere` supports float radius < 1. It likely does. If not, maybe it creates no voxels for radius < 1? Hmm. Voxel sphere algorithms usually take radius and fill voxels; radius 0.6 may fill center voxel only. Should be okay. But to be safe, we can avoid very small radii (<1) or ensure at least 1. Use r max(r,0.6). Actually if radius 0.5, it may fill 1 voxel. Fine.
-
-Let's ensure all thickLine radii >= 0.6. We use 0.9 etc.
-
-Now, the body "segmented armored" rings:
-for (let z=-10; z<=6; z+=2) {
-  const rad=bodyR(z);
-  for (let a=0; a<Math.PI*2; a+=0.5) {
-    const x=Math.round(Math.cos(a)*rad);
-    const y=Math.round(56 + Math.sin(a)*rad*0.8);
-    v.set(x,y,z, (z%4===0?PLATE:DRAGON_LIGHT), "matte");
-  }
-}
-bodyR:
-- z=-10: if z<-7 return5; (yes)
-- -8:-7? code: if z<-7 return 5; for -8 yes 5.
-- -6:<-3? no, <-3? no, <2 return7. Hmm our piecewise:
-function bodyR(z) {
-  if (z < -7) return 5;
-  if (z < -3) return 6;
-  if (z < 2) return 7;
-  if (z < 7) return 8;
-  return 6;
-}
-- At z=-10 ->5; z=-8 ->5; z=-6 ->6; -4->6; -2->7; 0->7; 2->8; 4->8; 6->8; 8->6.
-Good.
-
-Spinal ridge:
-for (let z=-10; z<=6; z++) {
-  const topY = 56 + bodyR(z) + (z>4?2:0); // body top approximate
-  v.set(0, topY, z, DRAGON_DARK, "matte");
-  v.set(0, topY+1, z, PLATE, "matte");
-}
-But this might be inside body; okay. Add spikes:
-for (let z=-10; z<=6; z+=2) {
-  v.box(-1, 64, z-1, 1, 68, z+1, PLATE,"matte");
-}
-This may float over body but visible.
-Maybe better: use `v.box(-1, 62, z-1, 1, 66, z+1, DRAGON_DARK,"matte")` and then `v.set(0,67,z,PLATE)`.
-- Since body top at chest z=2..6 is ~65, a spine box at 62-66 is flush; at back z=-10 body top ~61, box 62-66 floats 1-5. But body is solid; a box at 62-66 will be above, maybe connected by side? It's at x=0, z, so there is body voxel below at y=61 for z=-10? Body sphere at z=-10 radius5, y center55, top y=60. So box at y62 is 2 above; not connected. But other boxes along z may be connected? They are separated z step2. We can add vertical connector: v.box(-1,60,z,1,63,z, DRAGON_DARK) to connect. Let's include:
-for (let z=-10; z<=6; z+=2) {
-  v.box(-1, 60, z-1, 1, 66, z+1, DRAGON_DARK,"matte");
-  v.set(0, 67, z, PLATE,"matte");
-}
-This ensures connected and creates dorsal ridge.
-
-- Side plates at z step 2:
-  v.box(-9,54,z-1,-7,58,z+1, PLATE) and right. Body radius ~6-8, so these plates protrude. Good.
-- Chest plate: v.box(-5,52,6,5,60,10, PLATE).
-- Belly: v.box(-5,48,-6,5,53,-2, BELLY).
-- Dorsal ridge box: v.box(-1,62,-10,1,68,8, PLATE? maybe dark). Could be a continuous ridge. Hmm.
-- Maybe add a row of spikes as boxes every 2 z.
-
-Let's simplify:
-- Add dorsal spine box: v.box(-1,61,-10,1,67,8, DRAGON_DARK,"matte"); Then add triangular spikes with v.set along top: for z=-10..8 step 2, v.set(0,68,z,PLATE).
-- But this box may be inside the body at some points; still visible on back.
-- Add side plates.
-
-Segmented rings will give segmentation.
-
-Neck:
-- Add spheres as described. Add neck plate scales: for y=62..72, maybe v.set at x=±? Not necessary.
-
-Head:
-- Use v.sphere for skull and jaw.
-- Add a "brow" ridge above eyes.
-
-Now, the fire breath. Maybe add a "sculpted burst" with random direction? We want it erupting from jaws. Use several spheres arranged in a cone forward/up. We'll also add small "flame tongues" to make it sculptural.
-
-Let's write:
-// Fiery breath
-ball(0,76,25,2.5,FIRE_CORE,"emissive");
-ball(0,77,28,3.5,"#ffd400","emissive");
-ball(0,79,32,4.0,"#ff9900","emissive");
-ball(0,81,36,4.5,"#ff6a00","emissive");
-ball(0,83,40,4.5,"#ff4d00","emissive");
-ball(0,85,44,3.0,"#ff6a00","emissive");
-// side tongues
-ball(-4,74,26,2.0,"#ffd400","emissive");
-ball(4,74,26,2.0,"#ffd400","emissive");
-ball(-3,82,30,2.0,"#ff9900","emissive");
-ball(3,82,30,2.0,"#ff9900","emissive");
-ball(-6,77,33,1.8,"#ff6a00","emissive");
-ball(6,77,33,1.8,"#ff6a00","emissive");
-// embers
-for (let i=0;i<12;i++) {
-  const ex=(Math.random()-0.5)*5;
-  const ey=74+Math.random()*10;
-  const ez=27+Math.random()*10;
-  ball(ex,ey,ez,0.7,"#ffd400","emissive");
-}
-- Ensure embers maybe inside flame; okay.
-
-Now, eye visibility:
-- Add dark eye sockets at (±2,78,15) maybe behind; then emissive sphere at (±2.5,78,16). Since head is sphere radius4 at (0,76,13), surface at x±? At y78,z16 maybe near front. Use:
-v.sphere(-2,78,16,1.4,EYE,"emissive");
-v.sphere(2,78,16,1.4,EYE,"emissive");
-- Add a bit of dark behind: v.set(-2,78,15,"#101010", "matte").
-- Maybe eyes are too small; use radius 1.6.
-
-Horns:
-- Left horn: thickLine(-2,79,11, -6,86,5, 1.2, BONE,"matte"); thickLine(-6,86,5, -9,91,0, 1.2, BONE,"matte");
-- Right horn: thickLine(2,79,11, 6,86,5, 1.2, BONE,"matte"); thickLine(6,86,5, 9,91,0, 1.2, BONE,"matte");
-- Add base spheres at start.
-
-Jaws:
-- Add upper jaw teeth: v.set(-1,76,21,BONE); v.set(1,76,21,BONE); maybe v.set(-2,76,19,BONE), (2,76,19,BONE).
-- Lower jaw teeth maybe at y75.
-
-Let's ensure mouth gap:
-Upper jaw y=77..80, z=15..23.
-Lower jaw y=72..75, z=15..22.
-Gap at y=76, z=15..21. Add dark interior at y=76, z=15..21.
-Mouth interior box(-2,76,15,2,76,21,"#1a1a1a","matte").
-But upper jaw and lower jaw may not fully enclose sides; that's okay.
-- Add snout? Upper jaw box extends to z23; lower to z22. Good.
-- Nostrils at z23, y79: v.set(-1,79,23,"#1a1a1a"), v.set(1,79,23,"#1a1a1a").
-
-Head expression: maybe add cheekbones and brow:
-- v.box(-4,76,11,-4,82,15, DRAGON_DARK) left cheek;
-- v.box(4,76,11,4,82,15, DRAGON_DARK) right cheek.
-- Brow: v.box(-3,81,12,3,82,17, DRAGON_DARK) above eyes, but head top at y80; maybe 81-82.
-- This may look like an angry brow.
-
-Let's ensure the head doesn't become a blob with overlapping boxes. It's okay.
-
-Now, the wings. Let's code buildWing carefully.
-
-function buildWing(poly, shoulderX, shoulderY, shoulderZ, tipX, tipZ, thick, membraneColor, ribColor) {
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-  for (let i=0;i<poly.length;i++) {
-    const x=poly[i][0], y=poly[i][1];
-    if (x<minX) minX=x;
-    if (x>maxX) maxX=x;
-    if (y<minY) minY=y;
-    if (y>maxY) maxY=y;
-  }
-  minX=Math.floor(minX); maxX=Math.ceil(maxX); minY=Math.floor(minY); maxY=Math.ceil(maxY);
-  const xSpan = tipX - shoulderX;
-  for (let x=minX; x<=maxX; x++) {
-    for (let y=minY; y<=maxY; y++) {
-      if (!pointInPoly(x,y,poly)) continue;
-      const t = (x - shoulderX) / (xSpan === 0 ? 1 : xSpan);
-      const zC = Math.round(shoulderZ + t*(tipZ-shoulderZ) + (y-shoulderY)*0.1);
-      const half = Math.floor(thick/2);
-      const col = (t>0.7 && Math.random()<0.4) ? WING_SHADOW : membraneColor;
-      for (let z=zC-half; z<=zC+half; z++) {
-        v.set(x,y,z,col,"matte");
-      }
-    }
-  }
-  // ribs
-  for (let x=minX+1; x<=maxX-1; x+=2) {
-    let ymin=-1, ymax=-1;
-    for (let y=minY; y<=maxY; y++) {
-      if (pointInPoly(x,y,poly)) {
-        if (ymin<0) ymin=y;
-        ymax=y;
-      }
-    }
-    if (ymin<0) continue;
-    const t = (x - shoulderX) / (xSpan === 0 ? 1 : xSpan);
-    const zLo = Math.round(shoulderZ + t*(tipZ-shoulderZ) + (ymin-shoulderY)*0.1);
-    const zHi = Math.round(shoulderZ + t*(tipZ-shoulderZ) + (ymax-shoulderY)*0.1);
-    // trailing rib
-    thickLine(shoulderX,shoulderY,shoulderZ, x,ymin,zLo, 0.9, ribColor,"matte");
-    // leading rib
-    thickLine(shoulderX,shoulderY,shoulderZ, x,ymax,zHi, 0.8, ribColor,"matte");
-  }
-  // main spar to tip
-  const tipY = maxY;
-  const tipZ = Math.round(shoulderZ + (tipZ-shoulderZ) + (tipY-shoulderY)*0.1);
-  thickLine(shoulderX,shoulderY,shoulderZ, tipX,tipY,tipZ, 1.1, ribColor,"matte");
-  // tip claw
-  thickLine(tipX,tipY,tipZ, tipX + (tipX<0?-2:2), tipY+2, tipZ, 1.0, ribColor,"matte");
-}
-
-But there's a variable shadowing issue: parameter `tipZ` and inside computed `const tipZ = ...` shadows parameter; cannot redeclare const in same scope. Use different names: `tipZParam` and `tipZc`.
-Also `tipY` uses maxY, which could be a point not on the leading edge; for left wing maxY=82 (wingtip), good; for right maxY=70 (wingtip), good.
-- `tipX` could be minX for left (-33) or maxX for right (25). Good.
-- The main spar goes to tipY = maxY. Good.
-- tipZc computed.
-
-Potential issue: For right wing, xSpan positive, t from 0 to 1. For left, xSpan negative, t from 0 to 1. Good.
-
-Now, `Math.random()` inside loops for shading might produce varied colors; fine.
-
-But note: We set membrane voxels with `col` maybe WING_SHADOW. Good.
-
-Ribs drawn as thickLine with spheres may add many voxels; okay.
-
-Now, we need to make wings attach to shoulder. The shoulder coordinates are inside body. The membrane polygon has a vertex at (shoulderX,shoulderY). The filled membrane at that point has zC=shoulderZ and thickness; attaches.
-
-Potential issue: The membrane may be too thin in z (2-3) and could look like a 2D slab. But with ribs and asymmetry, okay.
-
-Could make wings more dramatic by adding a second layer of membrane offset in z? Not necessary.
-
-Now, the spinal ridges. Let's make sure they are visible:
-- We'll add a dorsal ridge of boxes: for z=-10..8 step 2, v.box(-1,60,z-1,1,67,z+1, DRAGON_DARK,"matte"). This creates a ridge along the back.
-- Add spikes: v.set(0,68,z,PLATE). Actually at z step 2, a single voxel may not be enough; use box? v.set is one voxel. Could use v.box(-1,67,z-1,1,69,z+1, PLATE) for bigger spike. Let's do:
-for (let z=-10; z<=8; z+=2) { v.box(-1,64,z-1,1,69,z+1, PLATE,"matte"); }
-- This adds prominent dorsal spikes.
-- The body has dorsal ridge box at y60-67; the spikes at y64-69 protrude.
-
-Side plates:
-for (let z=-10; z<=6; z+=2) {
-  v.box(-9,54,z-1,-7,58,z+1, PLATE,"matte");
-  v.box(7,54,z-1,9,58,z+1, PLATE,"matte");
-}
-- These are on the sides of body, giving segmented armor.
-
-Armored rings:
-for (let z=-10; z<=6; z+=2) {
-  const rad=bodyR(z);
-  for (let a=0; a<Math.PI*2; a+=0.5) {
-    const x=Math.round(Math.cos(a)*rad);
-    const y=Math.round(56 + Math.sin(a)*rad*0.8);
-    v.set(x,y,z, (z%4===0?PLATE:DRAGON_LIGHT),"matte");
-  }
-}
-- This adds plate dots around body.
-
-Maybe the side plates at x±7..9 could conflict with wings at x±5; the wings start at x=5, so right side plate at x=7..9, z-1..z+1; wing at x>=5, y58..70; could overlap if z similar. The wing membrane at x=5..25, z around -1..+; at x=7, y maybe 58..? It could overlap with side plates. Since we build wings after body/plates, wings will overwrite some plates near shoulder, which is okay (wings attach). The body plates are mostly on back/front/sides; overlap at shoulder is fine.
-
-Now, neck and head: build after body plates and wings? If head after wings, head may overwrite wings near shoulder? Head at z12-23, wings z range left -10, right +9; no overlap. Fine.
-- Build wings after body, before head maybe.
-
-Order:
-1. Tower/base/rubble/vines
-2. Dragon body + plates + spine
-3. Wings
-4. Neck + head + horns
-5. Feet + claws
-6. Tail
-7. Fire
-
-Feet after body before tail; okay.
-Tail after wings; tail may overlap tower, not wings.
-
-Now, let's consider adding "clawed feet gripping the top ramparts" more convincingly. Feet should be at the edge of the rim, maybe near the front (z+). Our feet at z=7-10, which is near front outer wall (outer radius 13). Good. They grip the top ramparts. The legs from body to feet.
-
-Let's define:
-// clear foot pads
-for (let y=40;y<=45;y++) for (let x=-9;x<=-5;x++) for (let z=6;z<=10;z++) v.clear(x,y,z);
-for (let y=40;y<=45;y++) for (let x=5;x<=9;x++) for (let z=4;z<=9;z++) v.clear(x,y,z);
-// legs
-thickLine(-3,53,-1,-7,44,8,1.3,DRAGON_DARK,"matte");
-thickLine(3,53,-1,7,44,8,1.3,DRAGON_DARK,"matte");
-// feet
-v.box(-9,43,7,-5,44,10,DRAGON_DARK,"matte");
-v.box(5,43,5,9,44,9,DRAGON_DARK,"matte");
-// toes/claws
-for (let i=0;i<3;i++) {
-  const zx = 10 + i;
-  v.box(-9,44,zx,-9,45,zx+1,CLAW,"metal"); // left front
-  v.box(-7,44,zx,-7,45,zx+1,CLAW,"metal");
-  v.box(-5,44,zx,-5,45,zx+1,CLAW,"metal");
-}
-Right:
-for i:
-  v.box(5,44,9+i,5,45,10+i,CLAW,"metal")? Need not go too far z. Let's use z=9,10,11.
-Actually right foot front z=9..9, so claws at z=9,10,11.
-for (let zx=9; zx<=11; zx++) {
-  v.box(9,44,zx,9,45,zx+1,CLAW,"metal");
-  v.box(7,44,zx,7,45,zx+1,CLAW,"metal");
-  v.box(5,44,zx,5,45,zx+1,CLAW,"metal");
-}
-// side claws
-v.box(-9,44,7,-9,45,8,CLAW,"metal");
-v.box(9,44,5,9,45,6,CLAW,"metal");
-- Add toe pads under front: v.box(-9,43,10,-5,43,11,CLAW,"metal"); and right.
-This gives visible claws.
-
-Now, tail coil: We want it to look coiled around tower. Let's compute helix. Starting at back, y48, radius13.2. It will wrap around tower. But at each step, sphere radius1.8. The spheres may overlap, creating continuous tail. Good.
-- To make it more tail-like, add a slight taper and maybe a ridge:
-  for each step, set color DRAGON_DARK at base, DRAGON_LIGHT at tip? Could use color depending on t.
-- Add tail "spines" maybe not needed.
-- Add tail tip spade.
-
-Potential issue: The tail coil starts at (0,48,-13.2), which is below body (body bottom ~49). It's connected by body sphere at (0,55,-9,6) extends to y49 and z=-15. So tail base connects.
-
-Now, what about the tower top being mossy and vines? Add moss to merlons: random set moss on merlon tops. Could do after merlons: for each merlon, v.set(cx,43+h,cz,moss). But we may clear jagged top. Add moss at some merlon tops. Good.
-
-Let's include.
-
-Now, maybe add "creeping green vines" on the tower top rim and walls. Our strands cover.
-
-Potential issue: The vine strands are drawn at radius 12 exactly, which is the outer wall surface. But if they are drawn over stone, they will replace stone with vine. From outside, they're visible as green. Good.
-- Leaves at offset x±1,z±1 may be outside wall (radius >12). That's okay; they stick out.
-
-Now, let's think about whether the tower ring inner radius 9 and outer 12 means wall thickness 3. The vine strands at r=12 are on the outermost layer. Good.
-
-Now, "mossy gray stone circular or octagonal turret" - our turret is circular, gray, mossy. Good.
-
-"broken crenellations" - merlons missing/height variations. Good.
-
-"arched doorway or shattered wall section" - both. Good.
-
-"scattered rubble at the base" - yes.
-
-"creeping green vines" - yes.
-
-Potential issue: The shattered wall section clearance also clears some interior air and maybe removes some wall that would have supported merlons? It's back-left, merlons at i%4 etc. Some might be removed; okay.
-
-Now, let's consider if there is a "castle tower" with a top rampart; we have a circular turret with rim and merlons.
-
-Now, we need to ensure the dragon's "clawed feet gripping the top ramparts" are visible from front/back/side. Feet at front z=8-10, x±7. From front, they are at the rim, visible. From side, maybe visible. From top, visible. Good.
-
-Now, "segmented armored torso and chest" - our plates and rings.
-
-"spinal ridges" - our dorsal ridge and spikes.
-
-"long curving tail coiled around the tower stonework" - helix.
-
-"arched neck leading to expressive horned dragon head with snout, jaws, and glowing emissive eyes" - yes.
-
-"two large, ribbed bat-like wings spread asymmetrically or dramatically in 3D space" - yes.
-
-"fiery breath: sculpted burst of orange/yellow emissive flame erupting from the jaws" - yes.
-
-Now, need to ensure colors/materials are valid CSS hex strings or numbers. We use hex strings.
-
-Now, let's think about performance and voxel count more precisely.
-
-Tower wall loop: 27*27*39 = 28,629 iterations, 7,700 sets.
-Moss loop: 28,629 iterations, ~1,100 sets.
-Top rim: 27*27*3=2,187, ~2,000 sets.
-Rim moss: 2,187 checks, ~500 sets.
-Merlons: 18, each box maybe 3*3*(1..4) ~36-108 => <=2k.
-Shattered clearing: 20*8*8=1280 checks.
-Jagged clearing: 5*4*4=80 checks.
-Door clearing: ~3k checks.
-Frame boxes: ~100.
-Rubble: 55 boxes of size up to 3x3x3=27 => 1.5k.
-Fallen blocks: 8*64=512.
-Vines: 7 strands * 41 iterations * maybe 2 sets = ~570; leaves ~280. Hanging ~5*7*2=70.
-Total tower ~15k.
-
-Dragon:
-- Body spheres: 5 spheres r6-8 + shoulders 2*r4 => approx 500+800+1200+1200+500+2*200 = 4.6k.
-- Neck spheres 4*500=2k.
-- Head sphere r4 ~200 + boxes.
-- Plates rings: 9 z * 13 angles ~117 sets.
-- Side plates: 9*2 boxes 3*5*2=30 each? Actually box 3x5x2 =30, 9*2=540.
-- Spinal boxes 10*? ~200.
-- Wings: left ~900, right ~260, ribs ~20 lines*10=200.
-- Tail: 181 spheres * maybe 20 = 3.6k.
-- Fire: 15 spheres * 100 = 1.5k.
-- Feet/claws ~300.
-Total dragon ~15k.
-Grand total ~35k. Well under 150k.
-
-Now, possible issue: `v.sphere` with radius 6 and color may use more than our estimate but still fine.
-
-Now, let's consider if the API's `v.sphere` with center coordinates and radius float may produce voxel count larger but okay.
-
-Now, code style: We need to write it in a single code block. No comments maybe okay, but comments inside are fine. The prompt says "Reply with exactly one fenced js code block defining function build(v) { ... } and nothing else outside it." So output only the fenced block.
-
-We should make sure no extra text before/after.
-
-Now, let's think about potential improvements for the "sculpted" look:
-- The dragon body currently is composed of spheres and boxes; the wings are flat slabs. Could be improved with more organic shaping.
-- Maybe add "wing fingers" / bone spars extending beyond membrane to make bat-like. Our rib lines go from shoulder to edges, but the membrane is a polygon. Could add fingers as thin lines beyond the trailing edge? Hmm.
-- Could add wing membrane holes? no.
-
-Potential issue: The wing polygon is in x-y plane, thickness in z. The "bat-like" wings should have membranes sagging and ribs radiating. Our polygon is a shape; okay.
-- The left wing tip y=82, right y70. Good asymmetry.
-
-Potential issue: The wing membranes may look like flat boards from front. But with z thickness and ribs, okay.
-
-Could add a second wing layer or curved wing by varying z with y more. Let's adjust zC formula:
-zC = round(shoulderZ + t*(tipZ-shoulderZ) + (y-shoulderY)*0.25); This gives more sweep in z with height, making wing more 3D. For left wing, wingtip y82, z=-10+2.2=-7.8; good. For right wing, tip y70, z=8+2.5=10.5. This adds forward sweep. Might make wings more dramatic. But could push right wing z up to 11, still fine. Let's use 0.2 for more 3D. But if thickness small, the wing is a ribbon. Good.
-- Also add a slight curve by making zC depend on x^2? Could do:
-  const zC = Math.round(shoulderZ + t*(tipZ-shoulderZ) + (y-shoulderY)*0.2 - t*t*(tipX<0?4:2));
-  This bends wing. But not necessary.
-
-Let's keep formula with 0.15.
-
-Potential issue: The wing membrane points from polygon; the polygon's lower edge y=52 for left, upper y=82. The zC at y52 is shoulderZ (z=-2) +0; at y82, z=-10+2.2=-7.8. So wing sweeps back. Good.
-
-Now, one more consideration: The tower is circular with ring radius 9-12. The dragon body at y~56 is centered at origin; its underside may be above the tower but not attached except feet. The tail wraps tower; legs attach. Good.
-
-Maybe add a "saddle" or rocks under the dragon? Not needed.
-
-Let's ensure the dragon's body doesn't float weirdly. Legs and tail provide attachment. The body is mostly above tower.
-
-Now, let's consider the head orientation. We have it facing +z. The fire breath extends +z. Good. The neck is at z=6..12, head at z12-23.
-
-Now, maybe add a slight head tilt? Not necessary.
-
-Now, let's check the "expressive" head. We can add:
-- Brow ridges: v.box(-4,80,13,-4,82,16, DRAGON_DARK), right.
-- Angry slant? Could add asymmetric eyes? Not necessary.
-- Jaws with teeth.
-- Horns curving back.
-
-Let's add some more detail to the head:
-- Skull sphere.
-- Upper jaw/snout.
-- Lower jaw.
-- Cheek bones.
-- Nostrils.
-- Eyes emissive.
-- Horns.
-- Brow.
-- Teeth.
-
-Now, the code for mouth interior uses v.box with one voxel thickness; okay.
-
-Let's decide final coordinates:
-- Skull sphere center (0,76,13), r=4. This extends y72..80, z9..17.
-- Upper jaw box(-3,77,15,3,80,23).
-- Lower jaw box(-3,72,15,3,75,22).
-- Mouth interior box(-2,76,16,2,76,21).
-- Teeth: v.set(-1,76,20,BONE), (1,76,20,BONE), (-2,76,18,BONE), (2,76,18,BONE).
-- Nostrils: v.set(-1,79,23,"#1a1a1a"), (1,79,23,...).
-- Eyes: v.sphere(-2,78,16,1.5,EYE,"emissive"), (2,78,16,1.5,EYE,"emissive").
-- Brow: v.box(-3,81,12,3,82,17, DRAGON_DARK)
-- Cheeks: v.box(-4,74,12,-4,80,16, DRAGON_DARK); v.box(4,74,12,4,80,16, DRAGON_DARK)
-- Maybe chin: v.box(-2,71,16,2,72,20, DRAGON).
-- Horns and base.
-- Maybe add small ear/horn spikes at back of skull.
-
-Could the head sphere be too small? Body chest radius8, head radius4. That's okay, maybe add more skull with box.
-- Add a "skull ridge" box(-1,80,10,1,83,14, DRAGON_DARK).
-- Add a "jaw hinge" at x±4.
-
-Now, the wings attach at shoulder y58-60, x±5. The body chest radius8, so shoulders at x±5 are inside body. Good.
-
-Now, let's write the final code and then scrutinize.
-
-One concern: In buildWing, we compute `t = (x - shoulderX) / xSpan`. For left wing, xSpan=-28, x ranges -33..-5; at x=-33, t=1; at x=-5, t=0. For right, xSpan=20. Good.
-- But `t` for points not exactly along x? For a given x, all y share t. That's fine.
-- For membrane shading, we use random for WING_SHADOW; okay.
-
-Potential issue: The polygon for right wing includes x=5..25; shoulder at x=5. The body has right shoulder sphere at (5,58,-1,4); the wing polygon vertex (5,58) is slightly above body surface? Body chest sphere at z7 radius8, y57; at x=5,y58, inside? The distance from body center (0,57,7) to (5,58) is ~sqrt(25+1)=5.1 <8, so inside body; good, wing attaches.
-
-Now, the wings may intersect the tower top? Left wing z range -2..-10, y52-82; tower top at y42, so no.
-
-Now, the tail helix: let's ensure it does not leave bounds: radius up to 13.2, x,z within ±14. Good.
-- At y=6, close to ground but above y=0. Good.
-
-Now, the rubble may be inside bounds; check rad up to 22, x up to ~22. Good.
-
-Now, the moss/vine loops might set voxels outside due to rounding; we guard for vines. Moss loop uses x,z in [-13,13], so within.
-
-Now, the tower wall ring includes y=1..39. The base at y=0 could be added as a platform: v.box(-15,0,-15,15,0,15,stoneColor? )? We have interior floor at y=0. The wall starts at y=1, so at y=0 there is a hole? The ring at y=1 is above; the ground plane is y=0. The tower base at y=0 could be missing; but the interior floor box (-9,0,-9,9,0,9) is inside. The outer area at y=0 outside the tower could be bare ground. That's okay; rubble scattered. But maybe add a stone plinth at y=0 around tower:
-v.box(-14,0,-14,14,0,14, STONE_DARK, "matte")? This would fill ground under and around tower, maybe okay. But it could create a large slab. It's fine.
-- Or add a base ring at y=0: for r2<=169 && r2>=64 set stone dark. This gives a base.
-Let's add a base ring at y=0 (r2<=169, r2>=64) with stone dark. But the interior floor box also at y=0. Overlap okay. Maybe add a larger plinth: v.box(-15,0,-15,15,0,15, "#6b706c", "matte") then interior floor. But a large flat plane at ground may look good. Let's add:
-v.box(-14,0,-14,14,0,14, "#6f746f", "matte");
-This creates a stone floor around tower. Then the wall y=1 sits on it.
-- Rubble on top.
-
-Potential issue: The interior floor at y=0 inside the tower is now same as plinth; fine.
-
-Let's add the plinth.
-
-Now, consider adding "stone" steps up to doorway? Not required.
-
-Now, the tower's broken crenellations: We have merlons with heights up to 4; some missing. The rim y=40..42. The merlons base at y=43. There's a gap? Rim top at y42, merlon base at y43, so one voxel gap? In voxel grid, y42 and y43 are adjacent (no gap). Good.
-- The merlon boxes at y43..43+h.
-
-Now, "broken crenellations" could also be represented by removing parts of the rim. We can add random clear some rim voxels:
-for i in 0..20: choose angle, clear a few voxels at y42 around. This might create gaps. Good.
-- But if we clear rim near merlon bases, merlons may float. That's broken.
-
-Let's add a few random clear on rim:
-for (let i=0;i<8;i++) {
- const ang=Math.random()*Math.PI*2;
- const x=Math.round(Math.cos(ang)*12);
- const z=Math.round(Math.sin(ang)*12);
- for (let d=0;d<4;d++) v.clear(x+(Math.random()<0.5?-1:1), 42, z+(Math.random()<0.5?-1:1));
-}
-But careful not to clear doorway area; front z positive could be cleared. That's okay.
-
-Now, add a shattered hole in upper wall besides back-left? Maybe not.
-
-Let's also add moss on merlons and rim.
-
-Now, the vines. We could make them creep up from base along wall and over rim. Our strands from y=1..41 at radius 12. Hanging from rim at y36..42. Good.
-
-Potential issue: Vine generation at radius 12 may often be inside wall thickness? At outer wall radius 12, yes. Some rounded positions might have r2=144 exactly or less. Good.
-- But after rounding, if x,z are such that r2 > 144, we rescale to radius12.0. But rounding after rescale could still produce r2 up to 145? E.g., x=8.5 -> round 9, z=7.3 -> round 7, r2=81+49=130. Actually scaling to rr=12.0 ensures rounded r2<=145? Let's bound: max rounded r2 when rr=12: x=6.5->7, z=10.5->11? But rr=12 ensures x^2+z^2=144 before rounding; rounded x^2+z^2 could be up to maybe 145 or 146? Example x=11.5,z=3.8 -> round 12,4 =>144+16=160 >144. Hmm. To guarantee within wall, we can simply not worry; vines can be slightly outside the wall, visually attached? But they might float. To guarantee, we can ensure r2<=144 after rounding; if not, nudge toward center:
-while (x*x+z*z > 144) {
-  const rr = Math.hypot(x,z);
-  x = Math.round(x*12/rr);
-  z = Math.round(z*12/rr);
-}
-This loop could infinite if rr=12 and rounding still >144; then reduce by a bit:
-if (x*x+z*z >144) { x = Math.round(x*11.8/rr); ...}
-Better: compute from theta with radius 11.8 and allow. Let's use r=11.6; many points inside wall thickness (wall radius range 9-12), so vines will be on surface or inside but visible? At radius 11.6 rounded, r2 around 134, inside wall. But on outer face at (12,0) we need x=12; r=11.6 may round to 12 sometimes. Hmm.
-Alternative: choose x,z by sampling the wall outer surface: compute x=round(cos*12), z=round(sin*12); if r2>144, move one step toward center: subtract sign(x)*? Maybe use:
-if (x*x+z*z > 144) {
-  if (Math.abs(x) >= Math.abs(z)) x -= Math.sign(x); else z -= Math.sign(z);
-}
-This ensures within wall, and it's on outer face. Let's implement:
-let x=Math.round(Math.cos(theta)*r);
-let z=Math.round(Math.sin(theta)*r);
-if (x*x+z*z > 144) {
-  if (Math.abs(x) >= Math.abs(z)) x -= Math.sign(x); else z -= Math.sign(z);
-}
-This may still be >144? At most adjust one voxel, enough? Example x=12,z=1 =>145; adjust x to11 =>121+1=122<=144. Good. x=9,z=9 =>162; adjust x? abs x=9>=abs z => x=8 =>64+81=145; still >144. Then we can adjust again? Could loop while. Better use while (x*x+z*z>144) { if abs(x)>=abs(z) x-=sign(x); else z-=sign(z); }. But could drift. Fine, it will eventually be inside.
-- This guarantees vines on the wall surface or just inside. Good.
-- Similarly for hanging vines at radius12.
-
-Let's incorporate.
-
-Now, the rubble and plinth:
-v.box(-14,0,-14,14,0,14, "#6f746f", "matte");
-But this fills the entire square around tower at ground. Rubble can be on top. The tower wall sits on it. Good.
-
-Now, perhaps add a "mossy" ground ring: random moss on plinth. Could add.
-
-Now, let's revisit the "scattered rubble at the base": we add boxes around the tower. Good.
-
-Now, one possible issue: The prompt says "Coordinates: integer 3D grid, right-handed (+y is up, +z faces the front camera, y = 0 is ground level)." Our plinth at y=0 is ground. Good.
-
-Now, let's think about materials and "glass" usage. Not required, but maybe add shattered windows with glass to show use of API? Not necessary; the scene requirements don't mention windows. The tip mentions materials. We use matte, metal, emissive. Good.
-
-Now, we need to verify the code is syntactically correct. Let's write it cleanly.
-
-We'll avoid using reserved words or shadowing incorrectly.
-
-Let's sketch the final code:
-
-```js
-function build(v) {
-  const STONE = ["#8b908c", "#7d827e", "#959a95", "#747975", "#868b87"];
-  const STONE_DARK = "#5e635f";
-  const MOSS = ["#3f6b34","#4f7f3f","#5a8f45","#35602c"];
-  const VINE = "#2f5d2a";
-  const VINE_LIGHT = "#5fa04f";
-  const DRAGON = "#35594a";
-  const DRAGON_DARK = "#27473a";
-  const DRAGON_LIGHT = "#4a7a66";
-  const PLATE = "#4f8270";
-  const BELLY = "#6f8f80";
-  const BONE = "#e8d9b8";
-  const WING = "#3b2f3f";
-  const WING_SHADOW = "#2b2130";
-  const CLAW = "#c9a227";
-  const EYE = "#ffec7a";
-
-  function stoneColor(x,y,z) {
-    return STONE[Math.abs(x*13+y*7+z*29) % STONE.length];
-  }
-  function ri(n) { return Math.floor(Math.random()*n); }
-  function ball(cx,cy,cz,r,color,mat) { v.sphere(cx,cy,cz,r,color,mat || "matte"); }
-  function thickLine(x0,y0,z0,x1,y1,z1,r,color,mat) {
-    const dx=x1-x0, dy=y1-y0, dz=z1-z0;
-    const len=Math.max(1, Math.ceil(Math.hypot(dx,dy,dz)));
-    for (let i=0;i<=len;i++) {
-      const t=i/len;
-      ball(Math.round(x0+dx*t), Math.round(y0+dy*t), Math.round(z0+dz*t), r, color, mat);
-    }
-  }
-  function pointInPoly(px,py,poly) {
-    let inside=false;
-    for (let i=0,j=poly.length-1;i<poly.length;j=i++) {
-      const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
-      if (((yi>py)!==(yj>py)) && (px < (xj-xi)*(py-yi)/(yj-yi)+xi)) inside=!inside;
-    }
-    return inside;
-  }
-  function bodyR(z) {
-    if (z < -7) return 5;
-    if (z < -3) return 6;
-    if (z < 2) return 7;
-    if (z < 7) return 8;
-    return 6;
-  }
-
-  // Ground plinth
-  v.box(-14,0,-14,14,0,14, "#6f746f", "matte");
-
-  // Tower wall
-  for (let y=1;y<=39;y++) {
-    for (let x=-13;x<=13;x++) {
-      for (let z=-13;z<=13;z++) {
-        const r2=x*x+z*z;
-        if (r2<=144 && r2>=81) v.set(x,y,z,stoneColor(x,y,z),"matte");
-      }
-    }
-  }
-
-  // Interior floor
-  v.box(-9,0,-9,9,0,9,"#3a3d3a","matte");
-
-  // Moss patches on outer stone
-  for (let y=1;y<=39;y++) {
-    for (let x=-13;x<=13;x++) {
-      for (let z=-13;z<=13;z++) {
-        const r2=x*x+z*z;
-        if (r2>=120 &&

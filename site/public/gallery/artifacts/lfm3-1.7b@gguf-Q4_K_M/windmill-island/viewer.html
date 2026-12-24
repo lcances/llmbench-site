@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm3-1.7b@gguf-Q4_K_M — Floating Island Windmill</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  const r = Math.random();\n\n  v.box(-10, 0, -5, 10, 1, 5, \"#f5e6c8\", \"matte\");\n  v.box(-15, -20, -10, 15, -1, 10, \"#cc3322\", \"matte\");\n\n  v.line(-15, -20, -10, -15, -20, 0, \"#64ffda\", \"matte\");\n  v.line(15, -20, 10, 15, -20, 0, \"#64ffda\", \"matte\");\n  v.line(-10, -20, -5, -10, -20, 0, \"#64ffda\", \"matte\");\n  v.line(10, -20, 5, 10, -20, 0, \"#64ffda\", \"matte\");\n\n  v.line(0, -1, 0, 0, -5, 0, \"#4fc3f7\", \"glass\");\n  v.box(0, -1, 0, 0, 1, 0, \"#ffffff\", \"matte\");\n\n  v.cylinder(0, 0, 0, 2, 6, \"#cc3322\", \"matte\");\n  v.sphere(0, 6, 0, 2, \"#d4a373\", \"emissive\");\n  v.box(0, 0, -2, 3, 1, 0, \"#c49a6c\", \"emissive\");\n  v.sphere(0, 2, 0, 2, \"#f5e6c8\", \"matte\");\n  v.sphere(3, 2, 0, 2, \"#f5e6c8\", \"matte\");\n\n  v.line(-4, 2, 1, 0, 2, 1, \"#8b4513\", \"matte\");\n  v.line(4, 2, 1, 0, 2, 1, \"#8b4513\", \"matte\");\n  v.line(-4, -3, 1, 0, 2, 1, \"#c08030\", \"matte\");\n  v.line(5, -3, 1, 0, 2, 1, \"#c08030\", \"matte\");\n\n  v.sphere(0, 2, 0, 2, \"#64ffda\", \"matte\");\n  v.line(-3, 1, 0, -3, -1, 0, \"#228b22\", \"matte\");\n  v.line(3, 1, 0, 3, -1, 0, \"#228b22\", \"matte\");\n\n  v.box(-5, 2, 0, -1, 3, 0, \"#8b4513\", \"matte\");\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>

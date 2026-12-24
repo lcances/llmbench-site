@@ -1,2368 +1,519 @@
-We need craft voxel scene in JS function build(v). Need no explanation? User says reply exactly one fenced js code block defining function build(v) { ... } and nothing else outside it. We need ensure all requirements: floating island lush terraced grassy top around y=0, irregular tapering rocky underside down -20, trailing roots/hanging vines. Waterfall spring pooling on top spilling over cliff edge cascading glass blue with white foam at lip. Windmill tower tapering stone-and-timber conical shingled roof, warm emissive doorway and arched windows, cobblestone path leading up. Four angled sails rotating hub projecting from front face with four angled lattice sails framed dark wood and pale canvas cloth. Foliage at least tree, shrubs/rocks framing.
-
-Need generate under 150k voxels. Need be careful bounds, voxel API. We can calculate loops with Math.random seeded available. Need maybe no imports. Need use v methods only. Need maybe use color numbers or CSS strings/named.
-
-We should design coordinate: x,z in [-64,64], y [-32,128]. Floating island top around y=0 means grass at y=0 perhaps terraces up to 1-3, underside below. Ensure no floating outside? fine.
-
-Need implement robustly, maybe use helper functions inside build. Need exact one fenced block. Need likely code ~ a few hundred lines.
-
-Let's think design details.
-
-Island shape:
-- Top plateau radius ~14 at surface, with terraced rings.
-- Rocky underside down y=-20 tapering irregular.
-- Need full 3D. Could generate island surface using radial falloff and noise.
-- Grass top: at y=0 ring of grass, maybe varying heights 0..2. "around y = 0", lush terraced grassy top. Could have top mostly y=0 then some terrain undulation up to y=2. We need path to windmill maybe from front to door.
-
-Simplify: define islandRadiusAtY(y): top radius ~14 at y 0, then tapers irregular down to ~3-4 at y=-20. Use noise via hash function deterministic (not random? Math.random deterministic seeded, but can use it). Need voxel loop x,z from -20..20 maybe y=-20..3. For each x,z compute boundary radius. Fill if within radius and top? Need create solid island under grass, maybe all interior filled. But if fill all inside, no hollow. Fine. Voxel counts around maybe π*14^2*24 ~ 30k plus details. OK.
-
-Better terrain:
-- top height h(x,z) = floor(0 + terraces based on noise) around 0 or +1/+2. We need top mostly y=0. Could set grass surface at y=0 for most, and terraces at y=-1? Or top around y=0 with a few +1. Maybe make plateau surface at y=0, surrounding lower rim at y=0 too? Let's define surface height via radial and noise: h = (r <= 8 ? 1 : 0) etc.
-
-Could create island top:
-- for x,z within radius 15:
-  - y=0 ground: grass if not path.
-  - fill y=-1 down to -? with soil/stone.
-- Add terraces by setting some cells at y=1 with grass and some at y=0? But if fill below, no issue.
-- Actually top surface "around y=0": set outer ring at y=0, inner area maybe y=1? Lush terraced. We can add a raised central mound y=1 around windmill, and outer grass at y=0.
-- Path descending/ascending? Cobblestone path leading up to door from island edge. Could do path at y=0 or +1 up to door with small steps.
-
-Need ensure underside irregular rocky: For each x,z inside radius at given y, fill stone if within radius. Radius at y negative shrinks with noise. For x,z in -20..20.
-
-Waterfall: need spring pool on island top and spill over cliff edge. Choose front edge at z positive? Camera front +z. Island radius ~15. Place pool near front-right maybe x=10,z=8 surface. Spill over front edge z ~ radius. Build glass water column from pool over edge downward to y=-6 maybe. Since underside may not extend at z front. Need waterfall over cliff edge, white foam at lip. We can carve/extend.
-
-Need windmill tower:
-- Tapering stone-and-timber. Location perhaps center-left x=-3,z=-5? It should sit on island. Tower base footprint maybe radius 4 at y=0, taper to radius 2 at y=12, roof cone from y=13 to 19.
-- "rotating hub projecting from the front face with four angled lattice sails framed in dark wood and pale canvas cloth." Front face +z. Hub at tower upper front, project outward. Sails around hub angled. Four sails could extend radially in plane? A windmill typically tower front face, hub projects out, sails rotate in vertical plane facing front? Need make angled lattice sails. We can build hub cylinder/disc at (tx, yH, tz) projecting front +z. Four sails arranged around hub, each extending in diagonal directions maybe mostly front-facing plane? Need be visually clear from front and top. "four angled sails" could be like a pinwheel in the front face plane: sails extend in x and z directions around hub? But hub projects from front face; to look from front, sails should extend around hub in a plane roughly perpendicular to z (x-y plane?) Actually classic windmill: sails in a plane that is vertical and rotates, hub on front face. If the plane faces front camera with normal +z, then sails extend in x and y directions. But hub projects from front face along +z. Sails would be in x-y plane at z=front + offset. That would block/tower face? From front, sees four sails. From sides, sees edge thickness and hub. Top view sees cross shape maybe.
-- Could instead make hub at front face and sails rotate around z-ish? Need "four angled sails" perhaps pinwheel in plane x-y. Lattice sails: frame dark wood, canvas pale. Build four blades extending in directions at angles 0°,90°,180°,270° in x-y plane (vertical up, down, left, right) but if hub near top, lower sails would hit tower/ground. Maybe use diagonal angles 45,135,225,315 and shorter? Better classic windmill has sails radiating in plane perpendicular to front face? Actually Dutch windmill sails are in a vertical plane parallel to front face? Let's picture: tower has a front opening; sails rotate around a horizontal shaft projecting perpendicular to the front wall. So plane of rotation is front wall plane (x-y plane) when viewed from front. Yes, sails extend left/right/up/down in x-y plane. If hub at top of tower, lower sails could go down near tower; they can be angled and maybe not touch. We can design hub near y=15 at front z=+? Tower radius 2, front z=-? Wait tower centered at (-3,-4) maybe front face toward +z at z ~ 0? Tower radius 3, front face z=+1? Hub at z=2. Sails in x-y plane centered at hub. Four diagonal blades. Need blades not intersect tower? At hub y=15, blades length ~7: one up-right to y=22 x=2, one down-left x=-10? Tower radius small. Could use four blades at 45° diagonal directions. Each blade is a rectangular lattice extending from hub outward. Need create at constant z plane (front plane). "angled sails" means angled relative to tower/horizontal. Fine.
-
-But requirement "rotating hub projecting from front face with four angled lattice sails framed in dark wood and pale canvas cloth." Could be pinwheel style. We'll make hub cylinder projecting plus sails extending in x-y plane.
-
-Alternatively four sails could be angled around hub in horizontal? We'll choose vertical plane.
-
-Need tower tapering: Build each level y. Use square/round? "stone-and-timber". We can make cylindrical tower? Tapering stone-and-timber. Perhaps octagonal or square tower with timber beams. Better:
-- Tower base circular radius 4 at y=0, taper to radius 2.2 at y=12. Use hollowBox? Or cylinder with stone color and timber crossbeams.
-- We can use v.cylinder to generate stone. But need hollow? Not required interior. For door we need opening. Could build tower as solid cylinder and carve door and windows.
-- Conical shingled roof: stack decreasing cylinders from y=13 to y=19 radius decreasing.
-- Door emissive: warm emissive rectangular opening on front face.
-- Arched windows: 2-3 emissive arched (circles) on sides.
-- Cobblestone path leading up to door: path of stones from front edge of island to tower door, slight steps maybe.
-
-Need foliage: stylized tree (trunk + sphere canopy), shrubs (small spheres), rocks (small boxes/spheres). Frame island from every angle.
-
-Need roots and hanging vines: dangling thin columns below island, maybe vines from edges to -10. Trailing roots brown/dark.
-
-Need ensure no clipping weird. Let's plan coordinate details.
-
-Let's define helper:
-- `const rand = (n) => Math.random()`? Use deterministic seeded, but repeated calls produce same. Could use a local hash for stable per-voxel.
-- Better use a simple `noise(x,z)` using sin/cos and Math.random? Since deterministic but not necessary. We can use Math.random to add subtle variation. But for terrain shape we need smooth noise. Could create `function n2(x,z){ return Math.sin(x*0.37+z*0.71)*0.5 + Math.sin(x*0.91-z*0.43)*0.5; }`. Smooth pseudorandom.
-- Need check voxel count perhaps.
-
-Island generation approach:
-- Determine island extent: x,z from -18..18.
-- Surface heights:
-  - `r = Math.hypot(x,z)`
-  - `topY = 0` default.
-  - For r <= 12, `topY = 1` central raised? We want terraces: at r 0-5 maybe y=2? But then top not around y=0? "around y=0" could mean some above. Maybe central plateau y=1 and outer ring y=0.
-  - Use terraced rings: `terrace = r <= 4 ? 2 : r <= 8 ? 1 : 0;` plus small noise.
-  - But if surface at y=2 central, path maybe up. Fine.
-- Fill below surface: from -20 up to surfaceY, fill with stone/dirt. To avoid enormous count maybe only fill interior. Need ensure solid. Could fill all cells inside radius. Voxel count: area radius 15 ~700, height ~24 -> 16k. OK.
-- Add grass: set top surface voxel grass color. For terrain variation, surface voxels at y=0,1,2.
-- Under grass, 2-3 layers dirt/soil. Then stone.
-- Underside should be rocky irregular. Use radius at each y:
-  - `baseR = 15 * taper(y) + noise`, where taper from 1 at y=0 to 0.2 at y=-20.
-  - Actually we can use surface radius: at y>=? top plateau extends to r 15. Below, radius shrinks. For each x,z at y<0: if r <= radiusY(y) fill stone. This creates tapering.
-  - For top y=0 and surface y=1/2, we can fill if r <= 15 + noise.
-- Need ensure top surface has no floating isolated voxels? Fine.
-
-Could simply generate:
-```
-for x=-18..18:
- for z=-18..18:
-   r = hypot(x,z)
-   if r > 16 continue
-   let top = topHeight(x,z); // 0..2
-   let bottom = bottomHeight(x,z); // -20..0
-   for y=top; y>=bottom; y-- {
-      if (y===top) grass color
-      else if (y>=top-2) soil
-      else stone based on y
-   }
-```
-But if top=0, fill y=0..bottom. For top=2, fill 2..bottom. This creates interior. Then for cells below top but outside radius at their y? We need taper. If we just fill to bottom for all r<=15, it's a cylinder, not tapering. Need taper by computing bottom based on radius. So:
-```
-let maxR = topRadius(x,z); // maybe 15
-let bottom = bottomY(x,z) = -20 * (1 - r/maxR?) ...
-```
-For each x,z, compute `bottomY = -20 * (1 - r/15)^0.7` plus noise; fill from topY down to bottomY. Then at r=14 bottom -? shallow. At r=5 bottom roughly -15. This creates taper. But top also needs to be within island extent. At edge r=15 top y maybe 0 then fill only y=0, but bottomY maybe -2? Need ensure all edges have some depth. Let's make bottomY = -20 * (1 - r/16)^0.8 maybe at r=15 -> -1.5. So edge has 2 layers.
-
-Could compute for each x,z: `depth = islandDepth(r, noise)`, fill y from topY down to `-depth` where depth depends on r. At r <= 15. This yields tapered underside. But "irregular" use noise.
-
-- Add rocks on top, tree, etc.
-
-Potential issue: "floating sky-island crowned with rustic windmill" top y maybe 0 but we use y=2 central. Fine.
-
-Need waterfall over cliff edge. We can choose a location on front-right edge where top surface is y=0. A pool on top around (x=9,z=9) within radius. Spill over front edge z=15. Build waterfall from pool to below. Need ensure water column outside island silhouette. Use `glass` material blue. White foam at lip: some voxels at top of waterfall with white. Maybe create a lip at top, pool. Need make sure waterfall starts at cliff edge. We can force a notch in island edge? Could make water fall at x=10, z=12..? At z=15 edge. If radius 15 at y=0, water can start at z=15 and fall below. But island underside at that x,z maybe present only y=0 or slightly. Waterfall column at z=15 or maybe z=14. Need check island fill at waterfall column: if we've filled at (x=10,z=15,y=0) maybe grass; if we set water voxels at z=15 y<0, that's outside island (since bottom depth near edge maybe small), fine. But at y=0 edge maybe we might have stone/grass. We can carve a gap.
-
-Let's plan island radius:
-`function topRadius(x,z)` maybe not needed; we fill based on r<=15.
-At y=0 maybe radius 15.5 + noise, at lower y shrink.
-Waterfall at front right, e.g., x=10, z=13? But cliff edge at z=15. The pool can be on grass at x=9,z=9. Then a stream leads to edge and waterfalls at x=10,z=15. We can add water voxels from y=0 at z=15 down to y=-8. Maybe at x=10 and x=11 to make 2 thick. Add foam at y=0 and y=-1 at lip. Need "cascading glass blue waterfall with white foam at the lip." Use glass material for water, white matte for foam.
-
-Could carve a hole in island edge under waterfall? Actually cliff edge is vertical. Waterfall starts at top edge. We can set water column at z=15, y=0..-7. It will hang outside island. Need maybe ensure no overhang from edge? Water at lip y=0 may be adjacent to grass. Good.
-- Foam: voxels at y=0, maybe z=15, white. Add bubbles around base maybe at y=-7.
-
-But the island edge at x=10,z=15 might be included in grass top? At y=0. Our fill might set grass. We can force a pool region and remove some grass at edge? We can set water voxels overwriting grass. Need carve a small notch to make lip: clear at x=10,z=15,y=0? Actually need water at lip. If we set water at z=15,y=0 glass, that's fine. But surrounding island edge at z=14? We should remove edge to create opening? Maybe make pool at x=8..12,z=8..12 at y=0 water glass, then stream along z=12..15? Could be complex.
-
-Could simply build a waterfall at a chosen edge and add a pool around it:
-- Pool: glass blue voxels on island top at x=7..13, z=7..13, y=0? But if fill top grass at y=0, we can replace. Then water spills over edge at z=15? Need path from pool to edge. We can carve a channel: for x=9..11, z=10..16, clear y=0 if outside? Hmm.
-
-Alternative: build waterfall at edge and pool at interior with glass. Use `v.box` for pool? But pool is on surface. We can create a basin by clearing some top voxels then filling water. Could be messy.
-
-Let's define top height function with a basin near front edge. For each x,z, surfaceY. We'll place water:
-- A spring pool: at x=10,z=9, fill glass at surface. Need remove the grass at that cell and maybe around.
-- A stream: at x=10, z=10..17 fill water at y=0 (or -1) and waterfall column at z=16? But z=17 outside bounds fine.
-- Need "spilling over cliff edge." If top radius at edge 15, then at z=16 outside. Could start at z=15.
-- Add foam at z=15,y=0 and y=-1.
-- Waterfall: v.box(9,-7,15,11,0,15, blue, glass) maybe. But island edge at z=15 maybe stone/grass at x=9..11; water voxels at z=15 will overwrite top edge? That would remove overhang. At z=15, y>0 maybe no. Actually pool/stream at y=0 and waterfall extends to -7. Good.
-- However, if island radius at x=10,z=15 is maybe no cell, then water column hangs. Fine. Need water from pool to cliff: stream at z=14 maybe. We can make a shallow channel by filling water at surface y=0 for x=9..11,z=10..15. That overwrites grass. Need ensure no gap. We could use a box of water at y=0, but if grass at y=1 above? We set pool top maybe at y=0. Better make central plateau y=1, but we can keep water at y=0? If the island surface near pool maybe y=0. We'll set water voxels at y=0. Fine.
-- Add foam at lip: box at x=9..11,z=15,y=0..1 maybe white? But if y=1 above, could be foam. White voxels at y=0 and y=1. Use matte or maybe glass? White foam as matte. Add some at y=-1.
-- At base: white foam around water where it hits? Could add.
-
-Maybe the pool is at x=10,z=8 and stream to x=10,z=15. We'll implement.
-
-Windmill location: center-left front maybe x=-6,z=0? Need path from front to door. "cobblestone path leading up to the door." Front camera +z. Let's place tower at x=-5,z=-3 and path leading from island front edge (z=+12) to door at z near tower front. If tower is at (-5,-3), front face z ~ 1? Path at z=4..12. But path should "lead up to the door" maybe a raised path. Could set path at y=0, with steps at door y=1 or 2.
-- Tower base at y=0 on grass. Door at y=1 maybe above ground? We can make door at y=0 and 1; cobblestone path at y=0 up to it.
-- Door emissive: rectangular opening front face. If tower solid stone, we could just set emissive voxels on surface where door is. It reads as warm lit doorway. Better carve door opening and then place emissive voxels slightly behind? But if we remove opening, interior empty (solid cylinder is filled). We can clear a door volume and fill back with emissive. Need ensure no see-through to outside. E.g., tower cylinder with radius; at front face, clear a rectangular area on surface; behind fill dark interior? Not needed if solid. Emissive voxels at face represent glowing door. Could set a box of emissive at front face.
-
-- Arched windows: use emissive voxels shaped as circles/arc around sides.
-
-Need "rotating hub projecting from front face". If tower radius ~3 at upper level, front z maybe? Let's define tower center (-5,-4), radius taper. At y=14 front z = -4 + radius ~ -1? Hub extends from front face to z=+1 maybe. Sails centered at hub z=+2? Need tower front face z varies.
-
-Maybe simpler tower is square/octagonal, centered at (-5,-3), base half-size 4, top half-size 2. Front face at z=1. Hub at (-5,13,2) and sails at z=2 plane. This is clear. But requirement "front face" and sails. Use a square tower maybe.
-
-Let's make tower as cylinder for round tapers:
-- Tower center `wx=-5, wz=-4`. Base radius 4 at y=0 to y=2, then taper to radius 2.3 at y=13.
-- Stone color #9a8f7d with timber beams dark brown crossing.
-- Door on front face: at x=wx, z=wz+r? radius changes.
-- Better build tower with a square base? "stone-and-timber windmill tower" could be square. Let's use round for simplicity but add timber trusses around it. A round tower with timber frame looks fine.
-- Cone roof: stack cylinders radius decreasing from 4 at y=14? Wait if top radius 2.3 at y=13, roof base 3.5 at y=14 to apex at y=20.
-- Hub at front near top y=15? Actually hub should project from upper front face. If roof at y=14+, hub at y=14 front, but sails could intersect roof. Better tower body y=0..15, hub at y=16, roof above. Tower top radius ~2 at y=15, roof y=16..22. Hub at front face around z=+3. Sails around hub plane z=+4. They may intersect roof edge? Let's set tower body up to y=16, roof starts y=16; hub at y=15 maybe in front of top wall. Hmm.
-
-Classic windmill has sails above door, below cone roof, at upper tower. Could put hub at y=14 at front, sails plane z=front + 1. Roof starts y=16. Sails extend up to y=19 maybe overlap roof; but if in front, no collision in z. Good.
-
-Let's define:
-- Tower center (-5,-3).
-- Body radius at y=0 = 4.2; y=15 = 2.2.
-- Build body y=0..15 solid.
-- Roof cone y=16..22, radii decreasing 3.5 to 0.8.
-- Hub: vertical small cylinder at front face: from z = wz + 2.5 to wz + 4.5 maybe at x=wx,y=14. We can use a short cylinder with axis along z? API only vertical cylinders (y axis), spheres, lines, boxes. To make hub projecting along z, use boxes or sphere. Could create hub as a small box at x=wx-1..wx+1,y=13..15,z=frontZ..frontZ+2. Use dark wood. It projects from face.
-- Sails: in plane z = frontZ + 2 (or maybe several layers for thickness). Build four blades extending from hub center. Need avoid clipping through tower? They are in front of face; good.
-
-But "four angled sails" maybe each sail frame dark wood with pale canvas between lattice. We can make each blade as a thin rectangular plane extending outward with lattice holes? Lattice means open grid. We can build sail as frame + cross slats. Use v.box for frame and thin slats. Need make four blades at 45° directions in x-y plane. Could create blades with loops:
-- Hub center `(hx,hy)` = (-5,14).
-- Blade reach length 8 in diagonal direction `(dx,dy)` normalized.
-- Need a rectangular blade of width ~3, length 8, oriented along diagonal. Lattice is tricky. Could instead generate each sail as a set of voxels along line at angles with frame and crossbars. Since it's voxel art, angled sails could be diagonal rectangular shapes.
-- Simpler: create a square lattice sail as a thin cross shape? For each blade direction angle θ in {45,135,225,315}, use a set of diagonal slats and an outer frame.
-- Could make each blade from a thin rectangle in local coordinates (u along blade, v across). Use box? No rotation except axis-aligned. Could approximate diagonal blade as a line with thickness via v.line and then add lattice crossbars perpendicular. But "angled lattice sails" could be acceptable.
-- We can build sail as two long wooden beams along diagonal and cross slats between them, with canvas panels as voxels? Lattice means open frame, so maybe no full canvas, but "pale canvas cloth" means there should be canvas. We can fill the interior with light canvas voxels but with gaps. Could fill a diagonal slab with canvas, then carve gaps to create lattice. But diagonal plane orientation in x-y can be generated by distance-to-line. Need create thickness along z maybe 1 voxel, and plane shape.
-
-Let's think of generating a rotated rectangular sail in x-y plane at z=hubZ:
-- For each blade center angle θ, local u along blade (radial from hub), v perpendicular.
-- For u from 1.5 to 8, v from -1.5 to 1.5:
-  - X = hx + cosθ*u - sinθ*v
-  - Y = hy + sinθ*u + cosθ*v
-  - Z = hubZ
-  - Set canvas if within rectangle, but lattice gaps.
-- This creates a diagonal slab. Frame: edges of rectangle in dark wood. Cross slats maybe every 2 voxels in v? Need thickness maybe only one voxel. Could also fill at z=hubZ and hubZ+1 for thickness. If canvas is pale. The sails will be visually angled (diagonal) and lattice-ish.
-- But if we use v.set at fractional coords? Must integer. So round coordinates.
-- Need ensure four sails don't overlap each other/hub.
-- Could also make all sails in a front-facing plane with z thickness 1. For side view edge-on, they are thin, but that's physically correct. To make them visible from all angles, give thickness 2.
-- Top view sees cross, side views sees thickness.
-
-Maybe better design sails as four rectangular blades in x-y plane at z front, each blade at 45°, 135°, 225°, 315°. Need avoid lower-left blade hitting tower/ground. Hub at y=14, blade length 8: downward at 225° goes to y=14-8/√2 ≈ 8.4, x=-5-5.6=-10.6. That's above ground and outside tower radius (tower at x -10.6? tower radius at y=8 ~3.2, front z maybe 0.5; sail z=3, no collision). Down-right blade to x=0.6,y=8.4, outside tower maybe x=0.6, radius at y=8 ~3.2 -> boundary x=-1.8, so outside. Up-left to y=19.6, x=-10.6, outside roof maybe. Up-right to x=0.6,y=19.6, might intersect roof? Roof at y=19 radius maybe 1.0 around x=-5,z=-3; sail z=3 far in front, so no. Good. So no collisions.
-
-But front face at z? Tower center z=-3, top radius ~2.5, front face z≈-0.5. Hub projects from z≈0 to +2, sails at z=2.3. Front camera sees sails in front.
-
-Need build timber frame around sails maybe hub and cross.
-
-Need ensure "stone-and-timber windmill tower": use stone body and timber beams maybe at base and around windows.
-
-Need "conical shingled roof": stack layers with alternating colors to look shingled. Add overhang at base of roof.
-
-Need "warm emissive doorway and arched windows": Use emissive materials. Doorway could be a rectangle on front face plus perhaps a dark interior and arched top. Windows on other faces. Need make arch shape. We can generate emissive voxel windows using circles. But if we just place emissive on surface, they'll glow. Add arched windows: two on side faces and one rear. For each tower level, determine outward face? We can place windows as emissive boxes at surface? For cylindrical tower, easiest: create emissive voxels at radius just outside surface, but if set, they float on surface. Or carve openings and fill behind with emissive. Since tower solid, carving would leave interior? Let's do:
-- For each side window, set a rectangular area on tower surface to dark or clear, and then an arch shape emissive behind? Might be simpler: place emissive voxels on surface at window shape. Use v.set with emissive.
-- Doorway on front: carve opening (clear voxels) then set a plane of emissive inside. But tower is solid; after clear at front face, the next cells are still stone, so we'd need clear deeper. Or just put emissive face voxels at surface. No need real hole maybe. But "doorway" could be emissive rectangle with frame. Let's make it look like a warm glowing door. Door frame dark wood around, emissive door shape.
-- Arched windows: similar, emissive shape with dark stone/wood frame.
-
-Could use `v.clear` to carve door opening deeper then fill emissive inner volume. For a solid cylinder, we could clear a box from front face inward (z range), then fill inner box with emissive. But if we clear front face and fill emissive just behind, it looks like opening. Let's do that:
-  - Determine front face z at tower center. For door at x=wx-1..wx+1, y=0..3 (arched top maybe). We can clear a box from z=frontZ to frontZ+3? Need orientation. Tower front face is at z = wz + r. If we clear a box at x=wx-1..wx+1,y=0..3,z=frontZ-1..frontZ+2, that will remove stone, but the interior behind is solid. We then fill with emissive voxels at z=frontZ? But if we clear and then fill, the emissive plane is at face. Actually to simulate opening, we could clear a shallow rectangular recess and fill recess back with emissive. E.g., clear x=wx-1..wx+1,y=0..3,z=frontZ..frontZ+2. Then fill x=wx-1..wx+1,y=0..3,z=frontZ+2 with emissive. The front face at z=frontZ+2? But we removed the outer face, recess depth 3. The emissive is visible. Need ensure no stone at z=frontZ+2; yes cleared. But if front face is curved, not all x have same z. Could choose a flat front wall.
-  - Maybe make tower with a square front face, easier for doors/windows. Let's consider square/rectangular tower:
-    - Base: box x=wx-3..wx+3, z=wz-3..wz+3, y=0..2 (stone).
-    - Upper: box tapering, perhaps use `v.box` with radius? API no taper. We can generate each y: half-width = base - slope*y. Fill square from -h..h in x,z. This creates tapering square tower. Front face at z=wz+h(y), flat in x. Door at z=wz+h. Easier.
-    - "stone-and-timber" can add timber beams.
-    - Conical roof over square maybe octagonal? Could build pyramid by shrinking square each y.
-    - A round tower might look more classic windmill, but square is okay. Maybe octagonal by taking max? Hmm.
-
-Could use a round tower but create a flat front wall. Let's use square/octagonal tower to simplify face placement. But requirement "tapering stone-and-timber windmill tower" no shape specified. Let's do a tapering roundish tower with a flat front? Could generate a cylinder and then a front face plane.
-
-Maybe simplest robust: build tower as a square tapering tower with stone and timber. The roof is a pyramidal cone with shingles. This will look rustic and works with doors/windows.
-
-Let's design square tower:
-- Center `tx = -5`, `tz = -4`.
-- Half-width `hw(y)` = 3.8 at y=0 down to 1.6 at y=15.
-- For each y 0..15, fill a square `x=tx-hw..tx+hw`, `z=tz-hw..tz+hw` with stone, maybe not full square? To make rounder, use circular clipping? We can fill a square but it'll be blocky. Could fill an octagon using condition `max(abs(x-tx), abs(z-tz)) <= hw` but that's square. `hypot` gives circle. If circular, front face varies; but we can still place door at z = tz + r(y) maybe with slight curvature. Could make front face flat by clearing a region? Hmm.
-- Could generate a square tower but round the corners by using condition `abs(dx)<=hw && abs(dz)<=hw && (abs(dx)+abs(dz) <= hw*1.3?)`. Not necessary.
-- Better: use cylinder with `v.cylinder` to generate body, but then windows/door placement complicated.
-- Or use square tower and carve front face to be flat: since square front face at z = tz+hw is already flat for all x within width. So door/window placement easy. This is good. Square tower is acceptable "stone-and-timber". Add timber frame corners and beams.
-
-Let's make tower square:
-```
-towerC = {x:-5,z:-4};
-halfBase = 4; halfTop = 1.8;
-for y=0..15:
-  h = halfBase + (halfTop-halfBase)*(y/15)
-  // fill square with x,z in [-h,h]
-```
-But this fills a square tower; at y=0 half=4, at y=15 half=1.8. Good. To make it look less like a box, add timber corner posts and horizontal beams.
-- We can fill all interior with stone. Fine.
-- Top opening for roof.
-- Conical roof: from y=16 to y=22, square half width decreasing from 4.5 to 0.5. But at y=16 maybe roof overhang base 4.5. We need "conical shingled roof", could make octagonal/pyramidal. Use square pyramidal with alternating colors.
-- Add roof eave overhang.
-- Door front face at z = tz + hw(0?) Door should be at front z around -4+4=0. If we build a flat front wall at z=tz+hw(y), door can be at z=0 for y=0..3. Since hw varies slightly, front face z changes from 0 at y=0 to -2.2 at y=15. Door at lower y z≈0. But for x near center, front face at z=0 for y=0..4. Good.
-- Door at x=tx-1..tx+1, y=0..3, and arch top y=4 x=tx..tx? We can create doorway carved and emissive.
-- Path from z=10 to z=0 at x=tx.
-
-- Hub projecting from front face near top. At y=13, tower front face z = tz + hw(13) ≈ -4 + 2.1 = -1.9. Hub can project to z=+1 maybe. Sails at z=+1.5.
-- But door front at z=0; hub at front face top. Good.
-
-Potential issue path from front edge to door crosses grass; windmill tower square at x=-5,z=-4 front face z=0. Path from z=10..2 maybe.
-
-Need create a path with cobblestones maybe gray/brown with irregular colors. Use x=tx-1..tx+1, z=1..12, at surface y? If terrain central plateau at y=1? Need path at y=0 maybe same as island surface around? Let's define top height near center. We can set path y=0 if ground around is y=0? Better use terraces:
-- At center (x=-5,z=-4) surface maybe y=1; path from z=8 to door should go up a step. Could set surface height to 0 near center to keep path flat. But lush terraced top should have y=0 and y=1. Let's set:
-  - Outer ring r>10: y=0
-  - Middle ring r 6-10: y=1
-  - Inner near tower r<6: y=0? Hmm.
-- Or set path explicitly at y=0 and clear grass under it, then door at y=0. The tower base may sit on y=0. The surrounding terrain maybe y=1 terraces, path lower. That's okay. But then path leading up to door? If path is lower and door y=0, not "up". Could make door step at y=1 and path steps? Not essential maybe.
-- Better create terrain mostly y=0 with a raised central mound at y=1, and path at y=0 leading to door at y=1? We can put the door at y=0, path flat. "leading up to the door" could just be path.
-- Add a small step at door? Not necessary.
-
-Need "lush terraced grassy top around y=0". We can create terraces at y=0,1,2 maybe. The top surface around y=0. We want lush. We can have:
-  - Outer rim y=0
-  - Inner plateau y=1
-  - Maybe small mound y=2 near tree.
-But path can be at y=0 and door at y=0.
-
-How to ensure grass at y=0 on all terraces but not fill interior? Fill interior down. Fine.
-- For y>surface, no voxel.
-- For each cell with topY=1, fill y=1..bottom, with grass y=1, soil y=0 and -1. This creates a visible step at edge.
-- For topY=0, fill y=0..bottom, grass y=0.
-- For topY=2, fill y=2..bottom, grass y=2, soil y=0,1? Wait if topY=2 and fill y=2..bottom, y=0,1 interior soil. The surface is at y=2. Good.
-
-Path: we want grass replaced by cobblestones at y=0. If central plateau y=1, path would cut through. Could place path on top of plateau at y=1, but then it might be floating? It sits on top of surface (grass at y=1), so set path voxels at y=1. For cells where surface is 0, path at y=0. Let's define path along x=-5, z from 2 to 10, on top of whatever terrain. If the terrain surface there is central plateau y=1, then path voxels y=1. At outer edge y=0. That looks like a path leading up? Could add steps.
-
-Maybe simpler: Make terrain height function with a flat central plateau y=1, but create path carved at y=1? The path should be visible as a distinct color on top of grass. Use path voxels replacing grass at the surface. At the edge where surface changes from y=1 to y=0, path might step down. Fine.
-
-Let's think voxel count and rendering. Top view will see grass and path. Side/front views see tower, sails, waterfall, tree. Back view sees tower, roof, foliage, hanging vines/roots. Good.
-
-Need perhaps add a tree not at center? Place tree at back-left or right side. The island needs framing from every angle. Add:
-- Tree at x=6,z=-6 with trunk and canopy.
-- Shrubs around.
-- Rocks near edges.
-- Maybe flowers/grass tufts.
-- Hanging vines from underside.
-
-Let's design terrain algorithm carefully.
-
-Coordinate bounds: x,z [-64,64] but our island -18..18. Fine.
-- Island radius R=15 at top. At y negative, radius shrinks irregularly.
-- Height function:
-```
-function surfaceHeight(x,z) {
-  const r = Math.hypot(x,z);
-  if (r > R) return -1;
-  let h;
-  // central plateau y=1, outer y=0
-  if (r <= 6) h = 1;
-  else if (r <= 10) h = 1; // maybe
-  else h = 0;
-  // add noise
-  const n = noise2(x,z)*0.4; 
-  // maybe some cells +2
-  ...
-}
-```
-Could use terrace based on radius:
-- r <= 4: y=2? But then tower base at y=2? Hmm.
-- Want tower on island top around y=0. If tower at x=-5,z=-4, r≈6.3, maybe h=1.
-Let's define:
-- `h = r <= 5 ? 2 : r <= 10 ? 1 : 0`. Then tower at r=6.3 gets y=1. Tree at (6,-6) r=8.5 gets y=1. Outer ring y=0.
-- Add noise to break terraces: `h += Math.round(n)`. Could make some y=0/1.
-- But "top around y=0" and central raised y=2 is okay.
-
-Maybe use `h = Math.floor(2.2 - r/6)`? Let's design explicit:
-```
-let h = r <= 5 ? 2 : r <= 9 ? 1 : 0;
-h += Math.round(noise2(x,z)*0.8); // -1..1
-if (h < 0) h = 0;
-if (r <= 5) h = Math.max(1, h);
-```
-Then tower at r=6.3 -> h likely 1. Path at x=-5 z=2..10 crosses h=1 in inner r<=9 and h=0 in outer. Door at tower base y maybe on h=1? The tower base sits at y=0? We can build tower from y=0, so door at y=0 and surrounding terrain may be y=1 near tower, causing door partially under grass? Need handle. We can flatten terrain under tower? Set tower base at y=1 maybe. But requirement around y=0. Let's keep terrain flat at tower and path y=0 for near tower, maybe inner plateau y=1 elsewhere? Hmm.
-
-Alternative: Make top surface almost flat at y=0, with terraces only around outer edges and some random bumps. That simplifies structures. "terraced" can be achieved by concentric rings at y=0,1,2. Could set path at y=0 and door at y=0.
-- Build island:
-  - surfaceH(x,z) = 0 mostly.
-  - At r <= 5, surface = 1 (raised central).
-  - At r <= 2? maybe 2.
-This means tower at r=6 sits on y=0. Good.
-- At r<=5, path? Path from z=2 to z=9, x=-5: r=5 at z=0, then r=7 at z=2. The path at x=-5,z=1 gives r=5.1, so surface y=0 just beyond central. Could make path at y=0 and clear central plateau near tower maybe. Or make tower at (-5,-2) r=5.3.
-- Let's place tower at x=-6,z=-2, r=6.3, surface y=0. Good.
-- Path from tower front z=2 to z=11. For x=-6, z=2 r=6.3 y=0. Good.
-- Central plateau y=1 within r<=5. Could still be lush.
-
-Maybe create a path at y=0 and set the terrain to y=0 along path, clearing any raised cells. Good.
-
-Let's define surface heights:
-```
-function surfaceHeight(x,z) {
-  const r = Math.hypot(x,z);
-  if (r > 15) return -1;
-  let h = r < 5 ? 1 : 0;
-  // add some terrace rings
-  h += (r > 8 && r < 11) ? 1? no.
-  // Add noise: some cells +1
-  h += (noise2(x,z) > 0.75) ? 1 : 0;
-  return h;
-}
-```
-But we need lush terraces; maybe use bands:
-- r <= 5: y=1
-- 5 < r <= 8: y=0
-- 8 < r <= 11: y=1 (outer raised rim?)
-- 11 < r <= 15: y=0
-Hmm unusual but terraced.
-Could create 3 terraces:
-- r <= 5: y=2? central hill
-- 5<r<=9: y=1
-- 9<r<=13: y=0
-- 13<r<=15: y=0? Outer rim.
-But tower at r=6.3 would sit y=1. Better tower could sit on central mound y=1, path from front y=0 up a step. That's okay. Door at y=0? If path leads up, door could be at y=1. Tower base at y=1. Then path step from y=0 to y=1. This reads as a raised tower on a hill. But requirement "top around y=0", and door at y=1 is okay. However, tower base at y=1 means the ground under tower is y=1; we need fill tower from y=1 up.
-
-Maybe best: keep island top surface mostly y=0, with a raised central plateau y=1; tower at y=1, path leads from y=0 to y=1. "Cobblestone path leading up to the door" exactly! Nice. Let's do:
-- Tower base at y=1 (on central plateau), door at y=1.
-- Path: starts at z=10 where surface y=0, steps up to y=1 near tower. Build path voxels at y=1 for z=2..5, y=0 for z=6..11, plus step at z=5? We can create a small step. This is a little complex but doable.
-- Or make the entire central plateau y=1 include tower and path, and an outer area y=0. Path from outer y=0 up one step to y=1. Good.
-
-Need ensure tower base occupies x,z around (-5,-2) which is within central plateau radius maybe 6. Good.
-
-Let's map:
-- `r=6.3` at tower center. Central plateau radius 6? Tower base square half=4 means extends to x=-1,z=2 etc. Some corners may be outside central plateau onto y=0, but we can fill tower base to y=0? Let's build tower from y=0 to 15 and fill base, so it sits on terrain. Door at y=0? Hmm.
-
-Maybe avoid overcomplicating: Build island top as y=0 everywhere (grass surface), add "terraces" by having outer lower ring at y=-1? Wait y=0 ground level, and island top can be around y=0. Terraces could be at y=1 and y=-1. But ground level y=0 is okay. We can make grass surface at y=0 for most and some raised y=1, plus some lower y=-1 maybe. But "top around y=0" allows.
-
-Let's choose:
-- Base/grass surface at y=0 everywhere.
-- Central plateau raised to y=1 within r<=6, maybe with tower and tree on it.
-- Outer rim at y=-1? Could be lower.
-- Path from outer y=0 to tower door at y=1 with a step.
-This is manageable.
-- Tower base at y=0 or 1? Tower can be built from y=0, and door at y=0, but if surrounding grass at y=1, door is one below. Not good.
-- Build tower on raised plateau y=1: tower body from y=1? The bottom at y=1 is above ground? Need fill under tower maybe at y=0? Actually if surface y=1 at tower location, tower base at y=1; fill tower y=1..15. Then door at y=1.
-- Path on raised plateau y=1 from tower to some step at r=6; then outer path at y=0 leading away, with a step.
-
-Could also simply build tower base y=0 and door at y=0, and central plateau y=1 but carve a flat area for tower at y=0. Hmm.
-
-Simplest consistent: island top surface y=0 everywhere, no raised surface, but add terraces using lower ring at y=-1 and raised ring at y=1. Grass around y=0. Let's set:
-- r <= 5: y=1 central plateau.
-- 5 < r <= 9: y=0.
-- 9 < r <= 12: y=1? no.
-Maybe use terraces:
-- Central island plateau at y=1 for r <= 7.
-- Outer lower ring y=0 for 7<r<=15.
-Then tower and path on central plateau at y=1; outer path at y=0 with step.
-- The "grass around y=0" still holds (outer at 0, central at 1).
-- "terraced" visible.
-
-We can do this. Tower center at (-5,-2) r≈5.4, within central. Good.
-- Door at y=1.
-- Path: outer path from z=? to step at z=5, then central path at y=1.
-- Tree maybe at x=6,z=-2 r=6.3 inside central.
-- Waterfall at outer edge y=0.
-
-Let's define surface height:
-```
-function surfaceHeight(x,z) {
-  const r = Math.hypot(x,z);
-  let h;
-  if (r <= 7) h = 1;
-  else if (r <= 12) h = 0;
-  else h = 0; // outer rim maybe -1? 
-  // Add noise variation
-  const n = noise2(x,z);
-  if (n > 0.7 && r > 3) h = Math.max(h, 1);
-  if (n < -0.75 && h === 0) h = -1? // maybe terraces
-  return h;
-}
-```
-But if some cells at r<=7 have h=0 due noise, tower base may not be flat. We can force a flat area for tower/path. Use a "carved" height function:
-- For tower footprint, set h=1.
-- For path, set h based on desired step.
-- For other cells, terrace.
-
-Maybe easier: use a radial terrace function with deterministic noise but ensure tower area flat:
-```
-function terrainH(x,z){
-  const r=Math.hypot(x,z);
-  if(r<=7) return 1;
-  if(r<=12) return 0;
-  return 0;
-  // slight variation:
-}
-```
-Then add patches:
-- Some cells outside r>12 maybe y=1? Not necessary.
-- Add small noise for color variation only, not height.
-- To make terraces: create a ring at r<=5 y=2? But that would make tower area? We can keep central y=1 and add a smaller plateau at y=2 at r<=2? Not needed.
-- Maybe use three height bands: central y=2 (r<=4), middle y=1 (r<=7), outer y=0 (r<=12), and some noise. But tower at r=5.4 would be on y=1, okay. The central y=2 could be a hill with a tree? Tower at r=5.4 on middle terrace. Tree at r=2 on central bump y=2.
-- Lush terraces look nice. Let's do:
-  - r <= 4: h=2 (central hill)
-  - r <= 7: h=1
-  - r <= 12: h=0
-  - r <= 15: h=0 (outer rim)
-  - Add noise +1 at some outer cells and +1 central maybe.
-- Tower at (-5,-2) r=5.4 h=1.
-- Path from outer h=0 to tower h=1: step at r≈9? Path can cross h=0 then h=1.
-- Door at y=1.
-- Central hill y=2 can hold tree or rock.
-- Waterfall at outer edge y=0.
-
-Need ensure island fill:
-```
-for x,z:
-  const h = terrainH;
-  if (h < 0) continue; // no
-  // fill from y=h down to bottom
-  const depth = bottomDepth(x,z);
-  for y=h; y>=-depth; y--:
-     set material based on y and h.
-```
-- At r > 15 no fill.
-- Bottom depth function: `d = (1 - r/16) * 20` maybe with noise. At r=15 d=1.25. At r=0 d=18.75. Good. At r=7 d=11. Need irregular. Add noise 2.
-- Fill all y from h down to -d.
-- At y=h, grass color (green variation).
-- y between h-3 and h: dirt/soil.
-- y below: stone/rock; maybe deeper stone with color variation.
-- At bottom layer maybe dark rock.
-- Need ensure top edge has thin soil.
-
-But if we fill a complete solid cylinder from y=h to -d for each r<=15, the underside shape is determined by bottom depth. At r near 15, d~1, so thin edge. Good taper. However, there may be a sharp vertical top surface at r=15. The underside at y=0 may have radius larger than bottom at y=-1, so overhang? We fill y=0 for r<=15, y=-1 for d>=1 => r<=15 - maybe radius at y=-1 similar. Fine.
-- The top surface is at y=0/1/2, so underside below. Good.
-
-Need "irregular, tapering rocky underside descending below y=0 (into negative y down to roughly -20)". Our depth at center ~18-20. Good.
-
-Need trailing roots and hanging green vines:
-- Roots: thin columns hanging from underside at various x,z, extending to more negative y (e.g., -22). Color brown/dark. But if we fill island underside down to -19, roots can extend below to -24. Need bounds y>=-32, okay.
-- Vines: green columns or strands trailing from edges, maybe from y=0 down to -8, at outer radius.
-- Use `v.line` or manual.
-- Could generate roots at positions around underside: e.g., 8 roots on underside at r=8..12, starting at their bottom surface and extending down. But if roots start at underside and go below, need connect. We can place a root voxel at the bottom of island at a cell then below.
-- Hanging vines from top edge: choose cells at outer edge r≈14, y=0, place greens below for several levels, perhaps with a curve.
-- Also trailing vines from underside maybe.
-- Use color `#3a7d2f` etc.
-
-Waterfall details:
-- Choose location on outer edge e.g. `(x=10,z=12)`? Need within island r=15.6; maybe x=10,z=11 r=14.9. At y=0. Let's choose x=8,z=11 (r=13.6) within outer grass. Stream at x=8,z=13 and waterfall at z=15? Could make waterfall at outermost point.
-- We need a pool/spring on top. We'll create a pond around (8,10) with water at surface y=0, maybe a small basin.
-- Since the surface is y=0 in outer ring, easiest: replace grass voxels in pool area with glass water at y=0, and maybe add depth below by clearing soil? A pool is just one voxel deep maybe. But "spring pooling" can be a glass box at top.
-- Add a small channel to the edge: x=8,z from 12..? At y=0. Then waterfall at z=15 or 16.
-- Need water to spill over cliff edge. If outer edge r=15, at x=8 z=15 is slightly outside (r=17), so cliff edge is at z~13 for x=8. Hmm, need pick waterfall location where the edge is roughly vertical. We can choose a point on the outer boundary and build water column there. For x=8, outer boundary z≈sqrt(15^2-8^2)=12.6. So edge around z=13. Build waterfall at z=13, x=8, y=0 down to -8. Stream from pool at x=8,z=10 to z=13.
-- But island underside at y=0 fills to r=15; at r=13, y=-1 may fill too (depth ~5). Waterfall at z=13 outside the top? At x=8, y=-1, r at z=13: sqrt(64+169)=15.3 >15, so outside bottom. Wait y=0 at z=13 has r=15.3, so no top voxel. Need adjust: pick x=6, edge z≈sqrt(225-36)=13.75. So waterfall at x=6,z=14 maybe r=14.8; at z=14 y=0 r=14.8 within. Stream from z=10 to z=14.
-- Let's choose x=6,z=14 waterfall. Pool at x=5,z=9. Stream at x=6,z=10..14.
-- But if outer edge at y=0 and bottom depth at r=13.75 ~? d=(1-13.75/16)*20=2.7, so island underside extends to y=-3 at r≈13.75. Waterfall at z=14 hangs just outside the cliff? At y=-1, r=14.3 >15? no r=14.3, less than 15? Wait at y=0, r=sqrt(36+196)=15.23 >15, so no top. At z=13, r=14.31 <15, top. So cliff edge at z≈13.7. Waterfall should start at z=13 maybe, not 14. We can put water at z=13 and z=14? At z=13 top exists (r=14.31); at z=14 top nonexistent (r=15.23). If we clear the top at z=13? Hmm.
-- Let's pick a waterfall location at x=0,z=15 edge. Then r=15 exactly. Top exists at z=15 if radius function allows. We can set outer radius r <=15. Build stream from z=10 to 15 x=0. Pool around (0,9). Waterfall at z=15. At y=0, top exists at x=0,z=15. Good.
-- But center of front of island is directly in front of tower? Tower at x=-5,z=-2 and path at x=-5,z=... The waterfall at x=0 is to the right of path, okay.
-- Pool at x=1,z=9, channel x=0,z=10..15. Waterfall at x=0,z=15 down to y=-8. Add foam at (x=-1..1,z=15,y=0..1) and base.
-- Need the top edge at z=15 might be at y=0. Our island fill radius at x=0,z=15 is r=15, and depth at r=15 is small. We'll fill y=0. Good.
-- For waterfall to look like it spills over, add a white foam row at y=0 and y=1? y=1 would be above top, but foam can overhang. Set foam at x=-1..1,y=0,z=15. Add blue glass at x=0,y=0..-7,z=15. Add some glass behind at x=1,z=14? Maybe.
-- Pool: glass water at x=-1..2,z=8..11,y=0? Need ensure grass at y=0 replaced. This is a one-voxel-thick pool. Could make water glass at y=0 and y=-1? But soil below. Maybe pool with water at y=0 and clear below to a basin? Not necessary.
-- Add stream at x=0,z=10..14,y=0 glass.
-- But if we replace grass, path? Ensure no overlap with tower/path.
-- Add foam at lip and maybe water droplets.
-
-Need "cascading glass blue waterfall" maybe more volumetric: water column 2 voxels thick, plus glass splashes. Add some blue glass voxels at x=-1..1,y=-1..-6,z=15. Use glass material. White foam at y=0 and -1 maybe white matte.
-
-Potential issue: setting water voxels on top face at y=0 means from top view it's blue. Good.
-
-Need foliage:
-- Tree: at x=1,z=-2? On central hill y=2 maybe. Trunk from y=surface to y=7, canopy spheres. Color brown, foliage green. Add roots? Use v.sphere.
-- Shrubs: small spheres at various locations, maybe 5-8 around island edges.
-- Rocks: dark gray spheres/boxes around, at edges and underside.
-- Grass tufts/small flowers: colored voxels on top.
-- Maybe a small bridge/path fence? Not required.
-
-Need "full 3D from every side". Add foliage on back and sides.
-
-Need tower details:
-- Square tapering tower from y=0 to 15, but if central plateau h=1 and tower base maybe y=1. Let's set tower base y=1? Hmm. Let's decide.
-
-Terrain heights:
-- central terraces:
-  - r<=4: y=2
-  - 4<r<=7: y=1
-  - 7<r<=12: y=0
-  - r<=15: y=0 (outer)
-- For tower at center (-5,-2) r≈5.4, h=1. Build tower y=1..15, base on grass at y=1. The lower layer y=0 inside tower base maybe fill soil? Our terrain fill already covers.
-- Door at y=1 and y=2 maybe, so above grass surface. Path central at y=1 to tower.
-- But if tower sits on h=1, surrounding grass at y=1. Door at y=1. Good.
-- Tower base square half width 4, so corners at x=-9,z=-6 etc; some of those at r=sqrt(81+36)=10.8 -> grass y=0. If tower base is y=1, corners overhang? Need build tower from y=0 to include base? Or make tower footprint smaller. Could make halfBase 3 so corners r=sqrt(6+? maybe 8.3) still >7? center (-5,-2), base half3 => corners (-8,-5) r=9.4, grass y=0. Hmm. Tower footprint extends into lower terrain. We can fill tower starting y=0 to ground, and door at y=1? Or flatten terrain under tower: for tower footprint, set surface h=1. Could force surface heights within tower bounds to 1.
-- Simpler: Build the entire tower from y=0 to y=15; at base y=0..1, fill stone, so it sits on whatever terrain. Then door at y=0 or 1. The grass around tower at y=1 may surround door. Door at y=1 could be above grass? Actually if tower base y=0 and terrain y=1, tower wall at y=1 would be inside tower; door opening at y=1 visible. Good. The tower base extends from y=0 up; at y=0 maybe grass around at y=1? Hmm. The tower would be embedded.
-- Better to flatten terrain around tower: for x in tower footprint, z in tower footprint plus some, set surface h=1. Then build tower from y=1. This creates a raised platform maybe. We can also fill that area under tower to y=1. Our terrain generation can check a `flattenedHeight` override:
-```
-let h = terrainHeight(x,z);
-if (insideTowerFootprint or path) h = 1;
-```
-Then the tower base sits on y=1. Good.
-- But path should flatten too. We'll define `isStructureArea(x,z)` returns true for tower footprint and path. Set h=1 for path and tower. However, if path goes from outer y=0 to tower y=1, we want a step. We'll define path heights explicitly:
-  - For x=-7..-3 (near tower) and z=1..8: h=1.
-  - For z=9..13: h=0.
-  - Step at z=8.
-This is getting detailed but manageable.
-
-Alternative: Use one flat central plateau y=1 for r<=8, tower and path, outer y=0. That's enough terraces. Add smaller central hill y=2 for tree. So:
-- r<=7: y=1 (flat central plateau)
-- r<=4: maybe y=2 central bump? If tree there.
-- r>7: y=0.
-- Tower at r=5.4 in flat y=1. Good.
-- Path from z=8? At x=-5, r=8 at z=5? Wait center (-5,-2); z=6 gives r=10.4 outer y=0. For path from tower front (z=1) to outer z=10, it crosses r=7 at z≈4.4. So path from z=4 to tower at y=1; outer z=5..11 at y=0.
-- Build path voxels at surface h (1 near tower, 0 outer). Add step at boundary. Good.
-- Tower base y=1.
-
-This is clean. Let's go with:
-- Surface height:
-  - r<=4: 2 (central hill)
-  - r<=7: 1 (plateau)
-  - r<=12: 0 (outer lower)
-  - r<=15: 0
-  - Add noise: maybe at r>8 some cells +1 to create bumps, but ensure tower/path override.
-- For tower footprint and path, override h=1 for path and tower. But central hill r<=4 y=2 could be separate.
-- Need tree at central hill maybe x=0,z=2? r=2.2 y=2. Good.
-
-Let's place tower center at (-5,-2). Its footprint square half 3: corners (-8,-5) r=9.4, so outside plateau. Need override those cells to h=1 to flatten. We can just force `surfaceH=1` within a circular or square area around tower perhaps radius 5? If override circle r<=6 from tower center? Hmm.
-
-Maybe make tower footprint smaller (half 2.5) so it fits within plateau r<=7 from island center? Tower center r=5.4, base corners radius up to ~7.8. Some outside. We can flatten by filling tower y=0..15 and not worry; it's a tower on ground. The bottom corners may sink into outer terrain, but we can add a stone base.
-
-Maybe define terrain flat y=1 everywhere inside r<=8 (plateau), and tower center at r=5.4, base half3 corners at r≈9.4, slightly outside. Let's instead put tower center closer to island center: (-4,-1) r=4.1, base half3 corners at (-7,-4) r=8.1 >8. Still.
-- Could make tower base half=2.5, center (-5,-2) r=5.4, corner (-7.5,-4.5) r=8.8. Still.
-- We can simply flatten all cells within radius 10 of island center to y=1, and outer r 10-15 to y=0. Then tower fits. Terraces: central hill r<=4 y=2, plateau r<=10 y=1, outer ring r>10 y=0. That's nice.
-- Tower at (-5,-2) base corners max r≈9.4, within plateau. Good.
-- Path outer starts at z=11 maybe r=10.8 outer y=0.
-- Tree at (2,2) r=2.8 central hill y=2.
-- Shrubs on plateau and outer ring.
-- Waterfall at x=0,z=15 outer y=0.
-
-Let's use:
-```
-function terrainH(x,z) {
-  const r = Math.hypot(x,z);
-  let h = r <= 4 ? 2 : r <= 10 ? 1 : 0;
-  // add noise variation for organic texture
-  const n = noise2(x,z);
-  if (r > 10) h += (n > 0.55 ? 1 : 0); // outer bumps y=1
-  else if (r > 4) h += (n > 0.8 ? 1 : 0); // occasional bump y=2
-  return h;
-}
-```
-Need ensure tower/path override:
-- `isTowerFootprint(x,z)` returns true inside tower base square expanded slightly.
-- `isPath(x,z)` path region.
-- For these, set h=1 maybe? But tower base could use h=1. For central hill within tower footprint? none.
-- Path region set h=1 if within plateau, 0 if outer. Hmm.
-
-Let's define explicit terrain heights:
-- r<=4: 2
-- r<=10: 1
-- r<=15: 0
-- noise adds +1 for outer r>10; maybe +1 inner.
-- For tower footprint `towerX` range, `towerZ` range: h=1.
-- For path:
-  - Path center x=-5.
-  - z from -1? tower front z ~1? Let's compute tower front z. Tower center tz=-2, half width at base 3.5, front z=1.5. Door at z=1.5. Path from z=2 to z=11.
-  - For path cells x=-6..-4? Actually path width 3, from tower front z=2 to z=11.
-  - At z=2..6, surface h=1 (since r~7.2-7.8? Let's check x=-5,z=2 r=5.3; z=6 r=7.6; z=7 r=8.6; z=8 r=9.4; z=9 r=10.4 outer y=0). So path naturally transitions at z≈8. Great. For z=2..7 h=1; z=8..11 h=0. Add step at z=7/8.
-  - We can just leave terrain; path voxels are set at h. The path will look like a walkway on top.
-
-- For tower footprint, set h=1 and fill interior. Tower body built from y=1 to 15. But tower base y=1 means at corners within footprint, ground at y=1. Good. The area under tower y=0 is interior stone. Fine.
-- To make tower base solid and sit on ground, build body from y=1. At y=0, terrain fill inside tower footprint still present (because we fill from h=1 down to bottom). The tower starts at y=1; grass at y=1 is present around tower and at base edges. Fine. At y=1, tower stone replaces grass. Good.
-
-- But if tower base half-width 3.5 and front face z≈1.5, the path starts at z=2. Good.
-
-Need ensure tower footprint area at x=-5,z=... within island and top fill.
-
-Could just set `h=1` for all cells with r<=10 and noise. For tower footprint maybe h=1 already. Good. No need explicit override except ensure no noise bumps in tower area and path. We'll handle.
-
-Need "cobbled stone path leading up to door." Build path on top surface:
-- For x=tx-1..tx+1, z from 2 to 11:
-  - Determine surface height `hy=surfaceHeight(x,z)`.
-  - Set path voxel at y=hy with cobblestone color (gray-brown). Maybe replace grass.
-  - Add some stone variation.
-- If path crosses step from y=1 to y=0, visually it's a descending step; from door (y=1) to outer (y=0), path leads down. "leading up to door" from front camera path goes up to door. Good.
-- Add a small step at the boundary: perhaps at z=8, y=0 path; z=7,y=1. The path has a step due to terrain. Fine.
-
-- Cobblestone texture: use random gray/tan colors, maybe set each voxel color varied. Could use `Math.random()`.
-
-- Door at tower front face: tower front face z = tz + hw(y), flat. At y=1..3, hw~3.4. `doorX = tx-1..tx+1`, `doorY=1..3`. Need clear stone there or set emissive. We'll place dark wood frame around, emissive inside.
-- Since tower body is solid, we can set door emissive voxels on the surface at `z = tz + hw(y)` for x and y. But if surface varies with y; choose front face z maybe 1.5 at y=1..3. We can compute and set.
-- Could clear a rectangular recess:
-  - For y=1..3, x=tx-1..tx+1, z from `frontZ` to `frontZ+2`, clear. But front face z changes per y, and at x outside center not exactly. If we clear x=tx-1..tx+1 at z=frontZ..frontZ+2, we may remove some stone in front but leave interior. Then fill emissive at z=frontZ+1. This gives a recess.
-  - Simpler: set emissive boxes on surface. The front face is flat for square tower. We can set a rectangular emissive face at z = tz + hw(y). Need ensure voxel coordinates are integers. Half-width can be fractional; front face is a plane. We can choose tower shape with integer half-widths.
-- Let's use integer taper: `hw(y) = Math.round(3.5 - 0.1*y)` maybe. At y=1 hw=3.5 round 4? Hmm.
-- Better define tower body for each y with half-width `hw = Math.ceil(3.5 - 0.12*y)`. Then front face z = tz + hw. At y=1 hw=4? Maybe base 4, top 2.
-- Use `hw = Math.max(1, Math.round(3.8 - 0.12*y))`. At y=1 -> 4? 3.68 round 4; y=15 -> 2.02 round 2.
-- Build fill x from tx-hw to tx+hw, z from tz-hw to tz+hw. This is a square tower with 7x7 base, 5x5 top. Good.
-- Front face z = tz+hw.
-
-- Door at y=1..3, front face z = tz+hw(y) maybe ~1. But tower base at y=0? We build from y=1, hw at y=1=4, front z=2. Good.
-- Door frame: stone/dark wood around. Set voxels on surface:
-  - Door shape: x=tx-1..tx+1, y=1..3; z=frontZ(y). Use emissive.
-  - Arch top: x=tx at y=4, maybe x=tx-1..tx+1 y=4? Use a simple rectangle.
-  - Frame: wood voxels around door: x=tx-2 and tx+2 at y=1..4, y=4 x=tx-1..tx+1? Could use dark wood.
-- Because front face z changes with y, set each voxel at its front z. Good.
-- Arched windows: on other faces (left/right/back). For each side, choose y=5..7, x=tx. Compute face z = tz +/- hw(y). Set emissive voxels at center and around for arch shape at each y.
-  - For a circular/rounded arch window: at y=5, maybe 1 voxel; y=6, 2; y=7, 2; y=8,1? We can create a nice arched window with emissive shape.
-  - Or use `v.sphere` cut? But we can manually set.
-- Add windows on front maybe? Door enough.
-- Need "arched windows" plural. Add two side windows and one back.
-- Warm emissive color `#ffb347` or `#ffaa33`.
-
-- Conical shingled roof:
-  - Start y=roofBaseY = towerTop+1 (maybe 16). Base half-width = 5 (overhang).
-  - Build layers y=16..22, halfwidth decreasing from 5 to 0.
-  - For each y, fill square/octagon. To look conical, use `v.box` or loops: `hw = Math.max(0, Math.round(5 - (y-16)*0.7))`. At y=16 hw=5; y=22 hw=0.
-  - Use shingled colors alternating dark brown, red-brown. Add overhang at y=16.
-  - For each y, fill square or circle. A square pyramid looks not conical; use a circle maybe `hypot(dx,dz) <= hw` for round cone. But a round cone over square tower might look odd but rustic. Could use octagon: fill points with `Math.abs(dx)+Math.abs(dz) <= hw`? That's a diamond. Better square pyramid with shingles. "conical shingled roof" can be a square roof.
-  - Maybe use `v.cylinder` for stacked circular roof: radius at y=16 4.5, y=17 3.8, ... But tower is square; a conical roof over square can still look okay if overhangs. Could use `v.cylinder` with radii. But `v.cylinder` creates vertical column with radius at each y? It creates cylinder with constant radius over height, not cone. We can stack short cylinders of decreasing radius. Or fill circles with loops.
-  - Use loops for an octagonal/circular cone:
-    ```
-    for y in 16..22:
-      r = 4.5 * (1 - (y-16)/7) + 0.01;
-      for x,z near:
-        if (dx*dx+dz*dz <= r*r) v.set
-    ```
-    This gives a circular cone. Over a square tower with half-width 4, roof base radius 4.8 nicely covers.
-  - Shingle texture: alternate color by y and random. Use colors `#5b3a29`, `#6b4a35`, maybe `#7a5540`.
-  - Add roof ridge/apex with a small dark spire or finial? Could add a little wooden pole at top. Not required but nice.
-- Need wood framing on tower:
-  - Vertical timber posts at corners: x=tx±hw(y), z=tz±hw(y) for each y. Use dark brown.
-  - Horizontal beams at y=5,9,13 around tower: maybe set at outer face with dark wood.
-  - Add beams/braces.
-- Could also add wooden planks on tower with color variation.
-
-Need "stone-and-timber": We'll use stone body with timber beams and frame, maybe a timber frame visible on all sides. Use dark wood color `#4a2f1d`.
-
-Need "rotating hub projecting from the front face with four angled lattice sails framed in dark wood and pale canvas cloth."
-- Hub at tower top front. Tower top at y=15, front face z = tz + hw(15). If hw=2, front z=0 (tz=-2+2=0).
-- Hub center at (tx, 14?) maybe y=14, z=front face+1. To project from front face, build hub from z=frontZ to frontZ+2.
-- Need a horizontal shaft projecting from tower face to hub. Use a wooden cylinder? API no horizontal cylinder, but boxes/lines. We can use `v.box(tx-1, 13, frontZ, tx+1, 15, frontZ+2, darkwood)`. This is a hub housing.
-- Add a circular hub cap: `v.sphere(tx, 14, frontZ+2, 1.5, darkwood)` or `v.set` sphere radius 1.5. But sphere with float radius? v.sphere accepts radius maybe integer? Use 1 or 2.
-- Sails centered at `(tx, 14, frontZ+2.5)` in x-y plane.
-- Need four sails around hub. To make angled, use angles 45°,135°,225°,315°.
-- We'll generate sails with local u/v coordinates. Let's define `sailZ = frontZ + 3`, thickness maybe 2 (z=sailZ and sailZ+1).
-- Sail shape:
-  - For each angle θ:
-    - cosθ, sinθ.
-    - For u in 1.5..8.5 (radial length), v in -1.2..1.2:
-      - x = round(tx + cosθ*u - sinθ*v)
-      - y = round(14 + sinθ*u + cosθ*v)
-      - z = sailZ or sailZ+1
-      - set canvas pale `#f2e8d2` or dark wood for frame.
-    - Need create lattice: frame edges and cross slats. We can use a pattern: set canvas for all, but only certain u/v to make gaps. For lattice, perhaps draw a grid:
-      - set canvas if `v` not near frame? Hmm.
-      - Lattice sails often have wooden frame and battens with canvas between, not open grid. "lattice sails" implies open lattice. We can make open grid by setting canvas only at certain v values and wood at crossbars.
-      - Let's design:
-        - Outer frame: u near max (7.5..8.5) or v near ±1.2, or u near min (1.5..2.5) => wood.
-        - Spars: u at 2.5, 4.5, 6.5, 8.5 => wood.
-        - Pales: v at -1.2,-0.4,0.4,1.2 => wood.
-        - Canvas between: set pale at other u/v positions. But if we set all non-frame as canvas, there are gaps only where we don't set. We can set canvas for cells where both u and v are not near wood lines. That makes an open lattice of squares. But then the canvas may disappear in gaps. Maybe okay.
-      - Alternatively set canvas as full panel and wood lattice overlay; no gaps. "lattice sails" could just mean lattice framing with canvas behind. We can make the canvas panel and a lattice of wood over it. The canvas fills the whole rectangle. That's easier and more visible. But "lattice" suggests open grid. We can create a grid of wood spars/pales over canvas, making lattice pattern. The canvas behind in gaps. Actually fill canvas entire; overlay wood lines. This still reads lattice.
-      - Better: fill canvas panel at z=sailZ+1, overlay wood lattice at z=sailZ and sailZ+1. That gives depth.
-  - Let's do:
-    - For each blade, for u=1.0 to 8.0, v=-1.2 to 1.2:
-      - x,y rounded.
-      - Canvas: set at z=sailZ+1 if not frame. Use pale.
-      - Wood frame: set at z=sailZ+1 (and maybe sailZ) for edges and cross slats. Dark wood.
-      - To create lattice, we can leave gaps between spars if we only set canvas along a central band. Hmm.
-    - Simplify: set canvas for all interior, wood overlay at edges and every other v/u? The result is a panel with visible lattice lines. Accept.
-  - Need "angled lattice sails framed in dark wood and pale canvas cloth." Could create an actual lattice:
-    - For each blade, set dark wood voxels along the perimeter and along 3 internal spars.
-    - Set pale canvas voxels only in a band near center? But then canvas is partial. The sail reads as dark lattice with pale patches.
-    - Maybe make canvas as rectangular panels between lattice bars, with gaps. That could be nice.
-Let's think more carefully to produce a good voxel representation.
-
-We can orient each sail in x-y plane with a rectangular blade. We can compute for each integer cell `(x,y)` whether it's inside the blade in local coordinates by dot products. For each integer x,y in bounding box (x from tx-9..tx+9, y from 5..23), compute local `(u,v)` using rotation. Then decide:
-- Blade bounding box: u in [1.5,8], v in [-1.5,1.5].
-- Wood lattice lines: if u near 2, 4, 6, 8 OR v near -1.5, -0.5, 0.5, 1.5 => set wood.
-- Canvas: if u in [2,8], v in [-1.5,1.5] and not on wood => set pale.
-This creates pale canvas with dark lattice grid (1-voxel thick bars) over it. But we set canvas for all interior, with wood lines replacing some. Good.
-- To make lattice holes, don't set canvas where both u/v are between bars? Wait wood lines at v=-1.5,-0.5,0.5,1.5 and u=2,4,6,8: interior canvas fills all spaces between bars. That's not "lattice" but canvas behind a lattice. The phrase "lattice sails framed in dark wood and pale canvas cloth" could mean the sail is made of lattice frame + canvas. Fine.
-- Alternatively only canvas in center rectangles, with gaps between bars. But from far away, a panel with lattice pattern is more appealing. Let's make canvas full.
-- Frame: perimeter wood at u=1.5 and u=8, v=-1.5 and 1.5; internal spars at u=3.5,5.5,7.5? and pales at v=-0.5,0.5. This yields lattice-like pattern.
-- Use thickness 2 in z? If we set canvas at z=sailZ+1 and wood at z=sailZ and +1, sails look thick. Maybe set all at z=sailZ and z=sailZ+1 for solid panel. That's 2 voxels thick. Side view sees a 2-voxel thick sail. Good.
-- But if we set canvas at both z layers, it's thick. Fine.
-- Need ensure sails don't intersect hub or tower. Hub z front face+? Let's calculate:
-  - Tower front face at y=14: hw = max(1, round(3.8 - 0.12*14)) = max(1, round(2.12))=2. front z = -2+2=0.
-  - Hub box from z=0 to z=3 maybe. Sails at z=3..4. Center y=14.
-  - Upward sail could go to y≈20, x≈tx; z=3..4. Roof at z? Roof radius at y=16..22 around tower center (-5,-2). At y=16 roof radius ~4.6, so front z = -2+4.6=2.6. Sails at z=3..4 may intersect roof edge at y=16..22. Need avoid.
-  - Place sails further forward: hub extends to z=4, sails at z=4..5. Roof front at y=16 z≈2.6, so sails clear by >1. Good.
-  - Upward sail at y≈20, z=4..5, no collision.
-  - The hub housing z=0..4 might intersect roof at y=16? Hub y=13..15, roof starts 16, no. Good.
-- Need hub project from front face to z=4. Hub box maybe x=tx-1..tx+1,y=13..15,z=0..3. Sails at z=4..5.
-- But requirement "hub projecting from the front face" yes.
-- Maybe add a small axle rod from tower face to hub? The hub box itself does.
-- The four sails at angles 45,135,225,315 around hub center. The blade u starts at 1.0 (near hub). Need hub covers u=0..1? Hub box radius ~1.5. We can draw hub as a short cylinder of radius 1.5 at z=4? But only vertical cylinder can't have horizontal axis, but we can use box or sphere. `v.sphere(tx,14,3.5,1.5,darkwood)` gives a bulge. Sails start near it.
-- Could create hub as sphere at front z=4, radius 1.5. But sphere may extend into sails, okay.
-- Add a wooden cross at hub center? fine.
-
-- Sails need to be "rotating" conceptually. Four angled sails arranged radially looks rotating.
-
-Potential improvement: Add a tail or counterweight? Not required.
-
-Need "windmill tower ... conical shingled roof, warm emissive doorway and arched windows, cobblestone path leading up to the door." All done.
-
-Need "Waterfall: a spring pooling on the island top and spilling over the cliff edge as a cascading "glass" blue waterfall with white foam at the lip." Need make pool more obvious. Let's add a circular pond near front-right, with water glass at surface. But if surface y=0, the water would be at y=0. To make it look like a pool, maybe add a rim of rocks around pond, and water glass.
-- Pond at x=3..7,z=7..11 maybe. Surface at z=7? r for x=5,z=9 is 10.3, outer y=0. Good.
-- We'll clear top grass within pond and set glass at y=0 and maybe y=-1. Since below is soil, setting y=-1 may overwrite soil. That's okay for a basin but if we clear only top and water y=0, it looks shallow. Add a rim of rocks around pond.
-- Add stream from pond to cliff at x=0,z=15.
-- Actually pond at x=5,z=9 and stream to x=0,z=14. Need connect.
-- Could build a channel:
-  - Pool: for x=2..6,z=6..10: set glass at y=0 (replace grass), set water at y=-1 maybe clear soil? If we set glass at y=-1, it will overwrite soil, but that's okay. But if we don't clear, water sits on top.
-  - Add rocks around pool: at perimeter set stone.
-  - Stream: for x=0..2? Let's choose a channel from pond (x=4,z=10) to waterfall (x=0,z=15):
-    - For x=0..4, z=10..15, set glass at y=0. But this covers grass. The channel is 3-5 wide. Good.
-    - At x=0,z=15, waterfall column.
-- But the channel might cross the cobblestone path? Path is at x=-5, no conflict.
-- At z=15, r=15 for x=0. The outer edge top may be at y=0. Good.
-- Ensure pool rim doesn't block channel.
-
-- Waterfall: at x=0,z=15:
-  - Water column: x=-1..1, y=-7..0, z=15. Set glass blue.
-  - Maybe add a slight cascade with branching: at y=-3..-6, x=-1..2 at z=15.
-  - Foam at lip: x=-1..1,y=0,z=15 set white; y=-1 maybe white.
-  - Add foam splash at base: y=-7..-6 maybe white; maybe water mist.
-  - Add a pool at base? It falls out of island into sky; maybe no.
-- Need "white foam at the lip": yes white voxels at y=0 and maybe y=1 at lip.
-- Add bubbles around lip: random white voxels near x=-1..1,y=0..1,z=14..16.
-
-- Could use `v.box` and `v.set` with material.
-- For glass material, `v.set(x,y,z,color,"glass")`.
-
-Need "trailing roots and hanging green vines."
-- Roots:
-  - At bottom of island and along underside. Choose ~10 positions in a circle around underside, with x,z at r≈10..13. For each, find deepest y at that column (bottom). Then extend roots downward from that y to y-4..-8.
-  - Use dark brown `#3b2a1a` or root color `#4a3524`.
-  - Add slight diagonal wandering via random offsets.
-  - Could use v.line from bottom point to deeper point.
-- Vines:
-  - From grass edge at r≈13-15, extend down green strands. Choose 12 around circle, y=0 down to -6..-12, with slight x/z offsets.
-  - Use green `#4a8c38`.
-  - Could also have vines trailing from roots.
-- Need "trailing roots and hanging green vines" maybe roots brown, vines green.
-- Ensure vines are visible from front/back/side. Place around all angles.
-
-Need "irregular, tapering rocky underside descending below y=0 (into negative y down to roughly -20)." Our generation fills from y=h down to -d; we must verify center reaches about -20 and no holes. At r=0, d = 20*(1 - 0/16) =20. Good. At r=5, d ~14; at r=10, d~7.5; at r=15, d~1.25. So underside tapers. Add irregular with noise.
-- Use a depth function:
-```
-function islandDepth(x,z){
- const r=Math.hypot(x,z);
- if (r>15) return 0;
- const n = noise2(x,z);
- return Math.max(1, Math.round((1 - r/16) * 20 + n*2));
-}
-```
-At r=0 ~20; good.
-- Fill for y=h down to -d. The island top may be at y=2 central, bottom -20, so height 22. Voxel count: central area fill. Let's estimate:
-  - r<=15 area ~707. Average depth maybe 10; fill ~7k. Fine.
-- Need maybe fill only if `inside` and top h>=y. For y from -d to h. For cells at r=15 depth maybe 1 or 2. Good.
-
-- Add noise to bottom to make irregular. Use noise2.
-- Might create isolated cells? no.
-
-- For rocky underside, color stones with variation; deeper darker. Use `#6b6257`, `#5d554a`, maybe `#7a7064`. Add some brown roots inside.
-
-- Add some surface rocks and stone outcrops on top, plus hanging vines.
-
-Need "complete diorama from every angle." Add details around all sides.
-
-Potential issue: using `Math.random()` can produce voxel colors varying; fine. Could use it for subtle variation. Since deterministic seeded. We can use Math.random for texture.
-
-Need ensure no method calls with invalid arguments or NaN. Use integer coordinates when v.set/box. v.sphere radius can be float? It may accept. We'll use integer radius maybe 1/2/3.
-
-Need code not too long but comprehensive.
-
-Let's map out the actual code structure:
-
-```
+```js
 function build(v) {
-  const TAU = Math.PI * 2;
-  const rand = () => Math.random();
-  const noise = (x,z) => {
-    return Math.sin(x*0.37 + z*0.71)*0.55 + Math.cos(x*0.19 - z*0.53)*0.45;
+  const P = {
+    grass: "#4fa83e",
+    grassDark: "#3a8a2f",
+    grassLight: "#63b84c",
+    dirt: "#7d5a38",
+    rock: "#807566",
+    rockDark: "#665c4f",
+    rockLight: "#918779",
+    stone: "#a99f8d",
+    stoneDark: "#8b8272",
+    stoneLight: "#b8b0a1",
+    wood: "#5d3c25",
+    darkWood: "#3d2718",
+    canvas: "#efe7d3",
+    canvasDark: "#e4dbc7",
+    roof: "#8a4b34",
+    roofDark: "#6f3a27",
+    glass: "#55b7e6",
+    glassDark: "#3f9dc9",
+    foam: "#ffffff",
+    emit: "#ffd28a",
+    path: "#a59d8d",
+    pathDark: "#8a8375",
+    pathLight: "#b8b1a3",
+    vine: "#3f8f31",
+    vineLight: "#5aa746",
+    root: "#6b523a",
+    metal: "#c8c8c8",
   };
-  const clamp = (n,a,b)=>Math.min(b,Math.max(a,n));
-  const i = Math.round;
 
-  // helper to set with material optional
-  function set(x,y,z,c,m){ if (Number.isFinite(x)... ) v.set(i(x),i(y),i(z),c,m); }
-```
-But v.set expects integer coordinates. Ensure rounding.
-- We can't call v.set with negative? bounds fine.
-- Avoid repeated out-of-bounds. Check y [-32,128], x,z [-64,64].
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
-Terrain generation:
-```
-const R = 15;
-function surfaceH(x,z) {
-  const r=Math.hypot(x,z);
-  if (r>R) return -1;
-  let h;
-  if (r<=4) h=2;
-  else if (r<=10) h=1;
-  else h=0;
-  // noise bumps but don't make central tower area
-  const n=noise(x,z);
-  if (r<=4) h += n>0.75?1:0;
-  else if(r<=10) h += n>0.85?1:0;
-  else h += n>0.7?1:0;
-  // flatten tower/path? maybe not here.
-  return clamp(h,0,3);
-}
-```
-Then override for tower footprint:
-- Tower center tx=-5,tz=-2, base half 4 (at y=1). We could flatten terrain within r<=? Let's create a `flatten` function for tower area:
-```
-function towerArea(x,z){
-  const dx=Math.abs(x-tx), dz=Math.abs(z-tz);
-  return dx<=5 && dz<=5; // too large
-}
-```
-Maybe use the tower footprint expanded by 1:
-- Tower base at y=1: hw at y=1 likely 4? Let's define tower `hw(y)` later. At y=1, hw=4. So base x in tx-4..tx+4, z in tz-4..tz+4. This extends r up to ~9.2. Surface h=1 inside r<=10. Some corners at r>10 would need flatten to 1. We can override `h=1` inside this square. Good.
-- Path area: x=tx-1..tx+1, z=0..12. Set path height maybe from terrain.
-- For tower square area, override h=1 to ensure flat base. For all other cells, surfaceH.
-- This creates a flattened square plateau around tower perhaps 9x9; that's okay, maybe looks like a foundation.
-- Could also flatten path cells to h=0/1 as above.
-
-But building the tower body from y=1; its base sits on grass/stone. We'll need ensure grass at y=1 around tower where h=1. Fine.
-
-- Fill terrain:
-```
-for (let x=-18;x<=18;x++) for(let z=-18;z<=18;z++){
-  const r=Math.hypot(x,z); if(r>R) continue;
-  let h = surfaceH(x,z);
-  if (towerBaseArea(x,z)) h = 1;
-  // maybe path later replaces surface
-  const d = islandDepth(x,z);
-  for (let y=h;y>=-d;y--){
-    let color, mat="matte";
-    if (y===h) {
-       color = grassColor(x,z);
-    } else if (y>=h-2) {
-       color = soilColor(x,z);
-    } else if (y < -12) {
-       color = deepRockColor(x,z);
-    } else {
-       color = rockColor(x,z);
-    }
-    v.set(x,y,z,color,mat);
-  }
-}
-```
-- But if h=1 and d=1 at outer edge, y from 1 down to -1 fills 3 voxels. Good.
-- For central r=0 h=2,d~20, fill y=2..-20. Good.
-- If tower base area h=1, fill from 1 down.
-- Grass color varying green.
-- Soil color.
-- Rock color maybe gray/brown with variation.
-- To make underside rocky, perhaps use more contrast and random. Add some dark specks.
-- Could add stone chunks on top? later.
-
-Need maybe fill interior only, but if a cell has h=0 and d=1, y=0..-1, okay.
-- Potential floating overhang: at r=15, h=0,d maybe 1; fill y=0,-1. Good.
-
-Need top edge irregular: Add noise to outer boundary radius maybe use `effectiveR = r - noise*0.6` in surfaceH. Our radius cutoff r<=15 exact circular; use a slightly irregular edge:
-```
-const edgeNoise = noise(x*0.5,z*0.5)*0.8;
-if (r > R + edgeNoise) continue;
-```
-Need ensure island shape irregular. We can modify:
-- For each x,z, compute `r = hypot`; if r>16 continue; effectiveR = 15 + noise*0.8. Fill if r<=effectiveR? But then the surface height at edge? Use a boolean `inside = r <= 15 + edgeN`; topY h. Good.
-- But at r slightly >15, terrain may fill. Ensure bounds safe.
-- Use `edgeNoise = noise(x*0.47,z*0.41)*1.2; if (r > 15+edgeNoise) continue;` at r=15.8 maybe fill. But our loops x,z up to 18 enough.
-- Then at y=0 top surface edge irregular. Good.
-- Bottom depth: d = (1 - r/16)*20 + noise*2. At r=15.5, d small. Fine.
-- If r >15, surface h might still be 0; we need not use surfaceH's r<=R check. Let's define terrain with irregular radius separately:
-```
-function islandEdge(x,z){
- const r=Math.hypot(x,z);
- return r <= 15 + noise(x*0.47,z*0.41)*1.2;
-}
-```
-But if r>15, surfaceH returns -1 currently. Modify surfaceH to accept `inside`:
-- Maybe define `surfaceH(rawR)`:
-```
-function surfaceH(x,z) {
- const r=hypot;
- if(r>15) return -1; ...
-}
-```
-and then use `inside`. But noise edge can extend to 16; surfaceH should allow r up to 16 maybe.
-- Define `const edgeR = 15 + noise(...)*1.2;` and `if (!inside) continue;`.
-- SurfaceH based on r, if r>15 clamp to outer h=0.
-
-Let's code:
-```
-function edgeRadius(x,z){
-  return 15 + noise(x*0.47,z*0.41)*1.3;
-}
-function insideIsland(x,z){
-  return Math.hypot(x,z) <= edgeRadius(x,z);
-}
-function surfaceH(x,z){
-  const r=Math.hypot(x,z);
-  let h;
-  if(r<=4) h=2;
-  else if(r<=10) h=1;
-  else h=0;
-  h += noise(x,z)>0.8 ? 1 : 0;
-  // ensure outer edge maybe 0
-  return Math.max(0,Math.min(3,h));
-}
-```
-- For edge r≈15, h=0+maybe1 due noise. A bump at edge could create a thin protrusion but okay.
-
-- Fill bottom d maybe:
-```
-function bottomDepth(x,z){
- const r=Math.hypot(x,z);
- if(r>15) return Math.max(1, Math.round(6*(1-r/18)+noise*0.5));
- return Math.max(1, Math.round((1-r/16)*20 + noise(x,z)*2));
-}
-```
-At r=15 d=1.25+noise. Fine.
-- For cells near edge but r>15 maybe depth 1.
-
-- Add color functions:
-```
-function grassColor(x,z){
-  const r=Math.random();
-  if(r<0.12) return "#5aa53c";
-  if(r<0.3) return "#67b245";
-  if(r<0.5) return "#529b38";
-  ...
-}
-```
-- Use random in loops; okay. But deterministic per voxel? Math.random seeded. Fine.
-- Need not overuse random for color; maybe okay.
-- Use `#5fbf46` etc.
-- Soil `#8b6b4a`, `#7d5f42`, maybe `#6f5238`.
-- Stone: `#7a7166`, `#6e675c`, `#655d53`.
-- Deep rock: darker `#554e45`.
-- Add some rock texture on top edge? Not necessary.
-
-- Maybe add stone underlayer visible from side: at y<=-8 use darker rock. Good.
-
-- Need add exposed rock on top edges? We can add rocks later.
-
-Roots/vines generation:
-```
-// trailing roots
-const rootPositions = [
- [8,-8],[-8,-8],[9,7],[-9,7],[12,0],[-12,0],[6,12],[-6,-12],[0,12],[0,-12]
-];
-for each:
-  // ensure inside island at y=-1; if not, find nearest
-  const bottom = -islandDepth(x,z);
-  // root goes down from bottom
-  let sx=x, sy=bottom, sz=z;
-  set(sx,sy,sz,darkRoot);
-  for (let t=1;t<=len;t++){
-     const ox = Math.round(sx + Math.sin(t*0.7)*0.6);
-     const oz = Math.round(sz + Math.cos(t*1.1)*0.6);
-     set(ox,sy-t,oz,darkRoot);
-  }
-```
-But if `bottom` for root pos is maybe -10. Need root starts at island bottom and extends down. Good. But if bottomDepth returns positive number, bottom = -d. Need fill.
-- Root color `#4b3421` or `#3f2c1c`. Add some lighter? Fine.
-- Need maybe add root on underside connecting to island. Starting point at bottom face. Good.
-- Add a few root branches.
-- Vines:
-  - Choose positions around the perimeter. Use angle loop.
-  - For each angle maybe 16 positions: x=round(r*cos), z=round(r*sin) with r=13 or 14. Need inside island; surface top maybe y=h.
-  - Find surface top at x,z; if inside, place vine at y=h and then descend to h-8. Add slight wandering.
-  - Vines green `#4f9e3a`.
-- Could also add vines to underside.
-
-But we need not place vines where waterfall, path, tree, etc. Overlap is okay if later overwritten.
-
-Foliage details:
-- Tree at central hill (2,2) y=2. Build trunk up 5-6. Canopy using spheres.
-- Shrubs: small spheres at various positions on top.
-- Rocks: dark gray spheres/boxes.
-- Grass tufts/flowers.
-
-Let's place tree:
-- Trunk at x=2,z=2, y from 2 to 7. Use `v.sphere`? Better `v.box` or set.
-- Trunk color `#6b4428`; branch maybe.
-- Canopy: `v.sphere(2,8,2,3,"#4c9e3f")`, plus spheres at offsets for full crown.
-- Since island top is y=2 central, trunk base at y=2, tree canopy up to y=11.
-- Add leaves with color variation, maybe two shades.
-- Add small tree root at base.
-
-But tower at (-5,-2), tree at (2,2) is on central hill. Good.
-
-Shrubs:
-- Use `v.sphere` radius 1 or 2 at surface y maybe. Need ensure surface height at location. Could add helper `surfaceYAt(x,z)` that returns last set? We can compute `surfaceH` but it may have overridden tower/path, and noise. Better maintain a 3D array? Not easy but possible with `Map` or global array of 129x129.
-- Could use `let topY = surfaceH(x,z)` and adjust for tower. But after we set path and other blocks, we can use a helper to sample? We cannot read back from v. But we can record heights in a Map during terrain generation.
-- Simpler: define terrain function with overrides so `groundH(x,z)` returns the final h for any location, and use it for decorations. We'll implement:
-```
-function finalH(x,z){
-  if(towerBaseArea(x,z)) return 1;
-  return Math.max(0, surfaceH(x,z));
-}
-```
-- But path also modifies terrain? If path is only surface color, height same as finalH. The tower base area flatten.
-- Use `groundH(x,z)` for decorations.
-- For path, we override at surface y=groundH.
-- For tree etc., use `groundH`.
-
-- But if we later add a pond that replaces top surface, decorations near it should avoid. Fine.
-
-- Add shrubs:
-  - At positions [(6,-5),(-8,4),(9,3),(-3,8),(7,7),(-7,-7),(2,-5),(-10,0)] maybe.
-  - Use `v.sphere(x,groundH+1,z,1 or 2,green)` but sphere radius 1 may be too small; radius 2.
-  - Add leaf color variation.
-- Rocks:
-  - Use `v.sphere` gray radius 1-2 around the perimeter and on underside.
-  - Maybe use `v.box` for angular rocks.
-- Grass tufts:
-  - Set a few `#66c24d` on top.
-- Flowers maybe `#ffcc33`, `#ff66aa`.
-
-Need path:
-- After terrain and before decorations:
-```
-for (let z=0;z<=11;z++){
- for (let x=tx-1;x<=tx+1;x++){
-   const hy=finalH(x,z);
-   if (z<=7?) maybe use path color;
-   // ensure path y = hy
-   v.set(x,hy,z,cobbleColor,"matte");
- }
-}
-```
-- But at z=0, tower front face z=2, so path starts at z=2. Tower front face at y=1 is z=2. Path at z=2 may overlap door? We'll build door after path and set door on surface. Good.
-- Add cobblestone variation. For each path voxel, choose from colors.
-- Add a path step at z=8? The terrain h changes from 1 to 0, path voxel at z=8 will be h=0. At z=7 h=1. So step. Good.
-- Add small stone edging? maybe.
-
-- Need path "leading up to the door" from front edge. Our path starts at outer z=11? Let's choose z=11. At x=-5,z=11 r=12.2, h=0. Good. Path from z=8..11 at y=0, z=2..7 at y=1. This is a path leading up to door at y=1. Perfect.
-- Extend path to z=11 outer edge. Outer edge radius 15, so not edge. Maybe path from z=11 to 13. At r=13, still h=0. Could extend to z=13. Then it's near edge.
-- Path maybe starts near front cliff edge z=13. At x=-5,z=13 r=14.3. Fine. Set path z=2..13.
-- At z=13, path outer end. Good.
-
-- Tower foot area flatten: We should ensure path cells within towerBaseArea? Not necessary; tower base area is around tower, path starts z=2.
-
-Need ensure waterfall location doesn't conflict with tree/shrubs. Place waterfall at x=0,z=15, path at x=-5, tree x=2,z=2. Fine.
-
-- Pond location: x=1..4,z=7..10 maybe. At r around 8. But central plateau y=1? At x=2,z=9 r=9.2, h=1. Good. Pond at y=1 maybe. Stream at x=0,z=10..15, y=0? At x=0,z=10 r=10, h=1 (if boundary at 10). Hmm. The pond/stream need to connect to grass surface. We can just set water on top at whatever surface height, and carve a channel.
-- Let's choose pond at x=3,z=8 (r=8.5), surface h=1. Stream from pond toward edge at x=0,z=12..? At r=12.8 h=0. The path from pond to edge may go down a step. We can build water at appropriate surface heights.
-- But maybe easiest: create a stream by setting water voxels in a diagonal path from pond to edge, at each cell's surface y.
-- Let's compute:
-  - Pond center (2,8), radius ~2.5, surface h=1 (since r~8.2). Place water at y=1, maybe replace grass.
-  - Stream: x=1,z=10; x=0,z=12; x=0,z=14; waterfall at x=0,z=15. For each, set water at surface y: at x=1,z=10 r=10.05 -> h=0 (outer band 10<r<=15, h=0). At x=0,z=12 r=12, h=0. So water at y=0. Good.
-  - Need transition from pond y=1 to stream y=0; a small step is okay.
-  - Maybe place pond at y=1 and stream at y=0. Waterfall starts at y=0 edge.
-- Pool shape:
-```
-for x in 0..4, z in 6..10:
-  if dist((x,z),(2,8)) <= 2.8:
-    const hy = finalH(x,z);
-    if (hy>=0) v.set(x,hy,z,waterColor,"glass");
-    // maybe clear/set below to dark?
-```
-- At cells with hy=1, surface water y=1. At cells near x=4,z=10 r=11.6 h=0; but pond radius might include those. Water at y=0. Fine.
-- Add rocky rim around pond: at dist between 2.5 and 3.5, set stone at surface y. This makes a pond rim.
-- Add a spring: maybe a small rock or light. Not needed.
-
-- Stream:
-```
-for z=10..15:
-  for x=-1..1:
-    const hy=finalH(x,z);
-    if(hy>=0) v.set(x,hy,z,waterColor,"glass");
-```
-But if x=0,z=10, r=10, h=1? Our surfaceH uses r<=10 -> h=1. So stream at y=1 near pond, then at z=12 h=0. Fine. We could set stream at surface h.
-- At waterfall x=0,z=15, h maybe 0. Set water at y=0 and column below.
-- Need ensure stream doesn't overlap path. Path at x=-5. No.
-
-- Add a small pool at base? Since waterfall falls off island, maybe no.
-
-- Maybe add a glass "spring" with bubbles? Not needed.
-
-- Water colors:
-  - `#3fa9ff` glass or `#4fc3ff`.
-  - Foam white `#ffffff` or `#f4ffff`.
-- Add foam at lip: at x=-1..1,y=0,z=15 white matte. Also at x=-1..1,y=1,z=15 white (overhang).
-- Add white bubble droplets around (x=±1,y=1..2,z=14..16) with random.
-
-- Add water column cascade with glass. To make it look cascading, maybe varying width:
-  - for y from -7 to 0:
-    - x from -1 to 1 maybe.
-    - at deeper y, width 2.
-  - Use v.box for each layer.
-- Could add `v.set` for splashes.
-
-Need "front face" orientation: our tower front face z positive (camera front). Good.
-- Sails plane z=4..5.
-- Windmill at x=-5,z=-2, front face z=2. Hub projects to z=4. Good.
-
-Need tower body generation:
-```
-const tx=-5,tz=-2;
-function towerHW(y){ return Math.max(1, Math.round(4 - 0.12*(y-1))); } // at y=1 ->4, y=15 -> round(2.32)=2.
-```
-- Build from y=1 to y=15:
-```
-for y=1..15:
-  const hw = towerHW(y);
-  for x=tx-hw..tx+hw:
-    for z=tz-hw..tz+hw:
-      // maybe only fill if within square and maybe trim corners for roundness?
-      v.set(x,y,z,stoneColor,"matte");
-```
-- If fill entire square, there are corners. Add timber beams at corners.
-- But if we fill entire square, the tower interior is solid. That's okay.
-- We could carve an interior cavity? Not needed; voxel count small.
-- Add timber posts:
-  - For y=1..15, set corner coordinates `(tx±hw, y, tz±hw)` dark wood.
-  - Add horizontal beams at y=5,8,11,14 on four faces:
-    - For front/back faces, for x=tx-hw..tx+hw, set `(x,y,tz±hw)` wood.
-    - For left/right faces, for z=tz-hw..tz+hw, set `(tx±hw,y,z)` wood.
-  - Add diagonal braces near base? Optional.
-- Add stone color variation and timber.
-- Maybe use `v.hollowBox` but our loop fine.
-
-- But if we fill square, door placement at front face z=tz+hw. Need set door emissive on the surface, and frame around.
-- Door:
-  - `doorY` from y=1 to 4 maybe. At y=1, front z=2. At y=4, hw=round(4 -0.12*3)=round(3.64)=4 front z=2. So door face z=2 for y=1..4. Good.
-  - At y=5, hw=round(3.4)=3, front z=1, so roof step.
-  - Door frame: wood voxels at x=tx-2..tx+2, y=1..4, z=2? But if we set wood across whole frame, the interior emissive at x=tx-1..tx+1. We need set wood around.
-  - Set door recess:
-    - First set emissive face at z=2 for x=tx-1..tx+1, y=1..4 maybe.
-    - Then set wood frame at x=tx-2 and tx+2, y=1..4, z=2; and y=4? Actually frame around top? We can set a lintel at y=4 from x=tx-2..tx+2.
-    - Add door handle? maybe a small dark voxel.
-  - But if we set emissive at y=1 on surface, that's the grass level. The door starts at ground; okay.
-  - Add arched top at y=5 perhaps x=tx, z=1? But tower front at y=5 z=1, different. Could just rectangular door.
-  - "warm emissive doorway" enough.
-- Arched windows:
-  - Side faces: e.g., left face x=tx-hw(y) and right x=tx+hw(y).
-  - At y=7: hw=round(4-0.12*6)=round(3.28)=3, front/back z=1, side x=±3 around -5 => -8 or -2.
-  - Create an arched window on left face at x=tx-hw, y=6..8, z=tz-1..tz+1? Need shape.
-  - Better create windows as emissive "arcs":
-    - For window side face, set emissive at:
-      - y=6: z=tz
-      - y=7: z=tz-1..tz+1
-      - y=8: z=tz-1..tz+1
-      - y=9: z=tz
-    - This is a diamond/arch shape. But to look like an arched window, use:
-      - y=6: z=tz-1..tz+1
-      - y=7: z=tz-1..tz+1
-      - y=8: z=tz-1..tz+1
-      - y=9: z=tz (top)
-    - Add stone/wood frame around with dark wood? Could set frame voxels around window on surface.
-  - But setting emissive on the side face might float. It's on surface.
-  - We can do windows on all four faces: front above door? no; sides and back.
-  - Use a helper to set face at z or x depending.
-  - Need "arched windows" plural. Add two windows: left and right, maybe back.
-- Need warm emissive windows visible from front? Maybe front has door only. Could add small arched window above door on front? Tower front at y=7 has hw=3, so a window at z=1. Could add. But "doorway and arched windows" can be on other sides.
-- Maybe add windows on front above door at y=7..9, plus side/back. Good.
-- Since tower is square, the front face at y=7 is z=1 (since hw=3), so there's a recessed area relative to door at z=2. Fine.
-
-- Add a wooden frame around each window maybe not necessary.
-
-- Add a cobblestone path leading up to the door. Done.
-
-- Add a small stone/wood platform around door? Could.
-
-Roof:
-- Tower top y=15; roof base y=16.
-- Build a circular cone from y=16 to 22:
-```
-for (let y=16;y<=22;y++){
-  const t=(y-16)/6;
-  const radius = 4.8*(1-t)+0.01;
-  for (let x=-6;x<=6;x++) for(let z=-6;z<=6;z++){
-    if (Math.hypot(x-tx,z-tz)<=radius) {
-      const color = y%2? roofA:roofB; // shingle
-      v.set(x,y,z,color,"matte");
+  // ---------- irregular rocky underside ----------
+  for (let y = -20; y < 0; y++) {
+    const t = (y + 20) / 20;
+    const baseR = 3 + 32 * Math.pow(t, 0.85);
+    for (let x = -40; x <= 40; x++) {
+      for (let z = -40; z <= 40; z++) {
+        const r = Math.hypot(x, z);
+        const n = 1
+          + 0.09 * Math.sin(x * 0.37 + y * 0.81)
+          + 0.07 * Math.cos(z * 0.31 - y * 0.63)
+          + 0.05 * Math.sin((x + z) * 0.21 + y * 0.47);
+        if (r <= baseR * n) {
+          let col = P.rock;
+          if (y > -7 && Math.random() < 0.2) col = P.rockLight;
+          if (y < -12 && Math.random() < 0.3) col = P.rockDark;
+          if (Math.random() < 0.03) col = P.stoneDark;
+          v.set(x, y, z, col, "matte");
+        }
+      }
     }
   }
-}
-```
-- At y=16 radius 4.8 => covers tower half-width 4. It's an overhang. At y=19 radius ~2.7. At y=22 radius 0.01 no voxels (cone tip missing). Could add apex voxel at y=23.
-- Need roof not too wide at base: 4.8 maybe 5. Good.
-- Shingle colors: use alternating rows `#6b4a2e` and `#7f5a3a`, maybe darker edges.
-- Add roof tiles by random darker/lighter per voxel to look shingled.
-- Add a wooden ridge/finial at top: a small pole `v.set(tx,23,tz,darkwood)` or `v.box(tx,23,tz,tx,24,tz,darkwood)`, maybe a weather vane? Not required.
-- Add eave trim: at y=16, set a border dark wood? We can add a rim of dark wood under roof to make it look shingled. Maybe.
-- Add roof shingle variation:
-  - Use `roofColor = Math.random()<0.5 ? "#6b4630" : "#7a543a"`; maybe.
-  - Could add horizontal strips: color by y.
-- Roof may be a square overhang? Circular cone over square tower; acceptable.
 
-- Need add timber at tower top where hub projects. Add a wood collar around tower top maybe.
-
-Hub and sails:
-- `hubZ = tz + towerHW(14) + ...` Wait front face z at y=14: hw=round(4-0.12*13)=round(2.44)=2, front z=0. Hub box:
-  - `v.box(tx-1,13,0,tx+1,15,4,darkwood,"matte")` maybe from z=0 to z=4.
-  - Add sphere hub cap at front: `v.sphere(tx,14,4,1,darkwood)` and maybe `v.set` at z=5.
-- Need hub "projecting from the front face" so start at z=0 and extend to z=4. Good.
-- Add a small axle rod from house to hub? The box is enough.
-- Sails:
-  - Define `sailZ=5`, thickness 2 (z=5,6).
-  - Sail center at `(tx,14)`.
-  - Four angles: Math.PI/4 + k*PI/2.
-  - Generate.
-
-Let's design sail generation more concretely with integer coordinates and a function `setSail(x,y,z,color,mat)` ensuring bounds.
-- For each angle θ in `[45°,135°,225°,315°]`, `cos` and `sin` rounded? We'll compute local coordinates and round position.
-- For blade shape, local u in [1,8], v in [-1.5,1.5].
-- Loop over integer x,y in a bounding box and compute local coordinates:
-  - Better to loop over u and v with fractional, round x,y. This can cause overlapping or gaps due rounding.
-  - We'll loop u in small increments 0.25 from 1.2 to 8.0, v in 0.25 from -1.5 to 1.5. For each, compute x=tx+cosθ*u - sinθ*v, y=14+sinθ*u+cosθ*v. Then round. This covers diagonal shape.
-  - For each cell, determine if it's frame or canvas:
-    - `frame = (u < 1.6 || u > 7.4 || v < -1.35 || v > 1.35 || Math.abs(u-3.2)<0.15 || Math.abs(u-5.6)<0.15 || Math.abs(v-0.5)<0.15 || Math.abs(v+0.5)<0.15)` maybe.
-    - If frame -> dark wood; else pale canvas.
-  - Set at z=sailZ and z=sailZ+1.
-- This creates a blade with perimeter and internal lattice bars. But because we loop over all u/v and set canvas for interior, lattice bars visible.
-- Need maybe make canvas semi? Use matte, not glass. "pale canvas cloth" maybe white/off-white matte.
-- Canvas color `#f1e6cf`; maybe slight variation.
-- Frame dark wood `#3f2a19`.
-- Add some lattice gaps by skipping canvas at certain cells:
-  - If `Math.round(u*2)%2===0 && Math.round(v*2)%2===0` skip? Hmm.
-  - We can leave small gaps between internal bars by not setting canvas for v near mid? Actually lattice pattern is enough.
-- Need ensure no sails overlap hub: u starts at 1.2, hub radius ~1.5. Good.
-- Need ensure sails angled: angles 45 etc.
-- Need maybe include a diagonal cross at hub? The hub cap.
-
-- Sails at 45° etc. will have lower-left and lower-right sails extending down and outward. Their tips:
-  - 135° (up-left): u=8 -> x=tx+cos135*8 = -5-5.66=-10.66, y=14+0.707*8=19.7.
-  - 225° (down-left): x=-10.66, y=8.3.
-  - 315° (down-right): x=0.66, y=8.3.
-  - 45° (up-right): x=0.66, y=19.7.
-  - All above y=0. Good.
-- Width v=1.5 adds offsets; min y around 7. Good.
-- Sails z=5..6, away from roof. Good.
-
-- Could add a central cross at hub: wood voxels at hub front.
-
-- Add small ropes from sails to hub? Not needed.
-
-Need ensure `v.set` calls not exceed 150k. Estimate:
-- Terrain: ~8-10k.
-- Tower: ~7*7*15=735.
-- Roof: ~600.
-- Sails: each u steps 28, v steps 13 -> 364 cells *2 z *4 blades ≈ 2900.
-- Roots/vines/foliage ~ a few thousand.
-Total <150k.
-
-Need maybe no `v.box` huge; no.
-
-Potential hidden issue: `v.set` coordinates must be integers; we must round all. For loops x,z integers. For v.sphere center/radius maybe fine.
-- Use `v.set(Math.round(x),Math.round(y),Math.round(z),color,mat)`. But if x etc. out of bounds, API clips; safe.
-- `v.box` endpoints inclusive; ensure within bounds.
-- `v.hollowBox` maybe not used but can.
-- No need to use all methods.
-
-Need think about "Materials (optional last argument, default 'matte')". We'll use `matte`, `metal`, `glass`, `emissive`.
-- Stone should be matte. Timber matte. Canvas matte.
-- Use glass for water and maybe windows? Emissive windows not glass.
-- Use metal maybe for hub or roof finial? Could use metal for hub. Requirement says materials optional; no need all. But maybe add metal for hub or a roof finial. Use `"metal"` for hub? But wooden hub more rustic. Could use metal for weather vane.
-- Use emissive for door/windows. Good.
-- Use glass for waterfall.
-- Maybe use metal for path? no.
-
-Need maybe add a small metal lantern or wind vane. Not required.
-
-Need "warm emissive doorway and arched windows". Use emissive color `#ffb24a` for warm.
-- Doorway could be recessed with dark frame and emissive panel. Good.
-
-Let's consider the top view:
-- Grass central plateau, tower square, tree, path, pond, waterfall at edge, shrubs, rocks. Nice.
-- Sails at z=5..6, visible from top as cross shape in front of tower. Good.
-- Waterfall x=0,z=15 at edge, visible.
-- Vines hanging around underside, but top view maybe sees edges.
-
-Back view:
-- Tower back, roof, tree, vines/roots, maybe waterfall not visible. Good.
-- Path front only.
-
-Side view:
-- Tower, sails as thin 2-voxel planes, tree, waterfall, roots/vines. Good.
-
-Need add "rocky underside" visible from side/front/back. Our stone fill with color.
-
-Potential issue: top surface at y=1 for central plateau, but our fill fills from h down to -d. For a cell with h=1, at y=1 grass; below y=0 and -1 soil. This means from side, there is a 1-voxel grass layer atop soil, then rock. Good.
-- At y=0, soil color. At y=-1 maybe soil. At y=-2 rock. We need decide:
-```
-if (y===h) grass;
-else if (y>=h-2) soil;
-else rock;
-```
-For h=1: y=1 grass, y=0 and -1 soil, y<=-2 rock. Good.
-- At h=2: y=2 grass, y=1,0 soil, y<=-1 rock. Good.
-- At h=0: y=0 grass, y=-1,-2 soil, y<=-3 rock.
-- Good.
-
-- But if h=0 and d=1, only y=0 grass and y=-1 soil. No rock visible. At the edge, we might want some rock. Fine.
-- Add some rock on top of surface? rocks.
-
-Need "irregular, tapering rocky underside" maybe expose rocks on underside with color variation and maybe indentations. Our fill is solid and regular radial. Add noise to bottom radius to make irregular.
-- Bottom depth uses noise. Also maybe remove some voxels from the side to create caves? Could leave.
-- Add rock outcrops outside underside? Could add stones. Not necessary.
-- Add "irregular" by modulating bottom depth significantly. `noise*3`.
-- Could carve a few cave holes? But then hollow. Not needed.
-
-Need "trailing roots and hanging green vines" visible from below. Our roots will extend below island. Good.
-
-Need add trailing vines from top edge to underside:
-- For each angle, x,z near outer edge. But top surface at edge may have y=0 or 1. We can start vine at y=0 or groundH.
-- Let's create vines:
-```
-for (let k=0;k<18;k++){
- const a=k/18*TAU + 0.2;
- const rr=13+Math.sin(k*1.7)*1.2;
- const x=Math.round(Math.cos(a)*rr), z=Math.round(Math.sin(a)*rr);
- if(!insideIsland(x,z)) continue;
- let y=groundH(x,z);
- if(y<0) continue;
- set(x,y,z, vineColor);
- let ox=x, oz=z;
- for(let t=1;t<=6+Math.random()*5;t++){
-   ox += Math.round((Math.random()-0.5)*0.7);
-   oz += Math.round((Math.random()-0.5)*0.7);
-   set(ox,y-t,oz,vineColor);
-   if(Math.random()<0.25) set(ox,y-t+1,oz,vineColor);
- }
-}
-```
-- Need ensure vines remain inside bounds y>=-32.
-- Add small leaves.
-
-- Roots:
-```
-for (let k=0;k<12;k++){
- const a=...;
- const rr=7+Math.random()*5;
- const x=...,z=...
- let y=-bottomDepth(x,z);
- if(y>-10) continue;
- set(x,y,z,rootColor);
- let ox=x,oz=z;
- for(t=1;t<=6+...;t++){ ...; set(ox,y-t,oz,rootColor); }
-}
-```
-- Need ensure bottomDepth returns positive.
-- Could add roots from top edges? no.
-
-Need maybe use `v.line` to make roots/vines with smooth lines; manual is okay.
-
-Need add "hanging green vines" perhaps long green strands from underside as well.
-
-Potential issue: if we set vine at y=groundH and then downward, but groundH may be 1. The vine's bottom may go below island bottom, that's fine.
-
-Need maybe add "trailing roots" as brown and vines green; good.
-
-Need "foliage detail: at least one stylized tree, shrubs, or rocks framing the island so it reads as a complete diorama from every angle." We'll add multiple.
-
-Need check tower and tree placement maybe overlap path. Tower at (-5,-2); tree at (2,2); path x=-5,z=2..13; no overlap.
-- Pond at x=1..4,z=6..10; tree at (2,2) near pond but okay.
-- Shrubs maybe not in pond.
-- Rocks around perimeter.
-
-Let's write code with helpers and ensure no weird variable shadowing.
-
-Detailed code skeleton:
-
-```
-function build(v) {
-  const TAU = Math.PI*2;
-  const R = 15;
-  const rand = () => Math.random();
-  const n2 = (x,z) => Math.sin(x*0.37+z*0.71)*0.55 + Math.cos(x*0.19-z*0.53)*0.45;
-  const irand = (a,b) => a + Math.floor(rand()*(b-a+1));
-  function set(x,y,z,color,mat){
-    x=Math.round(x); y=Math.round(y); z=Math.round(z);
-    if (x<-64||x>64||z<-64||z>64||y<-32||y>128) return;
-    v.set(x,y,z,color,mat || "matte");
-  }
-  function box(x0,y0,z0,x1,y1,z1,color,mat){
-    v.box(Math.round(x0),Math.round(y0),Math.round(z0),Math.round(x1),Math.round(y1),Math.round(z1),color,mat||"matte");
-  }
-  function sphere(cx,cy,cz,r,color,mat){
-    v.sphere(Math.round(cx),Math.round(cy),Math.round(cz),r,color,mat||"matte");
-  }
-
-  function edgeRadius(x,z){ return 15 + n2(x*0.47,z*0.41)*1.3; }
-  function inside(x,z){ return Math.hypot(x,z)<=edgeRadius(x,z); }
-  function groundH(x,z){
-    // tower footprint flatten
-    if (towerBaseArea(x,z)) return 1;
-    const r=Math.hypot(x,z);
-    let h = r<=4?2 : r<=10?1 : 0;
-    const n=n2(x,z);
-    if (r<=4) h += n>0.8?1:0;
-    else if(r<=10) h += n>0.85?1:0;
-    else h += n>0.7?1:0;
-    return Math.max(0,Math.min(3,h));
-  }
-  function towerBaseArea(x,z){
-    return Math.abs(x+5)<=5 && Math.abs(z+2)<=5; // maybe 11x11
-  }
-```
-- Careful: `groundH` refers to `towerBaseArea` before defined? Function declarations hoisted, okay.
-- `towerBaseArea` flatten region: tower half width 4 at base, plus maybe 1. If we use ±5, that's 11x11, maybe too large. Use ±5 to ensure corners? Tower base at y=1 has hw=4. At y=15 hw=2. But tower base area for flatten maybe x -9..-1, z -6..2. At center (-5,-2), ±4 gives -9..-1, -6..2. The footprint at y=1 exactly half=4? Let's define towerHW at y=1 = 4. So x -9..-1, z -6..2. We only need flatten within footprint maybe ±4. But tower base extends to x=-9,z=-6. Corners at r≈9.4. If ground there h=0, tower base y=1 would overhang by 1. Not terrible. To flatten corners, use ±5? That would include corners and more. Maybe use ±5 to make a platform. It might look like a stone foundation.
-- Let's use towerBaseArea x in [-10,0], z in [-7,3]? That's ±5. It creates a flat area. Good.
-- But if we set groundH=1 in that area, the top face y=1 is grass around tower; tower base y=1 sits on it. Fine.
-
-- Need bottomDepth:
-```
-function bottomDepth(x,z){
- const r=Math.hypot(x,z);
- let d=(1-r/16)*20 + n2(x*0.61,z*0.37)*3;
- return Math.max(1, Math.round(d));
-}
-```
-At r=0 d~20; at r=15 d~1.25+noise; at r=15.5 maybe 0.6. Fine.
-- For x,z inside irregular edge but r>15, bottomDepth may be small.
-
-- Colors helpers:
-```
-const GRASS = ["#5fbf46","#57b43d","#68c74f","#52a83a"];
-function grassCol(){ return GRASS[Math.floor(rand()*GRASS.length)]; }
-...
-```
-- Use subtle color variation. Maybe random each set.
-
-Fill terrain:
-```
-for (let x=-18;x<=18;x++) {
- for (let z=-18;z<=18;z++) {
-   if(!inside(x,z)) continue;
-   const h=groundH(x,z);
-   const d=bottomDepth(x,z);
-   for (let y=h;y>=-d;y--) {
-     let color, mat="matte";
-     if (y===h) color=grassCol();
-     else if (y>=h-2) color=soilCol();
-     else if (y < -12) color=deepCol();
-     else color=rockCol();
-     set(x,y,z,color,mat);
-   }
- }
-}
-```
-- Could add some pebbles on top: after fill, set some random stones on grass. But may overwrite. Fine.
-- Add edge dark underbrush? later.
-
-- Potential issue: `groundH` may return 0 for edge, but `inside` uses edge radius. Fine.
-
-- Add path:
-```
-const tx=-5,tz=-2;
-for (let z=2; z<=13; z++) {
- for (let x=tx-1; x<=tx+1; x++) {
-   const hy=groundH(x,z);
-   if(hy<0) continue;
-   set(x,hy,z,cobbleCol(),"matte");
- }
-}
-```
-- But at z=2..7, groundH=1, z=8..13 groundH=0. Good. Path at surface.
-- Need make path "cobblestone" with varying colors. Use function.
-- Add path edging maybe.
-- Could clear path under if grass etc. Setting at surface replaces grass; below still soil. Good.
-- Add step at z=7? The terrain step from y=1 to 0 automatically.
-- Add a few stones around path.
-
-- Build pond/stream/waterfall:
-```
-const pondX=2,pondZ=8;
-for x=... for z=...:
-  const dx=x-pondX,dz=z-pondZ;
-  const dd=Math.hypot(dx,dz);
-  if(dd<=2.6){
-    const hy=groundH(x,z);
-    if(hy>=0){
-      set(x,hy,z,waterColor,"glass");
-      // maybe set below? 
-      if(hy>0) set(x,hy-1,z, "#2a7fb5", "glass"); // deeper water?
+  // ---------- terraced grassy top ----------
+  for (let x = -40; x <= 40; x++) {
+    for (let z = -40; z <= 40; z++) {
+      const r = Math.hypot(x, z);
+      if (r <= 38) {
+        const c = Math.random() < 0.22 ? P.grassDark : (Math.random() < 0.2 ? P.grassLight : P.grass);
+        v.set(x, -1, z, c, "matte");
+      }
+      if (r <= 33) {
+        const c = Math.random() < 0.18 ? P.grassDark : (Math.random() < 0.18 ? P.grassLight : P.grass);
+        v.set(x, 0, z, c, "matte");
+      }
+      if (r <= 28) {
+        const c = Math.random() < 0.15 ? P.grassDark : (Math.random() < 0.15 ? P.grassLight : P.grass);
+        v.set(x, 1, z, c, "matte");
+      }
     }
-  } else if (dd<=3.4){
-    const hy=groundH(x,z);
-    if(hy>=0) set(x,hy,z, stoneRimColors, "matte");
   }
-```
-- But if hy=1 for pond, set y=1 water and y=0 deeper water? That would overwrite soil but fine. It creates a two-voxel pool.
-- Stream:
-```
-for (let z=10; z<=15; z++){
- for (let x=-1;x<=1;x++){
-   const hy=groundH(x,z);
-   if(hy>=0) set(x,hy,z,waterColor,"glass");
- }
-}
-```
-- At x=0,z=10, groundH maybe 1 (r=10, condition r<=10 -> h=1), set water y=1. At z=11 r=11 h=0, water y=0. So stream steps down. Good.
-- Add stream stones.
-- Pond rim: set stones; ensure stream path not blocked. Pond x around 0..4, stream x=-1..1. Fine.
-- Waterfall:
-```
-const wfX=0, wfZ=15;
-// water column
-for (let y=0;y>=-7;y--){
-  for (let x=-1;x<=1;x++){
-    set(x,y,wfZ,waterColor,"glass");
+
+  // soil patches
+  for (let x = -40; x <= 40; x++) {
+    for (let z = -40; z <= 40; z++) {
+      const r = Math.hypot(x, z);
+      if (r <= 38 && Math.random() < 0.04) v.set(x, -1, z, P.dirt, "matte");
+      if (r <= 33 && Math.random() < 0.03) v.set(x, 0, z, P.dirt, "matte");
+      if (r <= 28 && Math.random() < 0.025) v.set(x, 1, z, P.dirt, "matte");
+    }
   }
-  if(y < -2){ set(-2,y,wfZ,waterColor,"glass"); set(2,y,wfZ,waterColor,"glass"); }
-}
-// foam lip
-for (let x=-1;x<=1;x++){
-  set(x,0,wfZ,"#ffffff","matte");
-  set(x,1,wfZ,"#ffffff","matte");
-  set(x,0,wfZ-1,"#f7fbff","matte"); // maybe
-}
-// splash
-for (...) random white ...
-```
-- Need ensure water column starts at cliff edge. At x=0,z=15, r=15 exactly; terrain fill at y=0. Good. But our `inside` condition with noise may not include this cell if edgeRadius<15. We can force include? We can set water anyway even if outside. It will be floating. To make it spill over cliff, that's fine.
-- Add foam at y=0; if water column has foam at y=0, it's lip.
-- To make the waterfall "cascading", maybe add some blue glass at z=14 too and x ±1.
-- Add foam droplets around base.
-- Need "white foam at the lip", use white at y=0 and 1. Good.
 
-- Add a spring/pool maybe "spring pooling on the island top". The pond is there.
-- Could add some water source rock at pond.
-
-- Foliage:
-  - Tree:
-```
-const treeX=2, treeZ=2;
-const treeBase=groundH(treeX,treeZ);
-for (let y=treeBase; y<=treeBase+4; y++) set(treeX,y,treeZ,trunk,"matte");
-// branches
-...
-sphere(canopy)
-```
-- But if tree is on central hill y=2, branch base y=2. Good.
-- Trunk width: maybe set 2x2? Use `set` at offsets.
-- Canopy spheres:
-  - `sphere(treeX, treeBase+6, treeZ, 2, "#4e9f3d")`
-  - `sphere(treeX+1, treeBase+5, treeZ, 1, "#57ad45")`
-  - etc.
-- Add leaves variation.
-- Add a small flower under tree.
-- Shrubs at various:
-```
-const shrubs = [[6,-5],[-8,4],[9,3],[-3,8],[7,7],[-7,-7],[2,-5],[-10,0],[3,-8],[-2,-9]];
-for each: hy=groundH; if hy>=0: sphere(x,hy+1,z,1, shrubColor); maybe add another.
-```
-- Rocks:
-```
-const rocks = [[-10,6],[10,-6],[11,2],[-11,-2],[5,-10],[-5,11],[13,7],[-13,5]];
-for each: hy=groundH; if hy>=0: box/sphere gray.
-```
-- Add rocks that frame island from all angles.
-- Add grass tufts random.
-  - Use a loop over random positions inside island, set small green voxels at surface+1.
-  - Maybe use `set` with random.
-- Add flowers at random positions.
-
-- Add extra details: maybe a small fence or bridge? Not required.
-
-- Add rocks on top to frame.
-
-- Add tower details after path and before decorations maybe.
-
-Tower:
-- Define `towerHW(y)`:
-```
-function towerHW(y){ return Math.max(1, Math.round(4 - 0.12*(y-1))); }
-```
-At y=1: round(3.88)=4. y=15: round(2.32)=2.
-- Build body:
-```
-for (let y=1;y<=15;y++){
-  const hw=towerHW(y);
-  for (let x=tx-hw;x<=tx+hw;x++) for(let z=tz-hw;z<=tz+hw;z++){
-    // maybe make corners stone.
-    set(x,y,z,stoneColor(x,y,z),"matte");
+  // terrace edges
+  for (let x = -40; x <= 40; x++) {
+    for (let z = -40; z <= 40; z++) {
+      const r = Math.hypot(x, z);
+      if (r > 36 && r <= 38) v.set(x, -1, z, P.grassDark, "matte");
+      if (r > 31 && r <= 33) v.set(x, 0, z, P.grassDark, "matte");
+      if (r > 26 && r <= 28) v.set(x, 1, z, P.grassDark, "matte");
+    }
   }
-  // timber corners
-  set(tx-hw,y,tz-hw,wood,"matte"); ...
-  // horizontal beams
-  if (y%4===1) { ... }
-}
-```
-- Need stone color variation: function `stoneCol()` returns e.g. `#9a8f7d` etc. Use random maybe.
-- But if we set body, then timber on surface.
-- Add a timber base ring at y=1 maybe darker.
-- Add vertical timber beams at corners.
-- Add cross braces on front/back? Could set a few.
-- Need avoid timber overwriting door? We'll add door after.
-- Maybe add doorframe before emissive? Let's build body then door/windows.
 
-- Could use `v.hollowBox` for tower base? not needed.
-
-- Need "stone-and-timber" maybe add exposed timber beams at y=1? Add beams across wall faces:
-  - At y=1: set wood along front and back, side edges? But that's same as horizontal.
-  - Add timber frame vertical posts at corners and midfaces? Maybe.
-- Add a wooden door lintel and window frames.
-
-- Door:
-```
-const doorX=tx, doorZ = tz + towerHW(1); // 2
-for (let y=1;y<=4;y++){
-  const z = tz + towerHW(y);
-  // frame
-  set(doorX-2,y,z,wood,"matte");
-  set(doorX+2,y,z,wood,"matte");
-}
-for (let x=doorX-1;x<=doorX+1;x++) set(x,4,z,wood,"matte"); // lintel
-// emissive door
-for (let y=1;y<=3;y++){
-  for (let x=doorX-1;x<=doorX+1;x++){
-    set(x,y,tz+towerHW(y), "#ffb24a", "emissive");
+  // ---------- cobblestone path ----------
+  function cobble(x0, y0, z0, x1, y1, z1) {
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        for (let z = z0; z <= z1; z++) {
+          const c = Math.random() < 0.55 ? P.path : (Math.random() < 0.5 ? P.pathDark : P.pathLight);
+          v.set(x, y, z, c, "matte");
+        }
+      }
+    }
   }
-}
-// arch at top maybe
-set(doorX,4,tz+towerHW(4), "#ffb24a","emissive");
-```
-- But `towerHW(4)=4`, front z=2. At y=4, lintel at z=2; emissive at y=4 could be a small arch top. We can set arch at y=4 x=tx, and y=5 maybe x=tx? Tower at y=5 hw=3, front z=1. Hmm.
-- Better door shape:
-  - Emissive y=1..4, x=tx-1..tx+1, z=front. At y=4, front z=2.
-  - Frame wood at x=tx-2 and tx+2 y=1..4, and top maybe y=4? We need not overwrite emissive.
-- Add door step/cobblestone at y=1 maybe.
-- Add a dark handle: `set(tx+1,2,front+1,"#3a2a1a")` maybe.
+  cobble(-9, 1, -2, -3, 1, 10);
+  cobble(-10, 0, 11, -2, 0, 17);
+  cobble(-11, -1, 18, -1, -1, 32);
 
-- Windows:
-  - Use helper `addWindow(face, y, offset, hw)`. Could define:
-```
-function addArchedWindow(y, axis, sign) {
-  const hw = towerHW(y);
-  const c = axis==="z" ? tz+sign*hw : tx;
-  // shape
-  const shapes = [
-    [0,1],
-    [-1,0,1],
-    [-1,0,1],
-    [0,1]
+  // steps at the terrace drops
+  v.box(-9, 0, 10, -3, 0, 10, P.pathDark, "matte");
+  v.box(-10, -1, 17, -2, -1, 17, P.pathDark, "matte");
+
+  // a little path lantern
+  v.box(-13, 1, 14, -13, 4, 14, P.darkWood, "matte");
+  v.set(-13, 5, 14, P.emit, "emissive");
+  v.set(-13, 4, 14, P.metal, "metal");
+
+  // ---------- pool, stream, waterfall ----------
+  const px = 16, pz = 12;
+
+  // carve the basin
+  for (let x = px - 8; x <= px + 8; x++) {
+    for (let z = pz - 8; z <= pz + 8; z++) {
+      const r = Math.hypot(x - px, z - pz);
+      if (r <= 6) v.clear(x, 1, z);
+      if (r <= 5) v.clear(x, 0, z);
+    }
+  }
+
+  // water
+  for (let x = px - 7; x <= px + 7; x++) {
+    for (let z = pz - 7; z <= pz + 7; z++) {
+      const r = Math.hypot(x - px, z - pz);
+      if (r <= 5) v.set(x, 0, z, P.glass, "glass");
+      if (r <= 4) v.set(x, -1, z, P.glassDark, "glass");
+    }
+  }
+
+  // stone rim + spring stone
+  for (let x = px - 8; x <= px + 8; x++) {
+    for (let z = pz - 8; z <= pz + 8; z++) {
+      const r = Math.hypot(x - px, z - pz);
+      if (r > 5 && r <= 7) v.set(x, 1, z, P.stone, "matte");
+    }
+  }
+  v.sphere(px, 0, pz, 1.5, P.stoneDark, "matte");
+
+  // foam flecks on the pool
+  for (let i = 0; i < 8; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = 4 + Math.random();
+    const x = Math.round(px + r * Math.cos(a));
+    const z = Math.round(pz + r * Math.sin(a));
+    v.set(x, 0, z, P.foam, "matte");
+  }
+
+  // stream from pool to cliff lip
+  for (let t = 0; t <= 1.000001; t += 0.05) {
+    const x = Math.round(16 + 14 * t);
+    const z = Math.round(12 + 10 * t);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        v.set(x + dx, 0, z + dz, P.glass, "glass");
+      }
+    }
+  }
+
+  // clear the lip so water spills over the cliff
+  for (let x = 28; x <= 32; x++) {
+    for (let z = 20; z <= 24; z++) {
+      if (Math.hypot(x - 30, z - 22) <= 2) v.clear(x, -1, z);
+    }
+  }
+
+  // cascading glass waterfall
+  for (let y = 0; y >= -18; y--) {
+    const w = 2 + Math.floor((0 - y) / 5);
+    for (let dx = -w; dx <= w; dx++) {
+      for (let dz = -w; dz <= w; dz++) {
+        if (dx * dx + dz * dz <= w * w) {
+          if (y >= -1 && Math.random() < 0.45) v.set(30 + dx, y, 22 + dz, P.foam, "matte");
+          else v.set(30 + dx, y, 22 + dz, Math.random() < 0.5 ? P.glass : P.glassDark, "glass");
+        }
+      }
+    }
+  }
+
+  // foam at the lip
+  for (let dx = -3; dx <= 3; dx++) {
+    for (let dz = -3; dz <= 3; dz++) {
+      if (Math.hypot(dx, dz) <= 3 && Math.random() < 0.6) v.set(30 + dx, 0, 22 + dz, P.foam, "matte");
+    }
+  }
+
+  // mist / foam at the bottom
+  for (let y = -16; y >= -20; y--) {
+    for (let dx = -4; dx <= 4; dx++) {
+      for (let dz = -4; dz <= 4; dz++) {
+        if (Math.hypot(dx, dz) <= 3 && Math.random() < 0.3) {
+          if (Math.random() < 0.5) v.set(30 + dx, y, 22 + dz, P.foam, "matte");
+          else v.set(30 + dx, y, 22 + dz, P.glass, "glass");
+        }
+      }
+    }
+  }
+  v.sphere(30, -18, 22, 2, P.foam, "matte");
+
+  // ---------- windmill tower ----------
+  v.box(-13, 0, -13, 1, 0, -1, P.stoneDark, "matte"); // foundation
+  v.box(-12, 1, -12, 0, 7, -2, P.stone, "matte");
+  v.box(-11, 8, -11, -1, 13, -2, P.stone, "matte");
+  v.box(-10, 14, -10, -2, 20, -2, P.stone, "matte");
+
+  function stoneSection(x0, y0, z0, x1, y1, z1) {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        for (let z = z0; z <= z1; z++) {
+          if (x === x0 || x === x1 || z === z0 || z === z1) {
+            if (Math.random() < 0.12) v.set(x, y, z, pick([P.stoneDark, P.stoneLight]), "matte");
+          }
+        }
+      }
+    }
+  }
+  stoneSection(-12, 1, -12, 0, 7, -2);
+  stoneSection(-11, 8, -11, -1, 13, -2);
+  stoneSection(-10, 14, -10, -2, 20, -2);
+
+  // timber framing
+  v.box(-12, 1, -2, -10, 20, -1, P.darkWood, "matte");
+  v.box(0, 1, -2, 1, 20, -1, P.darkWood, "matte");
+  v.box(-12, 1, -12, -10, 20, -11, P.darkWood, "matte");
+  v.box(0, 1, -12, 1, 20, -11, P.darkWood, "matte");
+  v.box(-12, 7, -2, 1, 8, -1, P.darkWood, "matte");
+  v.box(-12, 13, -2, 1, 14, -1, P.darkWood, "matte");
+  v.box(-12, 19, -2, 1, 20, -1, P.darkWood, "matte");
+  v.box(-12, 1, -12, 1, 2, -11, P.darkWood, "matte");
+
+  // eave
+  v.box(-13, 20, -13, 1, 20, -1, P.darkWood, "matte");
+
+  // conical shingled roof
+  v.cylinder(-6, 21, -7, 7, 2, P.roof, "matte");
+  v.cylinder(-6, 23, -7, 5, 2, P.roof, "matte");
+  v.cylinder(-6, 25, -7, 3, 2, P.roof, "matte");
+  v.cylinder(-6, 27, -7, 1, 2, P.roof, "matte");
+  for (let y = 21; y <= 28; y++) {
+    const r = y <= 22 ? 7 : (y <= 24 ? 5 : (y <= 26 ? 3 : 1));
+    for (let x = -14; x <= 2; x++) {
+      for (let z = -14; z <= 1; z++) {
+        if (Math.hypot(x + 6, z + 7) <= r && Math.random() < 0.08) v.set(x, y, z, P.roofDark, "matte");
+      }
+    }
+  }
+  v.set(-6, 29, -7, P.metal, "metal");
+
+  // ---------- doorway and arched windows ----------
+  // door opening
+  for (let x = -8; x <= -4; x++) {
+    for (let y = 1; y <= 3; y++) v.clear(x, y, -2);
+  }
+  for (let x = -7; x <= -5; x++) v.clear(x, 4, -2);
+
+  // warm emissive door
+  for (let x = -8; x <= -4; x++) {
+    for (let y = 1; y <= 3; y++) v.set(x, y, -3, P.emit, "emissive");
+  }
+  for (let x = -7; x <= -5; x++) v.set(x, 4, -3, P.emit, "emissive");
+
+  // door frame
+  for (let x = -9; x <= -3; x++) v.set(x, 5, -2, P.darkWood, "matte");
+  for (let y = 1; y <= 4; y++) {
+    v.set(-9, y, -2, P.darkWood, "matte");
+    v.set(-3, y, -2, P.darkWood, "matte");
+  }
+  for (let x = -7; x <= -5; x++) v.set(x, 5, -2, P.darkWood, "matte");
+
+  // arched windows on the front
+  const frontWindows = [
+    { x0: -9, y0: 9, x1: -6, y1: 11, ax0: -8, ax1: -7 },
+    { x0: -4, y0: 9, x1: -1, y1: 11, ax0: -3, ax1: -2 },
+    { x0: -8, y0: 16, x1: -5, y1: 18, ax0: -7, ax1: -6 },
   ];
-  ...
+
+  function makeArchWindow(w) {
+    for (let x = w.x0; x <= w.x1; x++) {
+      for (let y = w.y0; y <= w.y1; y++) v.clear(x, y, -2);
+    }
+    for (let x = w.ax0; x <= w.ax1; x++) v.clear(x, w.y1 + 1, -2);
+
+    for (let x = w.x0; x <= w.x1; x++) {
+      for (let y = w.y0; y <= w.y1; y++) v.set(x, y, -3, P.emit, "emissive");
+    }
+    for (let x = w.ax0; x <= w.ax1; x++) v.set(x, w.y1 + 1, -3, P.emit, "emissive");
+
+    const topY = w.y1 + 2;
+    for (let x = w.x0 - 1; x <= w.x1 + 1; x++) {
+      if (x >= -12 && x <= 1) {
+        if (w.y0 - 1 >= 1) v.set(x, w.y0 - 1, -2, P.darkWood, "matte");
+        v.set(x, topY, -2, P.darkWood, "matte");
+      }
+    }
+    for (let y = w.y0 - 1; y <= w.y1 + 1; y++) {
+      if (w.x0 - 1 >= -12 && w.x0 - 1 <= 1) v.set(w.x0 - 1, y, -2, P.darkWood, "matte");
+      if (w.x1 + 1 >= -12 && w.x1 + 1 <= 1) v.set(w.x1 + 1, y, -2, P.darkWood, "matte");
+    }
+    for (let x = w.ax0; x <= w.ax1; x++) v.set(x, topY, -2, P.darkWood, "matte");
+  }
+
+  for (const w of frontWindows) makeArchWindow(w);
+
+  // left side window
+  for (let z = -9; z <= -6; z++) {
+    for (let y = 9; y <= 11; y++) v.clear(-12, y, z);
+  }
+  for (let z = -8; z <= -7; z++) v.clear(-12, 12, z);
+  for (let z = -9; z <= -6; z++) {
+    for (let y = 9; y <= 11; y++) v.set(-11, y, z, P.emit, "emissive");
+  }
+  for (let z = -8; z <= -7; z++) v.set(-11, 12, z, P.emit, "emissive");
+  for (let z = -10; z <= -5; z++) {
+    v.set(-12, 8, z, P.darkWood, "matte");
+    v.set(-12, 13, z, P.darkWood, "matte");
+  }
+  for (let y = 8; y <= 12; y++) {
+    v.set(-12, y, -10, P.darkWood, "matte");
+    v.set(-12, y, -5, P.darkWood, "matte");
+  }
+
+  // right side window
+  for (let z = -9; z <= -6; z++) {
+    for (let y = 9; y <= 11; y++) v.clear(0, y, z);
+  }
+  for (let z = -8; z <= -7; z++) v.clear(0, 12, z);
+  for (let z = -9; z <= -6; z++) {
+    for (let y = 9; y <= 11; y++) v.set(-1, y, z, P.emit, "emissive");
+  }
+  for (let z = -8; z <= -7; z++) v.set(-1, 12, z, P.emit, "emissive");
+  for (let z = -10; z <= -5; z++) {
+    v.set(0, 8, z, P.darkWood, "matte");
+    v.set(0, 13, z, P.darkWood, "matte");
+  }
+  for (let y = 8; y <= 12; y++) {
+    v.set(0, y, -10, P.darkWood, "matte");
+    v.set(0, y, -5, P.darkWood, "matte");
+  }
+
+  // back window
+  for (let x = -7; x <= -4; x++) {
+    for (let y = 9; y <= 11; y++) v.clear(x, y, -12);
+  }
+  for (let x = -6; x <= -5; x++) v.clear(x, 12, -12);
+  for (let x = -7; x <= -4; x++) {
+    for (let y = 9; y <= 11; y++) v.set(x, y, -11, P.emit, "emissive");
+  }
+  for (let x = -6; x <= -5; x++) v.set(x, 12, -11, P.emit, "emissive");
+  for (let x = -8; x <= -3; x++) {
+    v.set(x, 8, -12, P.darkWood, "matte");
+    v.set(x, 13, -12, P.darkWood, "matte");
+  }
+  for (let y = 8; y <= 12; y++) {
+    v.set(-8, y, -12, P.darkWood, "matte");
+    v.set(-3, y, -12, P.darkWood, "matte");
+  }
+
+  // ---------- hub and four angled sails ----------
+  v.box(-8, 19, -1, -4, 23, 2, P.darkWood, "matte");
+  v.sphere(-6, 21, 2, 2, P.darkWood, "matte");
+  v.box(-7, 20, -2, -5, 22, -1, P.darkWood, "matte");
+  v.set(-6, 21, -2, P.metal, "metal");
+
+  const hubX = -6, hubY = 21, hubZ = 4;
+  const bladeAngles = [
+    Math.PI / 6,
+    Math.PI / 6 + Math.PI / 2,
+    Math.PI / 6 + Math.PI,
+    Math.PI / 6 + 3 * Math.PI / 2,
+  ];
+  const bl = 20, bw = 5, br = 3;
+
+  for (const a of bladeAngles) {
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const corners = [
+      [hubX + ca * br - sa * (bw / 2), hubY + sa * br + ca * (bw / 2)],
+      [hubX + ca * br + sa * (bw / 2), hubY + sa * br - ca * (bw / 2)],
+      [hubX + ca * (br + bl) - sa * (bw / 2), hubY + sa * (br + bl) + ca * (bw / 2)],
+      [hubX + ca * (br + bl) + sa * (bw / 2), hubY + sa * (br + bl) - ca * (bw / 2)],
+    ];
+    const minX = Math.floor(Math.min(...corners.map(c => c[0])));
+    const maxX = Math.ceil(Math.max(...corners.map(c => c[0])));
+    const minY = Math.floor(Math.min(...corners.map(c => c[1])));
+    const maxY = Math.ceil(Math.max(...corners.map(c => c[1])));
+
+    for (let gx = minX; gx <= maxX; gx++) {
+      for (let gy = minY; gy <= maxY; gy++) {
+        const dx = gx - hubX, dy = gy - hubY;
+        const t = dx * ca + dy * sa;
+        const w = -dx * sa + dy * ca;
+        if (t >= br && t <= br + bl && w >= -bw / 2 && w <= bw / 2) {
+          const t2 = t - br;
+          const z = hubZ + Math.round(t2 * 0.15);
+          const edge = (t2 < 0.5 || t2 > bl - 0.5 || w < -0.5 || w > bw / 2 - 0.5);
+          const lattice = (Math.floor(t2) % 3 === 0 || Math.abs(w) < 0.6);
+          const col = (edge || lattice) ? P.darkWood : (Math.random() < 0.15 ? P.canvasDark : P.canvas);
+          v.set(gx, gy, z, col, "matte");
+          v.set(gx, gy, z + 1, col, "matte");
+        }
+      }
+    }
+
+    // spoke connecting hub to blade root
+    for (let r = 0; r <= br; r++) {
+      const gx = Math.round(hubX + ca * r);
+      const gy = Math.round(hubY + sa * r);
+      v.set(gx, gy, hubZ, P.darkWood, "matte");
+      v.set(gx, gy, hubZ + 1, P.darkWood, "matte");
+    }
+  }
+
+  // ---------- foliage ----------
+  // tree 1
+  v.box(-23, 1, 13, -21, 6, 15, P.wood, "matte");
+  v.line(-22, 6, 14, -26, 9, 12, P.wood, "matte");
+  v.line(-22, 6, 14, -18, 9, 16, P.wood, "matte");
+  v.sphere(-22, 8, 14, 5, P.grass, "matte");
+  v.sphere(-24, 10, 13, 3, P.grassDark, "matte");
+  v.sphere(-20, 9, 15, 3, P.grassLight, "matte");
+  v.sphere(-22, 11, 14, 3, P.grassDark, "matte");
+
+  // tree 2
+  v.box(17, 1, -21, 19, 6, -19, P.wood, "matte");
+  v.line(18, 6, -20, 14, 9, -22, P.wood, "matte");
+  v.line(18, 6, -20, 22, 9, -18, P.wood, "matte");
+  v.sphere(18, 8, -20, 4, P.grass, "matte");
+  v.sphere(16, 9, -22, 3, P.grassDark, "matte");
+  v.sphere(20, 9, -18, 3, P.grassLight, "matte");
+
+  // tree 3
+  v.box(-9, 1, -27, -7, 5, -25, P.wood, "matte");
+  v.sphere(-8, 7, -26, 3.5, P.grass, "matte");
+  v.sphere(-10, 8, -26, 2, P.grassDark, "matte");
+
+  // shrubs
+  const shrubs = [
+    [-14, 24], [2, 26], [14, 24], [-26, 8], [24, 2],
+    [-14, 30], [0, -28], [30, -6], [-32, -2],
+  ];
+  for (const [sx, sz] of shrubs) {
+    const r = Math.hypot(sx, sz);
+    const y = r <= 28 ? 1 : (r <= 33 ? 0 : -1);
+    v.sphere(sx, y, sz, 2.5, P.grassDark, "matte");
+    v.sphere(sx, y + 1, sz, 1.5, P.grassLight, "matte");
+  }
+
+  // rocks
+  v.sphere(8, -1, -26, 3, P.rock, "matte");
+  v.sphere(-30, 0, 6, 3, P.rock, "matte");
+  v.sphere(28, -1, 8, 2.5, P.stoneDark, "matte");
+  v.sphere(34, 0, -4, 2, P.rock, "matte");
+  v.sphere(-20, -1, 30, 2.5, P.stone, "matte");
+
+  // flowers and grass tufts
+  const flowerCols = ["#ff77aa", "#ffcc33", "#ff5533", "#ff88dd"];
+  for (let i = 0; i < 50; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * 30;
+    const x = Math.round(r * Math.cos(a));
+    const z = Math.round(r * Math.sin(a));
+    if (Math.hypot(x, z) > 36) continue;
+    if (x >= -11 && x <= 1 && z >= -2 && z <= 32) continue;
+    if (x >= -13 && x <= 1 && z >= -13 && z <= -2) continue;
+    if (Math.hypot(x - px, z - pz) <= 8) continue;
+    const y = r <= 28 ? 1 : (r <= 33 ? 0 : -1);
+    v.set(x, y + 1, z, pick(flowerCols), "matte");
+  }
+
+  for (let i = 0; i < 80; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() * 32;
+    const x = Math.round(r * Math.cos(a));
+    const z = Math.round(r * Math.sin(a));
+    if (Math.hypot(x, z) > 36) continue;
+    if (x >= -11 && x <= 1 && z >= -2 && z <= 32) continue;
+    if (x >= -13 && x <= 1 && z >= -13 && z <= -2) continue;
+    if (Math.hypot(x - px, z - pz) <= 8) continue;
+    const y = r <= 28 ? 1 : (r <= 33 ? 0 : -1);
+    v.set(x, y + 1, z, P.grassLight, "matte");
+  }
+
+  // ---------- trailing roots and hanging vines ----------
+  const roots = [
+    [-6, -4], [-9, 2], [3, -7], [7, -2],
+    [-2, 7], [9, 4], [-10, 5], [1, 9],
+  ];
+  for (const [sx, sz] of roots) {
+    const start = -16 - ((sx + sz) % 3 + 3) % 3;
+    const end = -27 - ((sx - sz) % 3 + 3) % 3;
+    for (let i = 0; i < 2; i++) {
+      const ox = i === 0 ? 0 : 1;
+      const oz = i === 0 ? 1 : -1;
+      const col = i === 0 ? P.root : P.vine;
+      v.line(sx + ox, start, sz + oz, sx + ox, end, sz + oz, col, "matte");
+    }
+  }
+
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 + 0.35;
+    const rx = Math.round(35 * Math.cos(a));
+    const rz = Math.round(35 * Math.sin(a));
+    const len = 4 + Math.floor(Math.random() * 4);
+    for (let y = -1; y >= -1 - len; y--) {
+      v.set(rx, y, rz, pick([P.vine, P.vineLight]), "matte");
+      if (Math.random() < 0.3) v.set(rx + (Math.random() < 0.5 ? 1 : -1), y, rz, P.vineLight, "matte");
+    }
+  }
 }
 ```
-- Simpler: use loops for each side:
-  - Front window above door at y=7..9 maybe? At y=7 towerHW=3, front z=1. But door front z=2; there's a step. Add an arched window on front at y=7:
-    - x=tx, y=7, z=1 (top arch)
-    - x=tx-1..tx+1, y=8, z=1
-    - maybe y=9 x=tx-1..tx+1? That's not arched.
-  - Better window shape:
-    - y=7: one voxel (arch top)
-    - y=8: 2 voxels
-    - y=9: 2 voxels? But y=9 window is higher.
-  - Let's create arch:
-    - top y=8: x=tx
-    - y=7: x=tx-1..tx+1
-    - y=6: x=tx-1..tx+1
-    - y=5: x=tx
-  - That's an arched shape in x direction. On any face, we can set at z=front(y) or x=side.
-  - But if we set emissive on surface, need frame wood around.
-  - Add windows on front at y=6..8, left/right at y=6..8, back at y=6..8.
-  - Since tower is square, we can add windows on all four faces.
-  - Let's implement generic:
-    - For a window centered at tower center, with y from 5 to 8:
-      - Determine which x/z offsets based on shape:
-        - y=5: offsets [0]
-        - y=6: offsets [-1,0,1]
-        - y=7: [-1,0,1]
-        - y=8: [0]
-      - For each offset, on each face, set emissive at:
-        - front: `(tx+offset, y, tz+hw(y))`
-        - back: `(tx+offset, y, tz-hw(y))`
-        - left: `(tx-hw(y), y, tz+offset)`
-        - right: `(tx+hw(y), y, tz+offset)`
-      - Add a frame maybe dark wood around the window; but that may be complex. We can add a wooden frame at the perimeter:
-        - For each face, set wood around top/bottom/sides.
-  - Could simpler make arched windows as glowing diamond with wooden frame. Good.
-- However, if we set emissive at z=front(y), and then later set timber beams at y%4===1, they may not overlap windows. Fine.
-- Add window frames:
-  - For each face and each window, set dark wood at positions adjacent. Perhaps not necessary, but "arched windows" with warm light is enough.
-  - We can set a small frame border using a helper:
-    - For each window, shape offsets; set emissive.
-    - Set frame around: for y in [4,8?], maybe.
-  - Let's not overcomplicate; the emissive shape itself reads as a glowing arched window.
-- Add door and windows after tower body but before roof? Roof starts y=16, windows below. Fine.
-
-- Timber details on tower: maybe a wooden lattice or cross-brace at the front? Could add.
-
-Need "conical shingled roof": Build after tower body. Add a wooden eave.
-- Maybe use `v.cylinder`? Loops easier.
-- Need ensure roof base y=16 overlaps tower top y=15. Good.
-- Add roof ridge and a metal finial.
-- Add roof underside trim dark wood at y=16 around perimeter maybe.
-- Color variation.
-
-- Add a roof overhang at y=16 radius 5.2, at y=17 radius 4.4 etc.
-- Use circular fill; tower square half=4. At base radius 5.4, overhang ~1.4. At y=16, square half=4? tower top at y=15 hw=2. Wait top tower half=2, roof base radius 5.4 means huge overhang over top. The roof starts at y=16 and tower top at y=15 half=2; roof base overhangs by 3.4. That's too wide. Need adjust tower top radius or roof base.
-- Tower taper: base y=1 hw=4, top y=15 hw=2. Roof base should be around 3.5 at y=16, not 5.4. Set roof base radius 3.8. That covers top hw=2 with overhang 1.8. Good.
-- But roof base at y=16 is just above tower top y=15; tower top face at y=15 half=2. Roof base radius 3.8 at y=16 is 1.8 overhang each side. Fine.
-- Cone layers: y=16 radius 3.8, y=22 radius 0.2. At y=19 radius 1.9. Good.
-- Add eave trim maybe at y=16.
-
-- Could make tower top half=2, so roof base 3.8.
-- Sails centered at y=14, z=5; roof front extent at y=16 radius 3.8 around z=-2 => front z=1.8. Sails at z=5 clear.
-- Upward sail tip y≈20, z=5; roof at y=20 radius=1.4 around z=-2 => z=-0.6; clear.
-
-- Hub at z=0..4; roof at y=16 extends to z=-2+3.8=1.8. Hub top y=15, so no overlap. Good.
-
-- Need hub project from front face at y=14: front z=0. Hub box z=0..4. Sails z=5..6.
-
-- The tower front face at y=1..4 has z=2, but at y=5..15 front z decreases from 1 to 0? Let's compute hw:
-  - y=1 hw=4, front=2.
-  - y=2 hw=round(3.76)=4, front=2.
-  - y=3 hw=round(3.64)=4, front=2.
-  - y=4 hw=round(3.52)=4, front=2.
-  - y=5 hw=round(3.4)=3, front=1.
-  - y=6 hw=round(3.28)=3, front=1.
-  - y=7 hw=round(3.16)=3, front=1.
-  - y=8 hw=round(3.04)=3, front=1.
-  - y=9 hw=round(2.92)=3, front=1.
-  - y=10 hw=round(2.8)=3, front=1.
-  - y=11 hw=round(2.68)=3, front=1.
-  - y=12 hw=round(2.56)=3, front=1.
-  - y=13 hw=round(2.44)=2, front=0.
-  - y=14 hw=round(2.32)=2, front=0.
-  - y=15 hw=round(2.2)=2, front=0.
-- So front face at y=1..4 is z=2, then z=1 for y=5..12, then z=0 for y=13..15. The tower has a step at y=5 and y=13. This is okay.
-- Door at y=1..4 on z=2.
-- Windows at y=6..9 on z=1.
-- Hub at y=13..15 front z=0.
-- Good.
-
-- However, the tower body filled as a square with varying half-width; at y=5 the front face steps in from z=2 to z=1. There may be a ledge of stone? We fill each y independently, so at y=5 front z=1..1, and y=4 front z=2..2; the overhang at y=4 extends one voxel outside. That's natural.
-- Add stone color variation.
-
-- For tower "stone-and-timber", add timber frame at corners and horizontal. Good.
-
-- Need path leading up to door: path from z=2 (door front) to z=13. At z=2, terrain groundH maybe x=-5,z=2 r=5.3, h=1. Door at y=1. Path at y=1. Great.
-
-- Add path to door step? The path at z=2 is at y=1, door front face at y=1? The door is on tower front face z=2 at y=1. Path at x=tx-1..tx+1,z=2,y=1 would overlap the door front face! Wait the tower front face at z=2, so the tower wall itself occupies x=-9..-1,z=2. Our path at z=2 would set voxels inside the tower wall (overwriting tower front) if we set path after tower. We should build path before tower or ensure path starts at z=3, not z=2. Door front at z=2. Path should approach door; start at z=3. The path width x=tx-1..tx+1, z=3..13. At z=3, path voxels are in front of door z=2. Good.
-- Path from z=3 to z=13.
-- At z=3 groundH=1 (r=6.1? x=-5,z=3 r=5.8, h=1) so path at y=1. At z=8 groundH=0. Step down. Good.
-- Door at z=2; path starts z=3. Nice.
-- Add a small stone step at z=2? The tower wall is there. Maybe add a small doormat/cobblestone at z=3.
-- But requirement "cobblestone path leading up to the door" okay.
-
-- Pond at x=2,z=8. Path at x=-5. Good.
-
-- Waterfall at x=0,z=15. The outer edge at r=15; path at z=13 x=-5 r=11.8, not near.
-
-- Need ensure island edge at waterfall. We should force a grass cell at x=0,z=14 maybe so the waterfall starts from edge. Our stream at x=-1..1,z=10..15 sets water on surface; at z=14, r=14, inside; at z=15, r=15, inside or edge. Good.
-
-- Maybe add water at x=0,z=14 y=0; waterfall at z=15 y=0. The stream is one voxel in front? Actually z=14 water at y=0 (hy maybe 0), cliff edge at z=15. Good.
-- At x=0,z=15, stream sets water y=0, then waterfall column at same cell. Good.
-
-- Add foam at z=15 y=0. Great.
-
-- Could add a small waterfall "lip" at y=1? White foam at y=0 and y=1. We'll set.
-
-- Need ensure water column doesn't intersect tower? x=0, tower at x=-5. No.
-
-- Could add water base splash at y=-8? fine.
-
-Need maybe add a small "spring" with a rock source. Add a stone at pond center.
-
-- Add shrubs and rocks on the back side to frame.
-
-Let's think about hidden requirement: "floating island: a lush terraced grassy top around y = 0 and an irregular, tapering rocky underside descending below y = 0 (into negative y down to roughly -20), with trailing roots and hanging green vines." We have top y=0/1/2, underside to -20. Good.
-- "Waterfall: a spring pooling on the island top and spilling over the cliff edge as a cascading "glass" blue waterfall with white foam at the lip." We have pond and waterfall. Good.
-- "Windmill tower: a tapering stone-and-timber windmill tower with a conical shingled roof, a warm "emissive" doorway and arched windows, and a cobblestone path leading up to the door." Good.
-- "Four angled sails: a rotating hub projecting from the front face with four angled lattice sails framed in dark wood and pale canvas cloth." Good.
-- "Foliage detail: at least one stylized tree, shrubs, or rocks framing the island so it reads as a complete diorama from every angle." Good.
-
-Need maybe use "rotating" hub? Static voxel art but a hub suggests rotation. We can add a small rotating cross in hub? Not necessary.
-
-Need maybe add a windmill tail? no.
-
-Need code final. But let's be meticulous with function calls and syntax.
-
-Let's write full code in a fenced block. No imports. Ensure exactly one fenced block and nothing outside. We can include comments? The user said exactly one fenced js code block defining function build(v) { ... } and nothing else outside it. Comments inside are fine. We can include concise comments maybe.
-
-Need ensure not over 150k voxels. We can estimate loops. Terrain:
-- x,z from -18..18 = 1521 cells, but inside r<=~16 so ~800. Each fill ~ up to 23 -> ~13k. Fine.
-- Roots/vines ~300.
-- Tower ~700.
-- Roof ~300.
-- Sails ~3000.
-- Foliage ~1k.
-- Total <20k. Good.
-
-Potential issue: `Math.random()` called in loops can make colors inconsistent but fine.
-- Need avoid `NaN` due `Math.hypot`; okay.
-- Need maybe not call `v.set` with y=129? We won't.
-- Sails tip y ~20. Fine.
-- Roof at y=22, finial y=23 maybe within 128.
-- Vines y down to maybe -20. Fine.
-- Root y down to -28. Bounds safe.
-
-Let's design exact code.
-
-Pseudo:
-
-```
-function build(v) {
-  const TAU = Math.PI*2;
-  const rand = () => Math.random();
-  const n2 = (x,z) => Math.sin(x*0.37+z*0.71)*0.55 + Math.cos(x*0.19-z*0.53)*0.45;
-  const pick = arr => arr[Math.floor(rand()*arr.length)];
-  const clampi = (n,a,b)=>Math.max(a,Math.min(b,n));
-  function set(x,y,z,color,mat){ ... }
-  function box(...) { ... }
-  function sphere(...) { ... }
-
-  const tx=-5, tz=-2;
-  function towerBaseArea(x,z){
-    return x>=-10 && x<=0 && z>=-7 && z<=3;
-  }
-  function edgeRadius(x,z){ return 15 + n2(x*0.47,z*0.41)*1.3; }
-  function insideIsland(x,z){ return Math.hypot(x,z)<=edgeRadius(x,z); }
-  function groundH(x,z){
-    if(towerBaseArea(x,z)) return 1;
-    const r=Math.hypot(x,z);
-    let h = r<=4?2 : r<=10?1 : 0;
-    const n=n2(x,z);
-    if(r<=4) h += (n>0.82?1:0);
-    else if(r<=10) h += (n>0.88?1:0);
-    else h += (n>0.74?1:0);
-    return clampi(h,0,3);
-  }
-  function bottomDepth(x,z){
-    const r=Math.hypot(x,z);
-    let d=(1-Math.min(r,16)/16)*20 + n2(x*0.61,z*0.37)*3;
-    return Math.max(1,Math.round(d));
-  }
-  function stoneCol(x,z){
-    const r=rand();
-    if(r<0.2) return "#8a8175";
-    if(r<0.45) return "#7e7569";
-    if(r<0.7) return "#756c61";
-    if(r<0.9) return "#837a6e";
-    return "#6d6459";
-  }
-  function soilCol(){
-    return pick(["#8b6b4a","#826445","#7a5d40","#907254"]);
-  }
-  function grassCol(){
-    return pick(["#5fbf46","#57b43d","#68c74f","#52a83a","#61bd48"]);
-  }
-  function rockCol(){
-    return pick(["#7a7166","#6e675c","#655d53","#787064","#6a6257"]);
-  }
-  function deepCol(){
-    return pick(["#5a534a","#554e45","#4f4940"]);
-  }
-  function cobbleCol(){
-    return pick(["#9c9284","#8e8476","#a59a8a","#857b6e","#968c7e"]);
-  }
-
-  // terrain
-  for (let x=-18;x<=18;x++){
-    for(let z=-18;z<=18;z++){
-      if(!insideIsland(x,z)) continue;
-      const hy=groundH(x,z);
-      const d=bottomDepth(x,z);
-      for(let y=hy;y>=-d;y--){
-        let c;
-        if(y===hy) c=grassCol();
-        else if(y>=hy-2) c=soilCol();
-        else if(y<-12) c=deepCol();
-        else c=rockCol();
-        set(x,y,z,c,"matte");
-      }
-    }
-  }
-```
-
-- Note: `n2` returns [-1,1]. `edgeRadius` can be 13.7..16.3. Loops up to 18 capture. Good.
-- bottomDepth formula: `(1-Math.min(r,16)/16)*20` at r=0 20; r=15 1.25; r=16 0 -> +noise; max 1.
-- `stoneCol(x,z)` function params unused; remove or use. Better just `stoneCol()`.
-- `groundH` uses towerBaseArea. Fine.
-
-- Add subtle top texture: for each cell, maybe if rand small set darker grass or pebbles. Could do later.
-
-- Path:
-```
-  for (let z=3; z<=13; z++){
-    for (let x=tx-1; x<=tx+1; x++){
-      const hy=groundH(x,z);
-      if(hy>=0) set(x,hy,z,cobbleCol(),"matte");
-    }
-  }
-```
-- But at z=3..7 groundH=1; z=8..13 groundH=0. The path at z=8..13 could overlap the pond/stream? Path x=-6..-4, no.
-- Need add edging stones:
-```
-for z...:
-  for x=tx-2..tx+2: maybe only if not path? Could be.
-```
-- Not necessary.
-
-- Add path texture maybe two colors.
-
-- Pond:
-```
-  const pondX=2,pondZ=8;
-  const water = "#3fa9ff";
-  for (let x=-2;x<=6;x++) for(let z=5;z<=11;z++){
-    const dx=x-pondX,dz=z-pondZ;
-    const dd=Math.hypot(dx,dz);
-    if(dd<=2.8){
-      const hy=groundH(x,z);
-      if(hy>=0){
-        set(x,hy,z,water,"glass");
-        if(hy>0) set(x,hy-1,z,"#2a8fd8","glass");
-      }
-    } else if(dd<=3.6){
-      const hy=groundH(x,z);
-      if(hy>=0) set(x,hy,z,pick(rockRim),"matte");
-    }
-  }
-```
-- But at hy=1, setting water at y=1 and y=0 deep glass. At y=0 is soil; overwritten with glass. Good.
-- At hy=0, set water at y=0 only.
-- Pond at x=-1..5,z=5..11. Some of these cells may have hy=0/1. Good.
-- Stream:
-```
-  for (let z=10; z<=15; z++) for(let x=-1;x<=1;x++){
-    const hy=groundH(x,z);
-    if(hy>=0) set(x,hy,z,water,"glass");
-  }
-```
-- At z=15, x=-1..1. Set water at surface. Then waterfall column at same cells.
-- Maybe set a couple of stream stones.
-- Could also set water at z=10 x=0..1 to connect pond. Pond covers x=0? Pond radius includes x=0,z=9 maybe; stream starts z=10. Good.
-- Add stream channel deeper? no.
-
-- Waterfall:
-```
-  const wfX=0,wfZ=15,foam="#ffffff";
-  for (let y=0;y>=-7;y--){
-    for(let x=-1;x<=1;x++) set(x,y,wfZ,water,"glass");
-    if(y<=-2){
-      set(-2,y,wfZ,water,"glass");
-      set(2,y,wfZ,water,"glass");
-    }
-    if(y<=-5){
-      set(-2,y,wfZ-1,water,"glass");
-      set(2,y,wfZ-1,water,"glass");
-    }
-  }
-  // foam
-  for(let x=-1;x<=1;x++){
-    set(x,0,wfZ,foam,"matte");
-    set(x,1,wfZ,foam,"matte");
-    if(x===-1) set(x,0,wfZ-1,foam,"matte");
-    if(x===1) set(x,0,wfZ-1,foam,"matte");
-  }
-  // foam splash
-  for(let i=0;i<10;i++){
-    set(wfX+Math.round((rand()-0.5)*3), -6-Math.floor(rand()*3), wfZ+Math.round((rand()-0.5)*2), foam,"matte");
-  }
-```
-- Need "cascading" maybe add water droplets at x=±2,y=-3..-6. Fine.
-- But if we set waterfall column at z=15 and later vine/roots maybe overlap, okay.
-
-- Add pond rim stones maybe already.
-- Add a spring source rock at pond center:
-```
-  const psy=groundH(pondX,pondZ);
-  set(pondX,psy,pondZ,"#8f867a","matte");
-```
-- But this would be inside water. Fine.
-
-- Foliage:
-  - Tree at central.
-```
-  const treeX=2,treeZ=2;
-  const treeBase=groundH(treeX,treeZ);
-  for(let y=treeBase;y<=treeBase+4;y++){
-    set(treeX,y,treeZ,pick(["#6b4428","#634025"]),"matte");
-    if(y>=treeBase+2){
-      set(treeX+1,y,treeZ,"#5f3d23","matte");
-      set(treeX-1,y,treeZ,"#5f3d23","matte");
-    }
-  }
-  // branches
-  set(treeX+1,treeBase+4,treeZ,"#5f3d23","matte");
-  set(treeX-1,treeBase+4,treeZ,"#5f3d23","matte");
-  set(treeX,treeBase+4,treeZ+1,"#5f3d23","matte");
-  // canopy
-  sphere(treeX,treeBase+6,treeZ,2,"#4e9f3d","matte");
-  sphere(treeX+1,treeBase+5,treeZ-1,1,"#57ad45","matte");
-  sphere(treeX-1,treeBase+5,treeZ+1,1,"#57ad45","matte");
-  sphere(treeX,treeBase+5,treeZ+1,1,"#60b84f","matte");
-  sphere(treeX,treeBase+7,treeZ,1,"#60b84f","matte");
-```
-- Tree base at y=2, canopy to y=9 maybe. Good.
-
-- Shrubs:
-```
-  const shrubs = [[6,-5],[-8,4],[9,3],[-3,8],[7,7],[-7,-7],[2,-5],[-10,0],[3,-8],[-2,-9],[8,-2],[-6,8]];
-  for (const [x,z] of shrubs){
-    const hy=groundH(x,z);
-    if(hy<0) continue;
-    sphere(x,hy+1,z,1,pick(["#4e9f3d","#57ad45","#5ab04a"]),"matte");
-    if(rand()<0.6) sphere(x+1,hy+1,z,1,pick(["#52a43f","#5cb24c"]),"matte");
-    if(rand()<0.4) sphere(x,hy+1,z+1,1,"#4a9439","matte");
-  }
-```
-- Ensure sphere(x,hy+1,z,1) sets a single voxel at center; with radius 1, it will fill center and maybe neighbors? likely radius 1 yields cross? Actually v.sphere radius 1 fills only center? Could be 1 or 5. Fine.
-- Use `sphere` helper with radius maybe 1.2; API likely supports integer? Use 1 or 2.
-- Add shrubs with `v.box`? Maybe better `v.sphere(...,1,...)` gives small.
-
-- Rocks:
-```
-  const rocks = [[-10,6],[10,-6],[11,2],[-11,-2],[5,-10],[-5,11],[13,7],[-13,5],[12,-4],[-12,0]];
-  for (const [x,z] of rocks){
-    const hy=groundH(x,z);
-    if(hy<0) continue;
-    sphere(x,hy+1,z,1,pick(["#7c7468","#6f685e","#857d71"]),"matte");
-    if(rand()<0.5) set(x+1,hy+1,z,pick(["#756d62"]),"matte");
-    if(rand()<0.5) set(x,hy+1,z+1,pick(["#756d62"]),"matte");
-  }
-```
-- `groundH` for x,z inside island. If outside, skip.
-
-- Add small stones on top random:
-```
-  for(let i=0;i<30;i++){
-    const a=rand()*TAU, r=Math.sqrt(rand())*13;
-    const x=Math.round(Math.cos(a)*r), z=Math.round(Math.sin(a)*r);
-    const hy=groundH(x,z);
-    if(hy>=0 && !towerBaseArea(x,z) && Math.hypot(x-tx,z-tz)>5) ...
-  }
-```
-- Not necessary.
-
-- Grass tufts:
-```
-  for (let i=0;i<60;i++){
-    const a=rand()*TAU, r=Math.sqrt(rand())*13;
-    const x=Math.round(Math.cos(a)*r), z=Math.round(Math.sin(a)*r);
-    const hy=groundH(x,z);
-    if(hy<0) continue;
-    // skip tower path/pond maybe
-    if (towerBaseArea(x,z)) continue;
-    if (Math.abs(x-tx)<=1 && z>=3 && z<=13) continue;
-    if (Math.abs(x-pondX)<=3 && Math.abs(z-pondZ)<=3) continue;
-    set(x,hy+1,z,pick(["#68c74f","#6fd258","#5fbf46"]),"matte");
-    if(rand()<0.2) set(x,hy+1,z,"#ffd54f","matte");
-  }
-```
-- Need not add tufts on waterfall? no.
-- Add flowers `#ff77aa`, `#ffde59`, etc.
-
-- Roots and vines:
-```
-  // roots
-  for(let k=0;k<14;k++){
-    const a=k/14*TAU + 0.3;
-    const rr=7+rand()*5;
-    const x=Math.round(Math.cos(a)*rr), z=Math.round(Math.sin(a)*rr);
-    if(!insideIsland(x,z)) continue;
-    let y=-bottomDepth(x,z);
-    if(y > -8) continue;
-    set(x,y,z,pick(["#4b3421","#3f2c1c"]),"matte");
-    let ox=x, oz=z;
-    const len=5+Math.floor(rand()*5);
-    for(let t=1;t<=len;t++){
-      ox += Math.round((rand()-0.5)*0.8);
-      oz += Math.round((rand()-0.5)*0.8);
-      const ny=Math.max(-31,y-t);
-      set(ox,ny,oz,pick(["#4b3421","#3f2c1c"]),"matte");
-      if(rand()<0.2) set(ox+1,ny,oz,"#3f2c1c","matte");
-    }
-  }
-```
-- But if y maybe -20; good.
-- Add roots around underside all angles.
-
-- Vines:
-```
-  for(let k=0;k<20;k++){
-    const a=k/20*TAU;
-    const rr=12+rand()*2.5;
-    const x=Math.round(Math.cos(a)*rr), z=Math.round(Math.sin(a)*rr);
-    if(!insideIsland(x,z)) continue;
-    let y=groundH(x,z);
-    if(y<0) continue;
-    let ox=x, oz=z;
-    const vine=pick(["#4f9e3a","#57ad45","#459033"]);
-    set(ox,y,oz,vine,"matte");
-    const len=4+Math.floor(rand()*8);
-    for(let t=1;t<=len;t++){
-      ox += Math.round((rand()-0.5)*0.7);
-      oz += Math.round((rand()-0.5)*0.7);
-      const ny=y-t;
-      set(ox,ny,oz,vine,"matte");
-      if(rand()<0.18) set(ox,ny,oz+1,"#5cb24c","matte");
-    }
-  }
-```
-- Need if vine starts at outer edge and goes down, maybe overlaps island. Fine.
-- Add vines on underside at some root positions maybe.
-
-- Need maybe add hanging vines from the top edge; our vines start at outer circumference and descend. Good.
-- Add trailing roots at underside; good.
-
-- Tower build:
-```
-  const stoneCols=["#9a8f7d","#948a78","#8e8473","#a09583","#877d6d"];
-  function towerHW(y){ return Math.max(1, Math.round(4 - 0.12*(y-1))); }
-  for(let y=1;y<=15;y++){
-    const hw=towerHW(y);
-    for(let x=tx-hw;x<=tx+hw;x++){
-      for(let z=tz-hw;z<=tz+hw;z++){
-        set(x,y,z,pick(stoneCols),"matte");
-      }
-    }
-    // corners timber
-    set(tx-hw,y,tz-hw,"#4a2f1d","matte");
-    ...
-    if(y%4===1){
-      for(let x=tx-hw;x<=tx+hw;x++){
-        set(x,y,tz-hw,"#4a2f1d","matte");
-        set(x,y,tz+hw,"#4a2f1d","matte");
-      }
-      for(let z=tz-hw;z<=tz+hw;z++){
-        set(tx-hw,y,z,"#4a2f1d","matte");
-        set(tx+hw,y,z,"#4a2f1d","matte");
-      }
-    }
-    // maybe diagonal braces on faces
-    if(y===2||y===6||y===10){
-      // add some diagonal timber? optional
-    }
-  }
-```
-- `set(x,y,z,"#4a2f1d","matte")` corners.
-- At y=1, hw=4, body 9x9. Corners at (-9,-6),(-9,2),(-1,-6),(-1,2).
-- Need timber frame maybe vertical posts at corners and midpoints.
-- Good.
-- But adding timber on all faces after body may overwrite stone. Fine.
-- Add timber horizontal beams at y=1,5,9,13 maybe (y%4===1).
-- Add small braces: `for`? Not necessary.
-
-- Add door and windows:
-```
-  // doorway frame and emissive
-  const doorTop=4;
-  for(let y=1;y<=doorTop;y++){
-    const z=tz+towerHW(y);
-    set(tx-2,y,z,"#4a2f1d","matte");
-    set(tx+2,y,z,"#4a2f1d","matte");
-    set(tx,y,z+1,"#4a2f1d","matte"); // maybe lintel? Actually z+1 in front, not part of wall. Could be frame.
-  }
-  for(let x=tx-2;x<=tx+2;x++) set(x,doorTop,z,"#4a2f1d","matte");
-  for(let y=1;y<=3;y++){
-    const z=tz+towerHW(y);
-    for(let x=tx-1;x<=tx+1;x++) set(x,y,z,"#ffb24a","emissive");
-  }
-  // top arch
-  const zTop=tz+towerHW(doorTop);
-  set(tx,doorTop,zTop,"#ffb24a","emissive");
-```
-- But frame at z+1 might float; okay.
-- Need door "warm emissive doorway" with maybe dark frame. Good.
-- Add door step:
-```
-  set(tx,0? or ground, z=3, cobble)
-```
-- Path already.
-
-- Arched windows on all four faces:
-```
-  function windowOffsets(y){
-    if(y===5) return [0];
-    if(y===8) return [0];
-    return [-1,0,1];
-  }
-  const winY=[5,6,7,8];
-  for(const y of winY){
-    const hw=towerHW(y);
-    const offs=windowOffsets(y);
-    for(const off of offs){
-      set(tx+off,y,tz+hw,"#ffb24a","emissive"); // front
-      set(tx+off,y,tz-hw,"#ffb24a","emissive"); // back
-      set(tx-hw,y,tz+off,"#ffb24a","emissive"); // left
-      set(tx+hw,y,tz+off,"#ffb24a","emissive"); // right
-    }
-  }
-```
-- This creates arched windows all four sides, from y=5 to 8. But y=5 front z=1, y=8 front z=1. Good.
-- Add window frame dark wood around each? Could set some dark wood on adjacent positions, but if windows on all sides, maybe just add a small dark stone frame.
-- We can add:
-```
-  for(const y of winY){
-    const hw=towerHW(y), z=tz+hw;
-    // front window frame maybe
-  }
-```
-- Let's add wooden frames only maybe not necessary.
-- But the door is at front y=1..4; windows at y=5..8. Good.
-- Ensure windows don't overlap timber beams at y=5? Our horizontal beams at y%4===1 -> y=5,9,13. At y=5, we set full horizontal beam around front/back and sides. Then window emissive at y=5 would be at center of beam and would cover one voxel. The beam around still visible. Good.
-- Windows are recessed? They sit on surface. Good.
-- Add frames:
-  - For each face, maybe set dark wood around the window shape at y=5: top and y=8 bottom, and edges. But not necessary.
-- Could add wooden window frames:
-  - For front face: at y=4? Door top there. Hmm.
-- Let's add a simple dark frame around window arch:
-```
-function addWindowFrame(y0,y1,face){}
-```
-- Maybe too complex. The emissive shape itself is enough.
-
-- Add roof:
-```
-  const roofCols=["#6b4630","#7a543a","#5f3d29","#815a40"];
-  for(let y=16;y<=22;y++){
-    const t=(y-16)/6;
-    const r=3.9*(1-t)+0.05;
-    for(let x=tx-5;x<=tx+5;x++) for(let z=tz-5;z<=tz+5;z++){
-      if(Math.hypot(x-tx,z-tz)<=r){
-        const c=pick(roofCols);
-        set(x,y,z,c,"matte");
-      }
-    }
-  }
-  // ridges/finial
-  set(tx,22,tz,"#3f2a19","matte");
-  set(tx,23,tz,"#3f2a19","matte");
-  set(tx,24,tz,"#9a9a9a","metal");
-```
-- At y=16 radius 3.9, covers tower top y=15 half=2 and overhang. Good.
-- But at y=22 radius ~0.05; only maybe center voxel if within. Our loop x=tx,z=tz: hypot 0 <=0.05 -> yes. Good.
-- Add eaves:
-```
-  // maybe set a dark wood ring at y=16
-  for angle... set perimeter.
-```
-- Not necessary.
-- Shingle variation: use row color:
-```
-const base = y%2 ? "#6b4630" : "#7a543a"; set with random variation.
-```
-- Add small wooden trim at roof base:
-```
-  for(let a=0;a<360;a+=10){
-    const x=Math.round(tx+3.5*Math.cos(...)), z=...
-    set(x,16,z,"#4a2f1d","matte");
-  }
-```
-- Good.
-
-- Hub and sails:
-```
-  const hubY=14, hubZ=5, sailZ=5;
-  // hub housing
-  for(let x=tx-1;x<=tx+1;x++) for(let y=13;y<=15;y++) for(let z=0;z<=4;z++){
-    set(x,y,z,"#4a2f1d","matte");
-  }
-  // hub cap
-  sphere(tx,hubY,4,1,"#3f2a19","matte");
-  // maybe shaft
-  for(let z=0;z<=4;z++) set(tx,14,z,"#3f2a19","matte");
-```
-- Wait hub box z=0..4 includes front face z=0 at y=13..15, where tower front face at z=0 for y=13..15. Good. At y=13, front z=0; hub attaches.
-- Add hub cap at z=4. Sails at z=5..6.
-- Need maybe add a wooden cross at hub front:
-```
-  for(let dx=-1;dx<=1;dx++) set(tx+dx,14,5,"#4a2f1d","matte");
-  for(let dy=-1;dy<=1;dy++) set(tx,14+dy,5,"#4a2f1d","matte");
-```
-- But this would overlap sails near center; okay.
-
-- Sails generation:
-```
-  const angles=[Math.PI/4,3*Math.PI/4,5*Math.PI/4,7*Math.PI/4];
-  for(const th of angles){
-    const c=Math.cos(th), s=Math.sin(th);
-    for(let u=1.0;u<=8.2;u+=0.2){
-      for(let vv=-1.4;vv<=1.4;vv+=0.2){
-        const px=tx+c*u - s*vv;
-        const py=hubY+s*u + c*vv;
-        const rx=Math.round(px), ry=Math.round(py);
-        // frame conditions
-        const isEdge = (u<1.4 || u>7.8 || vv<-1.2 || vv>1.2);
-        const isSpars = (Math.abs(u-3.0)<0.12 || Math.abs(u-5.0)<0.12 || Math.abs(u-7.0)<0.12);
-        const isPales = (Math.abs(vv+0.6)<0.12 || Math.abs(vv)<0.12 || Math.abs(vv-0.6)<0.12);
-        const wood = isEdge || isSpars || isPales;
-        const color = wood ? "#3f2a19" : "#f1e6cf";
-        set(rx,ry,sailZ,color,"matte");
-        set(rx,ry,sailZ+1,color,"matte");
-      }
-    }
-  }
-```
-- Need ensure sails aren't too thin? 2 voxels.
-- But canvas panel with lattice lines. Good.
-- However, using u increments 0.2 and v increments 0.2 creates rounded shape. Due rounding, some cells may overlap. Fine.
-- Need "four angled lattice sails framed in dark wood and pale canvas cloth": yes.
-- Maybe set canvas material not emissive. Good.
-- Add sail shadow lines? maybe.
-
-- Potential issue: the frame condition `vv<-1.2 || vv>1.2` but v loops to ±1.4; good.
-- The spars `u=3,5,7` and pales `v=-0.6,0,0.6`. The perimeter wood plus internal creates lattice.
-- Canvas fills all other cells. Good.
-- Need "lattice" maybe more open: We could skip canvas for some interior cells to make gaps:
-```
-const gap = Math.abs(vv)<0.1 && ...? 
-```
-- Could add gaps between canvas and lattice but not necessary.
-- Maybe make the canvas only in rectangular cells between spars:
-  - The lattice lines at u=3,5,7 and v=-0.6,0,0.6 create a grid. The canvas fills between. That's a lattice frame with canvas. Fine.
-
-- Need add a small central hub cross? We'll add.
-
-- Add sails support rod from hub to sail? The hub cap at z=4, sails at z=5, so 1 voxel gap. Maybe set a small connector at (tx,14,4..5). We have hub box z=0..4 and cap at z=4; then sail starts z=5. Good.
-
-- Add "rotating hub projecting from front face" maybe add a visible axle:
-```
-for(let z=0;z<=4;z++) set(tx,14,z,"#4a2f1d","matte");
-```
-
-- Add a small metal windvane on roof? Not required but could use metal.
-- Already set roof finial metal.
-
-- Need maybe add a small metal lantern near door? Could use `emissive`? Not required.
-- Could add stone path stones.
-
-- Add some final top details.
-
-Let's ensure no accidental use of `v.box` with invalid range; our code mostly uses `v.set`. Could use a bit.
-
-Need maybe use `v.hollowBox` to create tower? not necessary.
-
-Potential issues with code and `Math.random()` seeding: no issue.
-
-Let's think about whether the waterfall is "spilling over the cliff edge". Our waterfall column at z=15, x=0. The island top might end at z=14 (edge noise). If we set stream at z=15 too, at y=0, it may float if no cliff at that exact spot. But we carve? We don't carve, so water sits. The island edge at x=0,z=15 might be outside if noise. To ensure a cliff at that spot, perhaps force a grass/stone cell at x=0,z=14 and waterfall at z=15. But if stream at z=14 and waterfall at z=15, the water column at z=15 starts from y=0 at cliff edge. If the island at z=14 has top y=0, then there is no overhang. Good.
-- We can force a "waterfall lip" cell at x=0,z=14,y=0 with grass/stone? Our stream sets water at z

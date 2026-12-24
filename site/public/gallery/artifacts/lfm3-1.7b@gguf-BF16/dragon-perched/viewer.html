@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>lfm3-1.7b@gguf-BF16 — Dragon on a Castle Ruin</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Castle base: stone box\n  v.box(-12, -32, -12, 12, 0, 12, \"#8B7355\", \"matte\");\n\n  // Turret shell (octagonal hollow)\n  v.hollowBox(-4, 3, -4, 4, 6, 4, \"#8B7355\", \"matte\");\n\n  // Broken crenellations: place dark stone at turret corners\n  for (let x = -5; x <= 5; x++) {\n    v.set(x, 3, -4, \"#A0522D\", \"matte\");\n  }\n\n  // Arched doorway / shattered wall section at base\n  v.hollowBox(-6, 0, -6, 6, 1, 6, \"#8B7355\", \"matte\");\n\n  // Scattered rubble at base corners\n  for (let x = -12; x <= 12; x += 3) {\n    for (let z = -12; z <= 12; z += 3) {\n      v.set(x, -32, z, \"#A0522D\", \"matte\");\n    }\n  }\n\n  // Green vines on base edges\n  for (let x = -12; x <= 12; x += 3) {\n    v.set(x, -32, 0, \"#4CAF50\", \"emissive\");\n  }\n\n  // Dragon torso/chest (armored)\n  v.box(-3, 7, -3, 3, 5, 3, \"#2C1810\", \"metal\");\n\n  // Spinal ridges\n  for (let y = 8; y <= 11; y++) {\n    v.line(-3, y, -3, 3, y, -3, \"#1a0f00\", \"emissive\");\n  }\n\n  // Dragon neck (arched)\n  v.box(-2, 7, -2, 2, 3, 2, \"#8B7355\", \"matte\");\n\n  // Horned head tip\n  for (let z = 11; z <= 12; z++) {\n    v.set(0, 11.5, z, \"#FFD700\", \"emissive\");\n  }\n\n  // Snout and jaw area\n  for (let y = 10; y <= 12; y++) {\n    v.set(-1, y, -2, \"#8B7355\", \"matte\");\n  }\n  for (let y = 11; y <= 12; y++) {\n    v.set(0, y, -2, \"#8B7355\", \"metal\");\n  }\n\n  // Glowing eyes\n  for (let x = -1.5; x <= 1.5; x += 0.5) {\n    v.set(x, 11, 0, \"#FFF8DC\", \"emissive\");\n  }\n\n  // Fiery breath: orange flame sphere from jaws\n  v.sphere(0, 13, -1, 2, \"#ff8800\", \"emissive\");\n\n  // Wings (bat-like)\n  v.line(-5, 7, 0, -5, 15, 0, \"#2C1810\", \"metal\");\n  v.hollowBox(-6, 7, -6, -4, 15, 4, \"#2C1810\", \"metal\");\n\n  // Right wing (asymmetric)\n  v.line(5, 7, 0, 5, 15, 0, \"#2C1810\", \"metal\");\n  v.hollowBox(-4, 7, -4, 6, 15, 4, \"#2C1810\", \"metal\");\n\n  // Tail coiled around tower\n  v.cylinder(0, 12, 0, 3, 5, \"#2C1810\", \"metal\");\n\n  // Additional tail curl lines\n  for (let y = 13; y <= 17; y++) {\n    v.line(-1, y, -1, 1, y, -1, \"#4CAF50\", \"emissive\");\n  }\n\n  // Scattered rubble on tower sides\n  for (let x = -10; x <= 10; x += 2) {\n    for (let z = -10; z <= 10; z += 2) {\n      v.set(x, 8, z, \"#A0522D\", \"matte\");\n    }\n  }\n\n  // Vines creeping up tower\n  for (let x = -12; x <= 12; x += 3) {\n    v.set(x, 10, 0, \"#4CAF50\", \"emissive\");\n  }\n\n  // Random variation using Math.random()\n  if (Math.random() < 0.1) {\n    v.set(0, 12, -2, \"#ff6b00\", \"metal\");\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>
