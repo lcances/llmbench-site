@@ -1,0 +1,1223 @@
+---
+import Base from '../../layouts/Base.astro';
+import {
+  SIZE_GROUPS,
+  cellsForModel,
+  familyAndSize,
+  galleryData,
+  quantName,
+  rowSlug,
+  rowTitle,
+  rowVisualScore,
+  sizeGroup,
+} from '../../lib/gallery';
+import { modelPages } from '../../lib/models';
+import { performanceData } from '../../lib/performance';
+
+const gData = galleryData();
+const pData = performanceData();
+const pages = modelPages();
+
+const totalTasks = gData.suite.tasks.length;
+
+// Join gallery quality scores with synced performance curves.
+const points = gData.models
+  .map((m) => {
+    const perfKey = `${m.label}|${m.quant}`;
+    const perf = pData.models[perfKey];
+    if (!perf) return null;
+    const cells = cellsForModel(gData, m.id);
+    const built = [...cells.values()];
+    const vs = rowVisualScore(cells, gData.suite.tasks);
+    const { family, size } = familyAndSize(m);
+    const slug = rowSlug(m.id);
+    const quant = quantName(m);
+    const clean = built.filter((c) => c.verdict === 'delivered').length;
+    return {
+      id: m.id,
+      slug,
+      label: m.label,
+      title: rowTitle(m),
+      quant,
+      family,
+      size: sizeGroup(size),
+      params: size,
+      overall: Number(vs.overall.toFixed(1)),
+      clean,
+      total: totalTasks,
+      galleryHref: `/gallery/#${slug}`,
+      modelHref: m.hf_repo ? (pages.get(m.hf_repo) ?? null) : null,
+      perf,
+    };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+
+const tally = (values: (string | null)[]) => {
+  const n = new Map<string, number>();
+  for (const v of values) if (v) n.set(v, (n.get(v) ?? 0) + 1);
+  return n;
+};
+const byText = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+const families = tally(points.map((p) => p.family));
+const sizes = tally(points.map((p) => p.size));
+const quants = tally(points.map((p) => p.quant));
+
+const familyOrder = [...families.keys()].sort(byText);
+
+const filters = [
+  {
+    name: 'family',
+    legend: 'Family',
+    options: familyOrder.map((v) => ({ value: v, label: v, n: families.get(v)! })),
+  },
+  {
+    name: 'size',
+    legend: 'Size',
+    options: SIZE_GROUPS.filter((g) => sizes.has(g.key)).map((g) => ({
+      value: g.key,
+      label: g.label,
+      n: sizes.get(g.key)!,
+    })),
+  },
+  {
+    name: 'quant',
+    legend: 'Quant',
+    options: [...quants.keys()].sort(byText).map((v) => ({ value: v, label: v, n: quants.get(v)! })),
+  },
+];
+
+const payload = {
+  profiles: pData.profiles,
+  contexts: pData.contexts,
+  families: familyOrder,
+  points,
+};
+const payloadJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
+
+const pageDescription =
+  'Interactive Pareto scatter plot of median output tokens/s at selectable context sizes (512 to 256k) versus Capability Gallery visual quality score across budget and enthusiast GPU tiers.';
+const pageUrl = new URL('/performance/', Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'Speed vs. Quality — Auralis Lab Bench',
+    url: pageUrl,
+    description: pageDescription,
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Speed vs. Quality', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base
+  title="Speed vs. Quality"
+  description={pageDescription}
+  current="performance"
+  ogType="website"
+  jsonLd={jsonLd}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <div class="kicker">Performance vs. quality · Suite {gData.suite.id}</div>
+      <h1>Output speed vs. gallery quality</h1>
+      <p>
+        Median generation throughput (output tokens/s) at selectable context sizes plotted against
+        each model's overall <a href="/gallery/">Capability Gallery</a> score across all {totalTasks}{' '}
+        3D voxel scenes. Upper-right is faster and better.
+      </p>
+      <ul class="qstats">
+        <li>{points.length} models</li>
+        <li>{pData.profiles.length} hardware tiers</li>
+        <li>{pData.contexts.length} context sizes (512–256k)</li>
+        {pData.built_at && <li>index {pData.built_at.slice(0, 10)}</li>}
+      </ul>
+    </header>
+
+    {
+      points.length === 0 ? (
+        <section class="gallery-empty">
+          <h2>No performance data synced yet</h2>
+          <p>
+            Run <code>npm run sync:performance</code> in <code>site/</code> to export median decode
+            speeds from <code>index.sqlite</code>.
+          </p>
+        </section>
+      ) : (
+        <>
+          <section class="perf-controls" aria-label="Chart controls">
+            <div class="perf-control-row">
+              <div class="perf-group">
+                <span class="label">Hardware tier</span>
+                <div class="perf-seg" id="perf-tier-group" role="radiogroup" aria-label="Hardware tier">
+                  {pData.profiles.map((prof, idx) => (
+                    <button
+                      type="button"
+                      class={`perf-seg-btn${idx === 0 ? ' is-active' : ''}`}
+                      data-tier={prof.id}
+                      role="radio"
+                      aria-checked={idx === 0 ? 'true' : 'false'}
+                      title={prof.description}
+                    >
+                      {prof.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div class="perf-group">
+                <label class="label" for="perf-runtime">Runtime</label>
+                <select id="perf-runtime" class="perf-select">
+                  <option value="best" selected>Fastest stock (llama.cpp / Ollama / Basalt)</option>
+                  <option value="llama.cpp">llama.cpp (stock)</option>
+                  <option value="ollama">Ollama (defaults)</option>
+                  <option value="llama.cpp-q8">llama.cpp (q8_0 KV cache)</option>
+                </select>
+              </div>
+
+              <div class="perf-group">
+                <span class="label">X axis</span>
+                <div class="perf-seg" id="perf-scale-group" role="radiogroup" aria-label="X-axis scale">
+                  <button type="button" class="perf-seg-btn is-active" data-scale="log" role="radio" aria-checked="true">
+                    Log
+                  </button>
+                  <button type="button" class="perf-seg-btn" data-scale="linear" role="radio" aria-checked="false">
+                    Linear
+                  </button>
+                </div>
+              </div>
+
+              <div class="perf-group perf-toggles">
+                <label class="perf-toggle">
+                  <input type="checkbox" id="perf-show-pareto" checked />
+                  <span>Pareto frontier</span>
+                </label>
+                <label class="perf-toggle">
+                  <input type="checkbox" id="perf-show-labels" checked />
+                  <span>Labels</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="perf-context-row">
+              <span class="label">Context size</span>
+              <div class="perf-ctx-pills" id="perf-ctx-group" role="radiogroup" aria-label="Context size">
+                {pData.contexts.map((c) => (
+                  <button
+                    type="button"
+                    class={`perf-ctx-btn${c.key === '8k' ? ' is-active' : ''}`}
+                    data-ctx={c.key}
+                    role="radio"
+                    aria-checked={c.key === '8k' ? 'true' : 'false'}
+                  >
+                    <span class="perf-ctx-label">{c.label}</span>
+                    <span class="perf-ctx-count" data-ctx-count={c.key} />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <form class="qfilters gallery-filters" id="perf-filters">
+            {filters.map((f) => (
+              <fieldset class="qchips">
+                <legend class="label">{f.legend}</legend>
+                {f.options.map((o) => (
+                  <label class="qchip">
+                    <input type="checkbox" name={f.name} value={o.value} />
+                    <span>
+                      {o.label} <span class="qchip-n">{o.n}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+            <div class="qfilter-status">
+              <span id="perf-filter-count" aria-live="polite" />
+              <button type="reset" class="qfilter-clear" hidden>
+                Clear
+              </button>
+            </div>
+          </form>
+
+          <section class="perf-chart-card" aria-label="Output speed versus gallery quality scatter plot">
+            <div class="perf-chart-head">
+              <div id="perf-chart-summary" class="perf-chart-summary" />
+              <div id="perf-legend" class="perf-legend" />
+            </div>
+
+            <div class="perf-chart-stage" id="perf-chart-stage">
+              <svg
+                id="perf-svg"
+                class="perf-svg"
+                viewBox="0 0 960 540"
+                role="img"
+                aria-label="Scatter plot of output tokens per second vs gallery overall score"
+              />
+              <div id="perf-tooltip" class="perf-tooltip" hidden />
+            </div>
+
+            <div id="perf-selected-bar" class="perf-selected-bar" hidden />
+          </section>
+
+          <section class="qsection perf-table-section" aria-label="Plotted models table">
+            <div class="perf-table-head">
+              <h2>Plotted models</h2>
+              <span id="perf-table-meta" class="label" />
+            </div>
+            <div class="gallery-cliff">
+              <table class="gallery-table perf-table" id="perf-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="gsort" data-sort="model">Model</th>
+                    <th scope="col" class="gcol-num gsort is-active" data-sort="tps" data-dir="desc">Output tok/s</th>
+                    <th scope="col" class="gcol-num gsort" data-sort="overall">Gallery score</th>
+                    <th scope="col" class="gcol-num gsort" data-sort="clean">Clean</th>
+                    <th scope="col">Runtime</th>
+                    <th scope="col">Links</th>
+                  </tr>
+                </thead>
+                <tbody id="perf-tbody" />
+              </table>
+            </div>
+            <p class="qtable-empty" id="perf-empty" hidden>
+              No models have completed measurements for this combination of tier, context size, runtime, and filters.
+            </p>
+          </section>
+
+          <section class="qsection gallery-method" id="method">
+            <h2>How to read this</h2>
+            <p>
+              <strong>X-axis (Performance):</strong> median single-stream generation throughput
+              (output tokens/s) measured in the <code>full</code> benchmark suite at the selected
+              context size and hardware tier. Where both a 5-repetition sweep point and a 1-repetition
+              context-probe point exist for the same context bucket, the 5-repetition median is used.
+              Models that did not fit in VRAM or failed to complete at a given context size are omitted
+              at that context.
+            </p>
+            <p>
+              <strong>Y-axis (Quality):</strong> overall score from the{' '}
+              <a href="/gallery/">Capability Gallery</a>, averaged across all {totalTasks} 3D voxel
+              scenes (unjudged or crashed builds count as 0%).
+            </p>
+            <p>
+              <strong>Pareto frontier:</strong> the dashed polyline connects models that are not
+              dominated by any other visible model — no other plotted model is simultaneously faster
+              and higher-scoring at the selected context size.
+            </p>
+          </section>
+
+          <script type="application/json" id="perf-data" set:html={payloadJson} />
+        </>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  interface Profile {
+    id: string;
+    label: string;
+    description: string;
+  }
+  interface ContextBucket {
+    key: string;
+    tokens: number;
+    label: string;
+  }
+  interface ModelPoint {
+    id: string;
+    slug: string;
+    label: string;
+    title: string;
+    quant: string;
+    family: string;
+    size: string | null;
+    params: number | null;
+    overall: number;
+    clean: number;
+    total: number;
+    galleryHref: string;
+    modelHref: string | null;
+    perf: Record<string, Record<string, Record<string, number>>>;
+  }
+  interface Payload {
+    profiles: Profile[];
+    contexts: ContextBucket[];
+    families: string[];
+    points: ModelPoint[];
+  }
+  interface PlottedPoint extends ModelPoint {
+    tps: number;
+    runtimeUsed: string;
+    pareto: boolean;
+    x: number;
+    y: number;
+    color: string;
+  }
+
+  const dataEl = document.getElementById('perf-data');
+  const payload: Payload | null = dataEl ? JSON.parse(dataEl.textContent || 'null') : null;
+  if (!payload) throw new Error('Missing performance payload');
+
+  // Distinct editorial palette on white ground (high contrast, colorblind-conscious).
+  const PALETTE = [
+    '#1d4ed8', // royal blue
+    '#b45309', // amber/ochre
+    '#0f766e', // teal
+    '#be123c', // crimson
+    '#6d28d9', // violet
+    '#3f6212', // olive green
+    '#0369a1', // cerulean
+    '#9a3412', // rust
+  ];
+  const familyColor = new Map<string, string>(
+    payload.families.map((f, i) => [f, PALETTE[i % PALETTE.length]]),
+  );
+
+  const RUNTIME_LABELS: Record<string, string> = {
+    'llama.cpp': 'llama.cpp',
+    'llama.cpp-q8': 'llama.cpp (q8_0 KV)',
+    ollama: 'Ollama',
+    basalt: 'Basalt',
+  };
+
+  // DOM references
+  const tierBtns = [...document.querySelectorAll<HTMLButtonElement>('#perf-tier-group .perf-seg-btn')];
+  const scaleBtns = [...document.querySelectorAll<HTMLButtonElement>('#perf-scale-group .perf-seg-btn')];
+  const ctxBtns = [...document.querySelectorAll<HTMLButtonElement>('#perf-ctx-group .perf-ctx-btn')];
+  const runtimeSelect = document.getElementById('perf-runtime') as HTMLSelectElement;
+  const showParetoCb = document.getElementById('perf-show-pareto') as HTMLInputElement;
+  const showLabelsCb = document.getElementById('perf-show-labels') as HTMLInputElement;
+  const filterForm = document.getElementById('perf-filters') as HTMLFormElement;
+  const filterCountEl = document.getElementById('perf-filter-count') as HTMLElement;
+  const filterClearBtn = filterForm.querySelector<HTMLButtonElement>('.qfilter-clear')!;
+  const summaryEl = document.getElementById('perf-chart-summary') as HTMLElement;
+  const legendEl = document.getElementById('perf-legend') as HTMLElement;
+  const stageEl = document.getElementById('perf-chart-stage') as HTMLElement;
+  const svg = document.getElementById('perf-svg') as unknown as SVGSVGElement;
+  const tooltipEl = document.getElementById('perf-tooltip') as HTMLElement;
+  const selectedBarEl = document.getElementById('perf-selected-bar') as HTMLElement;
+  const tbodyEl = document.getElementById('perf-tbody') as HTMLTableSectionElement;
+  const tableMetaEl = document.getElementById('perf-table-meta') as HTMLElement;
+  const emptyEl = document.getElementById('perf-empty') as HTMLElement;
+  const sortHeaders = [...document.querySelectorAll<HTMLTableCellElement>('#perf-table th.gsort')];
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const W = 960;
+  const H = 540;
+  const M = { top: 28, right: 32, bottom: 58, left: 64 };
+  const PW = W - M.left - M.right;
+  const PH = H - M.top - M.bottom;
+
+  // State
+  let activeTier = payload.profiles[0]?.id ?? 'budget';
+  let activeCtx = '8k';
+  let activeRuntime = 'best';
+  let activeScale: 'log' | 'linear' = 'log';
+  let showPareto = true;
+  let showLabels = true;
+  let pinnedSlug: string | null = null;
+  let hoveredSlug: string | null = null;
+  let sortKey: 'model' | 'tps' | 'overall' | 'clean' = 'tps';
+  let sortDir: 'asc' | 'desc' = 'desc';
+  let lastPlotted: PlottedPoint[] = [];
+
+  function svgEl<K extends keyof SVGElementTagNameMap>(
+    tag: K,
+    attrs?: Record<string, string | number | null | undefined>,
+    text?: string,
+  ): SVGElementTagNameMap[K] {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs ?? {})) {
+      if (v !== null && v !== undefined) el.setAttribute(k, String(v));
+    }
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  function getSpeed(
+    p: ModelPoint,
+    tier: string,
+    runtime: string,
+    ctx: string,
+  ): { tps: number; runtimeUsed: string } | null {
+    const byRt = p.perf[tier];
+    if (!byRt) return null;
+    if (runtime === 'best') {
+      let best: { tps: number; runtimeUsed: string } | null = null;
+      for (const rt of ['llama.cpp', 'ollama', 'basalt']) {
+        const val = byRt[rt]?.[ctx];
+        if (typeof val === 'number' && (!best || val > best.tps)) {
+          best = { tps: val, runtimeUsed: rt };
+        }
+      }
+      return best;
+    }
+    const val = byRt[runtime]?.[ctx];
+    return typeof val === 'number' ? { tps: val, runtimeUsed: runtime } : null;
+  }
+
+  function activeFilters() {
+    const fd = new FormData(filterForm);
+    return {
+      family: new Set(fd.getAll('family').map(String)),
+      size: new Set(fd.getAll('size').map(String)),
+      quant: new Set(fd.getAll('quant').map(String)),
+    };
+  }
+
+  function matchesFilters(p: ModelPoint, f: ReturnType<typeof activeFilters>): boolean {
+    if (f.family.size > 0 && !f.family.has(p.family)) return false;
+    if (f.size.size > 0 && (!p.size || !f.size.has(p.size))) return false;
+    if (f.quant.size > 0 && !f.quant.has(p.quant)) return false;
+    return true;
+  }
+
+  /**
+   * Pareto-optimal set for maximizing both tps (X) and overall score (Y).
+   * Returned sorted by tps ascending (score descending).
+   */
+  function computePareto(pts: { slug: string; tps: number; overall: number }[]): Set<string> {
+    // Sort by tps descending, then overall descending.
+    const sorted = [...pts].sort((a, b) => b.tps - a.tps || b.overall - a.overall);
+    const frontier = new Set<string>();
+    let maxScore = -Infinity;
+    for (const p of sorted) {
+      if (p.overall > maxScore) {
+        frontier.add(p.slug);
+        maxScore = p.overall;
+      }
+    }
+    return frontier;
+  }
+
+  function niceLinearTicks(minVal: number, maxVal: number, count = 6): number[] {
+    const span = Math.max(maxVal - minVal, 1);
+    const rough = span / count;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+    const mult = rough / pow10;
+    const step = (mult <= 1.5 ? 1 : mult <= 3 ? 2 : mult <= 7 ? 5 : 10) * pow10;
+    const start = Math.floor(minVal / step) * step;
+    const ticks: number[] = [];
+    for (let v = start; v <= maxVal + step * 0.5; v += step) {
+      if (v >= 0) ticks.push(Math.round(v * 100) / 100);
+    }
+    return ticks;
+  }
+
+  function logTicks(minVal: number, maxVal: number): number[] {
+    const candidates = [
+      1, 2, 3, 5, 10, 15, 20, 30, 50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000,
+    ];
+    return candidates.filter((v) => v >= minVal * 0.99 && v <= maxVal * 1.01);
+  }
+
+  function scoreTier(s: number): string {
+    return s >= 75 ? 'high' : s >= 40 ? 'mid' : 'low';
+  }
+
+  function updateContextCounts(filters: ReturnType<typeof activeFilters>) {
+    const filtered = payload!.points.filter((p) => matchesFilters(p, filters));
+    for (const btn of ctxBtns) {
+      const ctx = btn.dataset.ctx!;
+      let n = 0;
+      for (const p of filtered) {
+        if (getSpeed(p, activeTier, activeRuntime, ctx)) n++;
+      }
+      const countSpan = btn.querySelector<HTMLElement>('.perf-ctx-count');
+      if (countSpan) countSpan.textContent = String(n);
+      btn.disabled = n === 0;
+      btn.classList.toggle('is-active', ctx === activeCtx);
+      btn.setAttribute('aria-checked', String(ctx === activeCtx));
+    }
+  }
+
+  function renderLegend(visibleFamilies: Set<string>, filters: ReturnType<typeof activeFilters>) {
+    legendEl.replaceChildren();
+    for (const fam of payload!.families) {
+      if (!visibleFamilies.has(fam) && !filters.family.has(fam)) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'perf-legend-item' + (filters.family.has(fam) ? ' is-selected' : '');
+      const dot = document.createElement('span');
+      dot.className = 'perf-legend-dot';
+      dot.style.background = familyColor.get(fam) ?? '#111111';
+      btn.append(dot, document.createTextNode(fam));
+      btn.addEventListener('click', () => {
+        const cb = filterForm.querySelector<HTMLInputElement>(
+          `input[name="family"][value="${CSS.escape(fam)}"]`,
+        );
+        if (cb) {
+          cb.checked = !cb.checked;
+          render();
+          writeUrl();
+        }
+      });
+      legendEl.append(btn);
+    }
+  }
+
+  function formatTps(n: number): string {
+    return n >= 100 ? n.toFixed(0) : n.toFixed(1);
+  }
+
+  function showTooltip(pt: PlottedPoint, clientX?: number, clientY?: number) {
+    const byRt = pt.perf[activeTier]?.[pt.runtimeUsed] ?? {};
+    const curveBits = payload!.contexts
+      .filter((c) => typeof byRt[c.key] === 'number')
+      .map((c) => {
+        const active = c.key === activeCtx ? ' is-cur' : '';
+        return `<span class="perf-tip-ctx${active}"><b>${c.label}</b> ${formatTps(byRt[c.key])}</span>`;
+      })
+      .join('');
+
+    tooltipEl.innerHTML = `
+      <div class="perf-tip-head">
+        <span class="perf-legend-dot" style="background:${pt.color}"></span>
+        <strong>${pt.label}</strong>
+        <span class="perf-tip-quant">${pt.quant}</span>
+        ${pt.pareto ? '<span class="perf-pareto-tag">Frontier</span>' : ''}
+      </div>
+      <div class="perf-tip-metrics">
+        <div><span class="label">Output (${activeCtx})</span><strong>${formatTps(pt.tps)} tok/s</strong></div>
+        <div><span class="label">Gallery score</span><strong class="gscore gs-${scoreTier(pt.overall)}">${pt.overall.toFixed(1)}%</strong></div>
+        <div><span class="label">Clean</span><strong>${pt.clean}/${pt.total}</strong></div>
+      </div>
+      <div class="perf-tip-sub">${RUNTIME_LABELS[pt.runtimeUsed] ?? pt.runtimeUsed} · ${pt.family}</div>
+      ${curveBits ? `<div class="perf-tip-curve">${curveBits}</div>` : ''}
+      <div class="perf-tip-hint">Click point to pin &amp; open links</div>
+    `;
+    tooltipEl.hidden = false;
+
+    const stageRect = stageEl.getBoundingClientRect();
+    const tipRect = tooltipEl.getBoundingClientRect();
+    let left: number;
+    let top: number;
+    if (clientX !== undefined && clientY !== undefined) {
+      left = clientX - stageRect.left + 16;
+      top = clientY - stageRect.top - tipRect.height / 2;
+    } else {
+      left = (pt.x / W) * stageRect.width + 16;
+      top = (pt.y / H) * stageRect.height - tipRect.height / 2;
+    }
+    if (left + tipRect.width > stageRect.width - 8) {
+      left = left - tipRect.width - 32;
+    }
+    left = Math.max(8, Math.min(stageRect.width - tipRect.width - 8, left));
+    top = Math.max(8, Math.min(stageRect.height - tipRect.height - 8, top));
+    tooltipEl.style.left = `${left}px`;
+    tooltipEl.style.top = `${top}px`;
+  }
+
+  function hideTooltip() {
+    tooltipEl.hidden = true;
+  }
+
+  function renderSelectedBar() {
+    const pt = pinnedSlug ? lastPlotted.find((p) => p.slug === pinnedSlug) : null;
+    if (!pt) {
+      selectedBarEl.hidden = true;
+      selectedBarEl.replaceChildren();
+      return;
+    }
+    const byRt = pt.perf[activeTier]?.[pt.runtimeUsed] ?? {};
+    const curve = payload!.contexts
+      .filter((c) => typeof byRt[c.key] === 'number')
+      .map((c) => `<span class="perf-sel-ctx${c.key === activeCtx ? ' is-cur' : ''}">${c.label}: <b>${formatTps(byRt[c.key])}</b></span>`)
+      .join('');
+
+    selectedBarEl.innerHTML = `
+      <div class="perf-sel-main">
+        <span class="perf-legend-dot" style="background:${pt.color}"></span>
+        <strong>${pt.label}</strong>
+        <span class="gmodel-quant">${pt.quant}</span>
+        ${pt.pareto ? '<span class="perf-pareto-tag">Pareto frontier</span>' : ''}
+        <span class="perf-sel-stat">${formatTps(pt.tps)} tok/s @ ${activeCtx} (${RUNTIME_LABELS[pt.runtimeUsed] ?? pt.runtimeUsed})</span>
+        <span class="perf-sel-stat">Gallery: <strong class="gscore gs-${scoreTier(pt.overall)}">${pt.overall.toFixed(1)}%</strong> (${pt.clean}/${pt.total} clean)</span>
+      </div>
+      <div class="perf-sel-actions">
+        <a href="${pt.galleryHref}">View in Gallery</a>
+        ${pt.modelHref ? `<a href="${pt.modelHref}">Model page</a>` : ''}
+        <button type="button" class="gbtn gbtn-ghost perf-sel-close">Unpin</button>
+      </div>
+      ${curve ? `<div class="perf-sel-curve"><span class="label">Speed curve (tok/s):</span> ${curve}</div>` : ''}
+    `;
+    selectedBarEl.querySelector('.perf-sel-close')?.addEventListener('click', () => {
+      pinnedSlug = null;
+      renderSelectedBar();
+      syncHighlight();
+    });
+    selectedBarEl.hidden = false;
+  }
+
+  function syncHighlight() {
+    const activeSlug = hoveredSlug ?? pinnedSlug;
+    for (const g of svg.querySelectorAll<SVGGElement>('.perf-dot-group')) {
+      const slug = g.dataset.slug;
+      g.classList.toggle('is-pinned', slug === pinnedSlug);
+      g.classList.toggle('is-hovered', slug === hoveredSlug);
+      g.classList.toggle('is-dim', Boolean(activeSlug && slug !== activeSlug));
+    }
+    for (const tr of tbodyEl.querySelectorAll<HTMLTableRowElement>('tr')) {
+      tr.classList.toggle('is-selected', tr.dataset.slug === pinnedSlug);
+    }
+  }
+
+  function renderTable(plotted: PlottedPoint[]) {
+    tbodyEl.replaceChildren();
+    emptyEl.hidden = plotted.length > 0;
+    tableMetaEl.textContent = `${plotted.length} model${plotted.length === 1 ? '' : 's'} · ${activeCtx} context`;
+
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const sorted = [...plotted].sort((a, b) => {
+      if (sortKey === 'model') return dir * a.title.localeCompare(b.title);
+      if (sortKey === 'tps') return dir * (a.tps - b.tps) || b.overall - a.overall;
+      if (sortKey === 'overall') return dir * (a.overall - b.overall) || b.tps - a.tps;
+      return dir * (a.clean - b.clean) || b.overall - a.overall;
+    });
+
+    for (const pt of sorted) {
+      const tr = document.createElement('tr');
+      tr.dataset.slug = pt.slug;
+      tr.className = 'perf-row' + (pt.slug === pinnedSlug ? ' is-selected' : '');
+
+      const tdModel = document.createElement('th');
+      tdModel.scope = 'row';
+      tdModel.innerHTML = `
+        <div class="perf-tbl-model">
+          <span class="perf-legend-dot" style="background:${pt.color}"></span>
+          <strong>${pt.label}</strong>
+          <span class="gmodel-quant">${pt.quant}</span>
+          ${pt.pareto ? '<span class="perf-pareto-tag">Frontier</span>' : ''}
+        </div>
+      `;
+
+      const tdTps = document.createElement('td');
+      tdTps.className = 'gcol-num perf-mono';
+      tdTps.textContent = `${formatTps(pt.tps)} tok/s`;
+
+      const tdScore = document.createElement('td');
+      tdScore.className = 'gcol-num';
+      tdScore.innerHTML = `<span class="gscore gs-${scoreTier(pt.overall)}">${pt.overall.toFixed(1)}%</span>`;
+
+      const tdClean = document.createElement('td');
+      tdClean.className = 'gcol-num gclean-cell';
+      tdClean.textContent = `${pt.clean}/${pt.total}`;
+
+      const tdRt = document.createElement('td');
+      tdRt.className = 'perf-rt-cell';
+      tdRt.textContent = RUNTIME_LABELS[pt.runtimeUsed] ?? pt.runtimeUsed;
+
+      const tdLinks = document.createElement('td');
+      tdLinks.className = 'perf-links-cell';
+      tdLinks.innerHTML =
+        `<a href="${pt.galleryHref}">Gallery</a>` +
+        (pt.modelHref ? ` · <a href="${pt.modelHref}">Model</a>` : '');
+
+      tr.append(tdModel, tdTps, tdScore, tdClean, tdRt, tdLinks);
+      tr.addEventListener('mouseenter', () => {
+        hoveredSlug = pt.slug;
+        syncHighlight();
+      });
+      tr.addEventListener('mouseleave', () => {
+        hoveredSlug = null;
+        syncHighlight();
+      });
+      tr.addEventListener('click', (ev) => {
+        if ((ev.target as HTMLElement).closest('a')) return;
+        pinnedSlug = pinnedSlug === pt.slug ? null : pt.slug;
+        renderSelectedBar();
+        syncHighlight();
+      });
+      tbodyEl.append(tr);
+    }
+
+    for (const th of sortHeaders) {
+      const active = th.dataset.sort === sortKey;
+      th.classList.toggle('is-active', active);
+      if (active) th.dataset.dir = sortDir;
+      else delete th.dataset.dir;
+    }
+  }
+
+  function render() {
+    const filters = activeFilters();
+    const anyFilter = filters.family.size > 0 || filters.size.size > 0 || filters.quant.size > 0;
+    filterClearBtn.hidden = !anyFilter;
+
+    updateContextCounts(filters);
+
+    // If current context has 0 points (e.g. llama.cpp-q8 at 512), auto-fallback to first enabled context.
+    const currentCtxBtn = ctxBtns.find((b) => b.dataset.ctx === activeCtx);
+    if (currentCtxBtn?.disabled) {
+      const fallback = ctxBtns.find((b) => !b.disabled);
+      if (fallback?.dataset.ctx) {
+        activeCtx = fallback.dataset.ctx;
+        updateContextCounts(filters);
+      }
+    }
+
+    const filteredModels = payload!.points.filter((p) => matchesFilters(p, filters));
+    const raw: (ModelPoint & { tps: number; runtimeUsed: string })[] = [];
+    for (const p of filteredModels) {
+      const spd = getSpeed(p, activeTier, activeRuntime, activeCtx);
+      if (spd && spd.tps > 0) raw.push({ ...p, ...spd });
+    }
+
+    const paretoSet = computePareto(raw);
+    const visibleFamilies = new Set(raw.map((p) => p.family));
+    renderLegend(visibleFamilies, filters);
+
+    const tierObj = payload!.profiles.find((p) => p.id === activeTier);
+    const omitted = filteredModels.length - raw.length;
+    filterCountEl.textContent = anyFilter
+      ? `${raw.length} of ${payload!.points.length} models`
+      : '';
+    summaryEl.innerHTML = `
+      <strong>${raw.length} models</strong> plotted on <strong>${tierObj?.label ?? activeTier}</strong>
+      at <strong>${activeCtx}</strong> context
+      ${omitted > 0 ? `<span class="perf-omitted">(${omitted} omitted — no completed run at ${activeCtx})</span>` : ''}
+    `;
+
+    // Clear SVG
+    svg.replaceChildren();
+    hideTooltip();
+
+    if (raw.length === 0) {
+      lastPlotted = [];
+      const txt = svgEl(
+        'text',
+        { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'perf-empty-svg' },
+        'No models match this selection.',
+      );
+      svg.append(txt);
+      renderSelectedBar();
+      renderTable([]);
+      return;
+    }
+
+    // X domain
+    const tpsValues = raw.map((p) => p.tps);
+    const minTps = Math.min(...tpsValues);
+    const maxTps = Math.max(...tpsValues);
+
+    let xMin: number;
+    let xMax: number;
+    let xTicks: number[];
+    let xScale: (v: number) => number;
+
+    if (activeScale === 'log') {
+      xMin = Math.max(1, minTps * 0.82);
+      xMax = maxTps * 1.18;
+      if (xMax / xMin < 1.5) {
+        xMin = Math.max(1, xMin * 0.7);
+        xMax = xMax * 1.3;
+      }
+      const logMin = Math.log10(xMin);
+      const logMax = Math.log10(xMax);
+      xScale = (v: number) => M.left + ((Math.log10(v) - logMin) / (logMax - logMin)) * PW;
+      xTicks = logTicks(xMin, xMax);
+    } else {
+      xMin = 0;
+      xMax = maxTps * 1.08;
+      xTicks = niceLinearTicks(xMin, xMax, 6);
+      xMax = Math.max(xMax, xTicks[xTicks.length - 1] ?? xMax);
+      xScale = (v: number) => M.left + ((v - xMin) / (xMax - xMin)) * PW;
+    }
+
+    // Y domain: fixed 0–100% so switching context never shifts vertical scale
+    const yScale = (score: number) => M.top + PH - (Math.max(0, Math.min(100, score)) / 100) * PH;
+    const yTicks = [0, 20, 40, 60, 80, 100];
+
+    // Background plot area
+    svg.append(
+      svgEl('rect', {
+        x: M.left,
+        y: M.top,
+        width: PW,
+        height: PH,
+        fill: '#fafafa',
+        stroke: '#e4e4e4',
+        'stroke-width': 1,
+      }),
+    );
+
+    // Gridlines & ticks
+    const gridG = svgEl('g', { class: 'perf-grid' });
+    for (const yv of yTicks) {
+      const y = yScale(yv);
+      gridG.append(
+        svgEl('line', {
+          x1: M.left,
+          x2: M.left + PW,
+          y1: y,
+          y2: y,
+          stroke: yv === 0 ? '#111111' : '#e8e8e8',
+          'stroke-width': 1,
+        }),
+      );
+      gridG.append(
+        svgEl(
+          'text',
+          { x: M.left - 10, y: y + 4, 'text-anchor': 'end', class: 'perf-tick' },
+          `${yv}%`,
+        ),
+      );
+    }
+    for (const xv of xTicks) {
+      const x = xScale(xv);
+      if (x < M.left - 1 || x > M.left + PW + 1) continue;
+      gridG.append(
+        svgEl('line', {
+          x1: x,
+          x2: x,
+          y1: M.top,
+          y2: M.top + PH,
+          stroke: '#e8e8e8',
+          'stroke-width': 1,
+        }),
+      );
+      gridG.append(
+        svgEl(
+          'text',
+          { x, y: M.top + PH + 20, 'text-anchor': 'middle', class: 'perf-tick' },
+          String(xv),
+        ),
+      );
+    }
+    // Axis titles
+    gridG.append(
+      svgEl(
+        'text',
+        { x: M.left + PW / 2, y: H - 12, 'text-anchor': 'middle', class: 'perf-axis-label' },
+        `OUTPUT SPEED (TOKENS / S)${activeScale === 'log' ? ' — LOG SCALE' : ''}`,
+      ),
+    );
+    gridG.append(
+      svgEl(
+        'text',
+        {
+          x: 18,
+          y: M.top + PH / 2,
+          'text-anchor': 'middle',
+          transform: `rotate(-90 18 ${M.top + PH / 2})`,
+          class: 'perf-axis-label',
+        },
+        'GALLERY OVERALL SCORE (%)',
+      ),
+    );
+    svg.append(gridG);
+
+    // Map plotted points
+    const plotted: PlottedPoint[] = raw.map((p) => ({
+      ...p,
+      pareto: paretoSet.has(p.slug),
+      x: xScale(p.tps),
+      y: yScale(p.overall),
+      color: familyColor.get(p.family) ?? '#111111',
+    }));
+    lastPlotted = plotted;
+
+    // Pareto frontier polyline (sorted by X ascending, Y descending)
+    if (showPareto) {
+      const frontierPts = plotted
+        .filter((p) => p.pareto)
+        .sort((a, b) => a.x - b.x || b.y - a.y);
+      if (frontierPts.length >= 2) {
+        const d = frontierPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        svg.append(
+          svgEl('path', {
+            d,
+            fill: 'none',
+            stroke: '#1d4ed8',
+            'stroke-width': 1.75,
+            'stroke-dasharray': '5 4',
+            opacity: 0.75,
+          }),
+        );
+      }
+    }
+
+    // Labels with simple bounding-box collision avoidance (Pareto first, then highest score)
+    if (showLabels) {
+      const labelG = svgEl('g', { class: 'perf-labels', 'pointer-events': 'none' });
+      const placed: { x1: number; y1: number; x2: number; y2: number }[] = [];
+      const pad = 4;
+      const overlaps = (box: { x1: number; y1: number; x2: number; y2: number }) =>
+        placed.some(
+          (b) => !(box.x2 + pad < b.x1 || box.x1 - pad > b.x2 || box.y2 + pad < b.y1 || box.y1 - pad > b.y2),
+        );
+
+      const candidates = [...plotted].sort(
+        (a, b) => Number(b.pareto) - Number(a.pareto) || b.overall - a.overall || b.tps - a.tps,
+      );
+
+      for (const pt of candidates) {
+        const shortLabel = pt.title.replace(/\s*·\s*/, ' ');
+        const estW = shortLabel.length * 6.2;
+        const estH = 12;
+        const offsets: [number, number, 'start' | 'end'][] = [
+          [10, -8, 'start'],
+          [10, 14, 'start'],
+          [-10, -8, 'end'],
+          [-10, 14, 'end'],
+        ];
+        for (const [dx, dy, anchor] of offsets) {
+          const tx = pt.x + dx;
+          const ty = pt.y + dy;
+          const x1 = anchor === 'start' ? tx : tx - estW;
+          const x2 = anchor === 'start' ? tx + estW : tx;
+          const y1 = ty - estH;
+          const y2 = ty + 2;
+          if (x1 < M.left + 2 || x2 > M.left + PW - 2 || y1 < M.top + 2 || y2 > M.top + PH - 2) {
+            continue;
+          }
+          const box = { x1, y1, x2, y2 };
+          if (!overlaps(box)) {
+            placed.push(box);
+            labelG.append(
+              svgEl(
+                'text',
+                {
+                  x: tx,
+                  y: ty,
+                  'text-anchor': anchor,
+                  class: pt.pareto ? 'perf-pt-label is-pareto' : 'perf-pt-label',
+                },
+                shortLabel,
+              ),
+            );
+            break;
+          }
+        }
+      }
+      svg.append(labelG);
+    }
+
+    // Points (non-Pareto first, Pareto on top)
+    const dotsG = svgEl('g', { class: 'perf-dots' });
+    const drawOrder = [...plotted].sort((a, b) => Number(a.pareto) - Number(b.pareto));
+    for (const pt of drawOrder) {
+      const g = svgEl('g', {
+        class: 'perf-dot-group' + (pt.pareto ? ' is-pareto' : ''),
+        'data-slug': pt.slug,
+        tabindex: 0,
+        role: 'button',
+        'aria-label': `${pt.title}: ${formatTps(pt.tps)} tokens/s, ${pt.overall.toFixed(1)}% gallery score`,
+      });
+      if (pt.pareto && showPareto) {
+        g.append(
+          svgEl('circle', {
+            cx: pt.x,
+            cy: pt.y,
+            r: 9,
+            fill: 'none',
+            stroke: pt.color,
+            'stroke-width': 1.5,
+            opacity: 0.45,
+          }),
+        );
+      }
+      g.append(
+        svgEl('circle', {
+          cx: pt.x,
+          cy: pt.y,
+          r: pt.pareto ? 5.5 : 4.5,
+          fill: pt.color,
+          stroke: '#ffffff',
+          'stroke-width': 1.5,
+        }),
+      );
+
+      g.addEventListener('mouseenter', (ev) => {
+        hoveredSlug = pt.slug;
+        syncHighlight();
+        showTooltip(pt, (ev as MouseEvent).clientX, (ev as MouseEvent).clientY);
+      });
+      g.addEventListener('mousemove', (ev) => {
+        showTooltip(pt, (ev as MouseEvent).clientX, (ev as MouseEvent).clientY);
+      });
+      g.addEventListener('mouseleave', () => {
+        hoveredSlug = null;
+        syncHighlight();
+        hideTooltip();
+      });
+      g.addEventListener('focus', () => {
+        hoveredSlug = pt.slug;
+        syncHighlight();
+        showTooltip(pt);
+      });
+      g.addEventListener('blur', () => {
+        hoveredSlug = null;
+        syncHighlight();
+        hideTooltip();
+      });
+      g.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        pinnedSlug = pinnedSlug === pt.slug ? null : pt.slug;
+        renderSelectedBar();
+        syncHighlight();
+      });
+      g.addEventListener('keydown', (ev) => {
+        if ((ev as KeyboardEvent).key === 'Enter' || (ev as KeyboardEvent).key === ' ') {
+          ev.preventDefault();
+          pinnedSlug = pinnedSlug === pt.slug ? null : pt.slug;
+          renderSelectedBar();
+          syncHighlight();
+        }
+      });
+
+      dotsG.append(g);
+    }
+    svg.append(dotsG);
+
+    renderSelectedBar();
+    renderTable(plotted);
+    syncHighlight();
+  }
+
+  function readUrl() {
+    const params = new URLSearchParams(location.search);
+    const tier = params.get('tier');
+    if (tier && payload!.profiles.some((p) => p.id === tier)) activeTier = tier;
+    const ctx = params.get('ctx');
+    if (ctx && payload!.contexts.some((c) => c.key === ctx)) activeCtx = ctx;
+    const rt = params.get('runtime');
+    if (rt && ['best', 'llama.cpp', 'ollama', 'llama.cpp-q8'].includes(rt)) activeRuntime = rt;
+    const scale = params.get('scale');
+    if (scale === 'log' || scale === 'linear') activeScale = scale;
+
+    for (const g of ['family', 'size', 'quant']) {
+      const wanted = new Set(params.getAll(g).flatMap((v) => v.split(',')).filter(Boolean));
+      for (const cb of filterForm.querySelectorAll<HTMLInputElement>(`input[name="${g}"]`)) {
+        cb.checked = wanted.has(cb.value);
+      }
+    }
+
+    for (const b of tierBtns) {
+      const on = b.dataset.tier === activeTier;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', String(on));
+    }
+    for (const b of scaleBtns) {
+      const on = b.dataset.scale === activeScale;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-checked', String(on));
+    }
+    runtimeSelect.value = activeRuntime;
+  }
+
+  function writeUrl() {
+    const params = new URLSearchParams();
+    if (activeTier !== (payload!.profiles[0]?.id ?? 'budget')) params.set('tier', activeTier);
+    if (activeCtx !== '8k') params.set('ctx', activeCtx);
+    if (activeRuntime !== 'best') params.set('runtime', activeRuntime);
+    if (activeScale !== 'log') params.set('scale', activeScale);
+    const fd = new FormData(filterForm);
+    for (const g of ['family', 'size', 'quant']) {
+      for (const v of fd.getAll(g)) params.append(g, String(v));
+    }
+    const qs = params.toString();
+    const url = qs ? `${location.pathname}?${qs}` : location.pathname;
+    history.replaceState(null, '', url);
+  }
+
+  // Event listeners
+  for (const btn of tierBtns) {
+    btn.addEventListener('click', () => {
+      activeTier = btn.dataset.tier!;
+      for (const b of tierBtns) {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-checked', String(on));
+      }
+      render();
+      writeUrl();
+    });
+  }
+
+  for (const btn of ctxBtns) {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      activeCtx = btn.dataset.ctx!;
+      render();
+      writeUrl();
+    });
+  }
+
+  for (const btn of scaleBtns) {
+    btn.addEventListener('click', () => {
+      activeScale = btn.dataset.scale as 'log' | 'linear';
+      for (const b of scaleBtns) {
+        const on = b === btn;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-checked', String(on));
+      }
+      render();
+      writeUrl();
+    });
+  }
+
+  runtimeSelect.addEventListener('change', () => {
+    activeRuntime = runtimeSelect.value;
+    render();
+    writeUrl();
+  });
+
+  showParetoCb.addEventListener('change', () => {
+    showPareto = showParetoCb.checked;
+    render();
+  });
+
+  showLabelsCb.addEventListener('change', () => {
+    showLabels = showLabelsCb.checked;
+    render();
+  });
+
+  filterForm.addEventListener('change', () => {
+    render();
+    writeUrl();
+  });
+
+  filterForm.addEventListener('reset', () => {
+    requestAnimationFrame(() => {
+      render();
+      writeUrl();
+    });
+  });
+
+  for (const th of sortHeaders) {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort as typeof sortKey;
+      if (sortKey === key) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        sortKey = key;
+        sortDir = key === 'model' ? 'asc' : 'desc';
+      }
+      renderTable(lastPlotted);
+    });
+  }
+
+  svg.addEventListener('click', () => {
+    if (pinnedSlug) {
+      pinnedSlug = null;
+      renderSelectedBar();
+      syncHighlight();
+    }
+  });
+
+  readUrl();
+  render();
+</script>

@@ -7,7 +7,7 @@ interface Props {
   description: string;
   image?: string;
   imageAlt?: string;
-  current?: 'articles' | 'setups' | 'families' | 'models' | 'benchmarks' | 'gallery';
+  current?: 'articles' | 'setups' | 'families' | 'models' | 'benchmarks' | 'gallery' | 'performance';
   noindex?: boolean;
   ogType?: 'website' | 'article';
   publishedTime?: string;
@@ -83,6 +83,7 @@ const serializedJsonLd = hasJsonLd
           <a href="/models/" aria-current={current === 'models' ? 'page' : undefined}>Models</a>
           <a href="/benchmarks/" aria-current={current === 'benchmarks' ? 'page' : undefined}>Benchmarks</a>
           <a href="/gallery/" aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>
+          <a href="/performance/" aria-current={current === 'performance' ? 'page' : undefined}>Performance</a>
           <a href="/rss.xml">RSS</a>
         </nav>
       </div>
