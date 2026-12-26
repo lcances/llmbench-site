@@ -197,7 +197,7 @@ const payload = {
 };
 const payloadJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
 
-const pageDescription = `Compare ${points.length} local open-source LLMs by measured output speed (tokens/s from 512 to 256k context) vs. Capability Gallery quality on 1× and 2× RTX 5060 Ti consumer GPUs.`;
+const pageDescription = `Interactive local LLM leaderboard comparing ${points.length} open-weight models by measured output speed (llama.cpp vs Ollama, 512–256k context) and Capability Gallery quality on 1× and 2× RTX 5060 Ti 16GB consumer GPUs.`;
 const homeUrl = new URL('/', Astro.site).href;
 const jsonLd = [
   {
@@ -237,10 +237,13 @@ const jsonLd = [
       'Clean execution rate',
     ],
     keywords: [
+      'local LLM leaderboard',
       'local LLM benchmark',
-      'open source LLM tokens per second',
-      'RTX 5060 Ti LLM benchmark',
+      'open weight models',
+      'best local LLM',
+      'RTX 5060 Ti 16GB LLM benchmark',
       'llama.cpp vs Ollama speed',
+      'local AI models ranking',
       'LLM speed vs quality Pareto frontier',
     ],
     distribution: [
@@ -268,10 +271,10 @@ const jsonLd = [
 
 <Base
   title="Auralis Lab Bench"
-  pageTitle="Local LLM Benchmarks on Consumer GPUs — Speed vs. Quality | Auralis Lab Bench"
+  pageTitle="Local LLM Leaderboard & Benchmarks (RTX 5060 Ti 16GB) — Speed vs. Quality | Auralis Lab Bench"
   description={pageDescription}
   image="/og-home.png"
-  imageAlt="Auralis Lab Bench — Local LLM output speed (tokens/s) vs. Capability Gallery quality scatter plot on consumer GPUs"
+  imageAlt="Auralis Lab Bench — Local LLM leaderboard: output speed (tokens/s) vs. Capability Gallery quality on RTX 5060 Ti 16GB GPUs"
   current="performance"
   ogType="website"
   jsonLd={jsonLd}
@@ -287,11 +290,11 @@ const jsonLd = [
           {pData.built_at && <li>updated {pData.built_at.slice(0, 10)}</li>}
         </ul>
       </div>
-      <h1>Local LLM speed vs. quality</h1>
+      <h1>Local LLM leaderboard: speed vs. quality</h1>
       <p>
-        Measured single-stream output speed (tokens/s) plotted against{' '}
-        <a href="/gallery/">Capability Gallery</a> score across {totalTasks} 3D voxel scenes on
-        consumer GPUs. Upper-right is faster and smarter.
+        Measured single-stream output speed (tokens/s) across llama.cpp, Ollama, and Basalt plotted
+        against <a href="/gallery/">Capability Gallery</a> scores for open-weight models on 1× and 2×
+        RTX 5060 Ti 16GB consumer GPUs. Upper-right is faster and smarter.
       </p>
     </header>
 

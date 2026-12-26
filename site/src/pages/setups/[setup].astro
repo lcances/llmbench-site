@@ -18,13 +18,14 @@ interface Props {
 
 const { name, list } = Astro.props;
 const bySize = [...list].sort((a, b) => compareModels(a.data.model, b.data.model));
-const description = `Every open LLM benchmarked on the ${name} setup: decode speed, context ceiling, VRAM, and wall power.`;
+const gpuTag = /5060\s*ti/i.test(name) ? '' : ' (RTX 5060 Ti 16GB)';
+const description = `Open-weight local LLM benchmarks on the ${name}${gpuTag} setup: llama.cpp and Ollama decode speed (tok/s), context ceiling, VRAM, and wall-socket power.`;
 const pageUrl = new URL(`/setups/${setupSlug(name)}/`, Astro.site).href;
 const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `${name} LLM Benchmarks — Auralis Lab Bench`,
+    name: `${name}${gpuTag} Local LLM Benchmarks — Auralis Lab Bench`,
     url: pageUrl,
     description,
   },
@@ -40,12 +41,12 @@ const jsonLd = [
 ];
 ---
 
-<Base title={`${name} Benchmarks`} description={description} current="setups" jsonLd={jsonLd}>
+<Base title={`${name}${gpuTag} Local LLM Benchmarks`} description={description} current="setups" jsonLd={jsonLd}>
   <div class="wrap">
     <header class="page-head">
-      <div class="kicker">Setup</div>
+      <div class="kicker">Setup · RTX 5060 Ti 16GB</div>
       <h1>{name}</h1>
-      <p>Every model we measured on this setup, smallest first.</p>
+      <p>Every open-weight local LLM measured on this setup (llama.cpp &amp; Ollama), smallest first.</p>
     </header>
     <ArticleList list={bySize} />
   </div>
