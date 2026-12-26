@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArticleList from '../../components/ArticleList.astro';
+import { allArticles } from '../../lib/articles';
+
+const list = await allArticles();
+const articlesDescription =
+  'Complete performance benchmarks of open LLMs on consumer GPUs: speed, context, memory and power, measured.';
+const articlesUrl = new URL('/articles/', Astro.site).href;
+const articlesJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Articles — Auralis Lab Bench',
+    url: articlesUrl,
+    description: articlesDescription,
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Articles', item: articlesUrl },
+    ],
+  },
+];
+---
+
+<Base
+  title="Articles"
+  description={articlesDescription}
+  image={list.find((a) => a.data.cover)?.data.cover?.src}
+  imageAlt="Auralis Lab Bench — Open LLM performance benchmarks on consumer GPUs"
+  current="articles"
+  ogType="website"
+  jsonLd={articlesJsonLd}
+>
+  <div class="wrap">
+    <header class="page-head">
+      <div class="kicker">Articles</div>
+      <h1>Open LLM benchmarks on consumer GPUs</h1>
+      <p>
+        Complete benchmarks of open models on one and two RTX 5060 Ti cards: speed at every context
+        depth, maximum context, memory and power.
+      </p>
+    </header>
+    <ArticleList list={list} />
+  </div>
+</Base>
