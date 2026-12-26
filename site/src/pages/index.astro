@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { allArticles, byModel, formatDate } from '../lib/articles';
 import {
   cellsForModel,
   familyAndSize,
@@ -15,10 +16,13 @@ import { performanceData } from '../lib/performance';
 const gData = galleryData();
 const pData = performanceData();
 const pages = modelPages();
+const articles = await allArticles();
+const articlesByModel = byModel(articles);
+const recentArticles = articles.slice(0, 4);
 
 const totalTasks = gData.suite.tasks.length;
 
-// Join gallery quality scores with synced performance curves.
+// Join gallery quality scores with synced performance curves and deep-dive articles.
 const points = gData.models
   .map((m) => {
     const perfKey = `${m.label}|${m.quant}`;
@@ -31,6 +35,8 @@ const points = gData.models
     const slug = rowSlug(m.id);
     const quant = quantName(m);
     const clean = built.filter((c) => c.verdict === 'delivered').length;
+    const modelArticles = articlesByModel.get(m.label.toLowerCase()) ?? [];
+    const articleHref = modelArticles[0] ? `/${modelArticles[0].id}/` : null;
     return {
       id: m.id,
       slug,
@@ -44,6 +50,7 @@ const points = gData.models
       total: totalTasks,
       galleryHref: `/gallery/#${slug}`,
       modelHref: m.hf_repo ? (pages.get(m.hf_repo) ?? null) : null,
+      articleHref,
       perf,
     };
   })
@@ -51,6 +58,136 @@ const points = gData.models
 
 const byText = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
 const familyOrder = [...new Set(points.map((p) => p.family))].sort(byText);
+
+const PALETTE = [
+  '#1d4ed8',
+  '#b45309',
+  '#0f766e',
+  '#be123c',
+  '#6d28d9',
+  '#3f6212',
+  '#0369a1',
+  '#9a3412',
+];
+const familyColorMap = new Map(familyOrder.map((f, i) => [f, PALETTE[i % PALETTE.length]]));
+
+const RUNTIME_LABELS: Record<string, string> = {
+  'llama.cpp': 'llama.cpp',
+  'llama.cpp-q8': 'llama.cpp (q8_0 KV)',
+  ollama: 'Ollama',
+  basalt: 'Basalt',
+};
+
+function bestSpeedFor(
+  perf: Record<string, Record<string, Record<string, number>>>,
+  tier: string,
+  ctx: string,
+): { tps: number; runtimeUsed: string } | null {
+  const byRt = perf[tier];
+  if (!byRt) return null;
+  let best: { tps: number; runtimeUsed: string } | null = null;
+  for (const rt of ['llama.cpp', 'ollama', 'basalt']) {
+    const val = byRt[rt]?.[ctx];
+    if (typeof val === 'number' && (!best || val > best.tps)) {
+      best = { tps: val, runtimeUsed: rt };
+    }
+  }
+  return best;
+}
+
+function computeParetoSlugs(pts: { slug: string; tps: number; overall: number }[]): Set<string> {
+  const sorted = [...pts].sort((a, b) => b.tps - a.tps || b.overall - a.overall);
+  const frontier = new Set<string>();
+  let maxScore = -Infinity;
+  for (const p of sorted) {
+    if (p.overall > maxScore) {
+      frontier.add(p.slug);
+      maxScore = p.overall;
+    }
+  }
+  return frontier;
+}
+
+function formatTps(n: number): string {
+  return n >= 100 ? n.toFixed(0) : n.toFixed(1);
+}
+
+function scoreTier(s: number): string {
+  return s >= 75 ? 'high' : s >= 40 ? 'mid' : 'low';
+}
+
+function pickWinners<T extends { slug: string; tps: number; overall: number; pareto: boolean }>(list: T[]) {
+  if (list.length === 0) return { bestQuality: null, fastestPareto: null, bestBalanced: null };
+  const bestQuality = [...list].sort((a, b) => b.overall - a.overall || b.tps - a.tps)[0];
+  const paretoList = list.filter((p) => p.pareto);
+  const fastestPareto = [...(paretoList.length > 0 ? paretoList : list)].sort(
+    (a, b) => b.tps - a.tps || b.overall - a.overall,
+  )[0];
+  const maxLogTps = Math.max(...list.map((p) => Math.log10(Math.max(1, p.tps))), 1);
+  const minLogTps = Math.min(...list.map((p) => Math.log10(Math.max(1, p.tps))), 0);
+  const logSpan = Math.max(maxLogTps - minLogTps, 0.01);
+  const bestBalanced = [...(paretoList.length > 0 ? paretoList : list)].sort((a, b) => {
+    const sa = (a.overall / 100) * 0.65 + ((Math.log10(Math.max(1, a.tps)) - minLogTps) / logSpan) * 0.35;
+    const sb = (b.overall / 100) * 0.65 + ((Math.log10(Math.max(1, b.tps)) - minLogTps) / logSpan) * 0.35;
+    return sb - sa;
+  })[0];
+  return { bestQuality, fastestPareto, bestBalanced };
+}
+
+// Pre-compute SSR default view (first tier @ 8k context) so crawlers & AI bots see full data without JS.
+const defaultTier = pData.profiles[0]?.id ?? 'budget';
+const defaultCtx = '8k';
+const ssrRaw = points
+  .map((p) => {
+    const spd = bestSpeedFor(p.perf, defaultTier, defaultCtx);
+    return spd && spd.tps > 0 ? { ...p, ...spd } : null;
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
+const ssrPareto = computeParetoSlugs(ssrRaw);
+const ssrRows = ssrRaw
+  .map((p) => ({
+    ...p,
+    pareto: ssrPareto.has(p.slug),
+    color: familyColorMap.get(p.family) ?? '#111111',
+  }))
+  .sort((a, b) => b.tps - a.tps || b.overall - a.overall);
+const ssrWinners = pickWinners(ssrRows);
+
+// Also compute enthusiast 8k winner for accurate FAQ copy.
+const enthusiastTier = pData.profiles[1]?.id;
+const enthusiast8k = enthusiastTier
+  ? points
+      .map((p) => {
+        const spd = bestSpeedFor(p.perf, enthusiastTier, '8k');
+        return spd && spd.tps > 0 ? { ...p, ...spd } : null;
+      })
+      .filter((x): x is NonNullable<typeof x> => x !== null)
+      .sort((a, b) => b.overall - a.overall || b.tps - a.tps)
+  : [];
+const topEnthusiast = enthusiast8k[0] ?? null;
+
+const faqItems = [
+  {
+    q: 'What is the best local LLM for a single 16 GB GPU (RTX 5060 Ti)?',
+    a: ssrWinners.bestQuality && ssrWinners.fastestPareto
+      ? `At 8k context on 1× RTX 5060 Ti 16 GB, ${ssrWinners.bestQuality.label} (${ssrWinners.bestQuality.quant}) leads on Capability Gallery quality at ${ssrWinners.bestQuality.overall.toFixed(1)}% (${formatTps(ssrWinners.bestQuality.tps)} tok/s via ${RUNTIME_LABELS[ssrWinners.bestQuality.runtimeUsed] ?? ssrWinners.bestQuality.runtimeUsed}), while ${ssrWinners.fastestPareto.label} (${ssrWinners.fastestPareto.quant}) is the fastest model on the Pareto frontier at ${formatTps(ssrWinners.fastestPareto.tps)} tok/s (${ssrWinners.fastestPareto.overall.toFixed(1)}% quality).`
+      : 'Use the Budget (1× GPU) tier selector above to compare median decode throughput against Capability Gallery quality scores across context sizes from 512 to 256k tokens.',
+  },
+  {
+    q: 'What is the best open LLM for a dual-GPU 32 GB VRAM setup?',
+    a: topEnthusiast
+      ? `On the Enthusiast 2× RTX 5060 Ti (32 GB VRAM) rig at 8k context, ${topEnthusiast.label} (${topEnthusiast.quant}) currently achieves the highest Capability Gallery score at ${topEnthusiast.overall.toFixed(1)}% while generating ${formatTps(topEnthusiast.tps)} tok/s. Switch to the Enthusiast (2× GPU) tier above to inspect the full Pareto frontier up to 256k context.`
+      : 'Switch to the Enthusiast (2× GPU) tier above to compare 24B–35B open models running across 32 GB of VRAM.',
+  },
+  {
+    q: 'How are output speed and quality measured on Auralis Lab Bench?',
+    a: `Output speed is the median single-stream generation throughput (tokens/s) measured directly on consumer GPUs across llama.cpp, Ollama, and Basalt from 512 to 256k tokens of context. Quality is the vision-judged Capability Gallery score averaged across ${totalTasks} one-shot 3D voxel Three.js scenes, where crashed or unjudged outputs score 0%.`,
+  },
+  {
+    q: 'Why do some models disappear at 64k, 128k, or 256k context?',
+    a: 'Models that exceed available VRAM (16 GB on Budget or 32 GB on Enthusiast), exceed their architectural context window, or fail to complete a run at a given context size are omitted at that context bucket. Try switching Runtime to llama.cpp (q8_0 KV cache) to see which models unlock longer context via KV-cache quantization.',
+  },
+];
 
 const payload = {
   profiles: pData.profiles,
@@ -60,52 +197,102 @@ const payload = {
 };
 const payloadJson = JSON.stringify(payload).replace(/<\//g, '<\\/');
 
-const pageDescription =
-  'Interactive Pareto scatter plot of median output tokens/s at selectable context sizes (512 to 256k) versus Capability Gallery visual quality score across budget and enthusiast GPU tiers.';
+const pageDescription = `Compare ${points.length} local open-source LLMs by measured output speed (tokens/s from 512 to 256k context) vs. Capability Gallery quality on 1× and 2× RTX 5060 Ti consumer GPUs.`;
 const homeUrl = new URL('/', Astro.site).href;
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: 'Auralis Lab Bench',
-  url: homeUrl,
-  description: pageDescription,
-  author: {
-    '@type': 'Person',
-    name: 'Léo Cances',
-    url: 'https://auralis-lab.com/',
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Auralis Lab Bench',
+    url: homeUrl,
+    description: pageDescription,
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Auralis Lab',
+      url: 'https://auralis-lab.com/',
+      logo: new URL('/favicon.svg', Astro.site).href,
+    },
   },
-  publisher: {
-    '@type': 'Organization',
-    name: 'Auralis Lab',
-    url: 'https://auralis-lab.com/',
-    logo: new URL('/favicon.svg', Astro.site).href,
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'Auralis Lab Consumer GPU LLM Speed vs. Quality Benchmark Dataset',
+    description: pageDescription,
+    url: homeUrl,
+    ...(pData.built_at ? { dateModified: pData.built_at.slice(0, 10) } : {}),
+    creator: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+    variableMeasured: [
+      'Median output generation speed (tokens/s)',
+      'Context window depth (512 to 256k tokens)',
+      'Capability Gallery 3D voxel visual quality score (%)',
+      'Clean execution rate',
+    ],
+    keywords: [
+      'local LLM benchmark',
+      'open source LLM tokens per second',
+      'RTX 5060 Ti LLM benchmark',
+      'llama.cpp vs Ollama speed',
+      'LLM speed vs quality Pareto frontier',
+    ],
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/plain',
+        contentUrl: new URL('/llms-full.txt', Astro.site).href,
+      },
+    ],
   },
-};
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
 ---
 
 <Base
   title="Auralis Lab Bench"
-  pageTitle="Auralis Lab Bench — Output Speed vs. Quality on Consumer GPUs"
+  pageTitle="Local LLM Benchmarks on Consumer GPUs — Speed vs. Quality | Auralis Lab Bench"
   description={pageDescription}
+  image="/og-home.png"
+  imageAlt="Auralis Lab Bench — Local LLM output speed (tokens/s) vs. Capability Gallery quality scatter plot on consumer GPUs"
   current="performance"
   ogType="website"
   jsonLd={jsonLd}
 >
   <div class="wrap">
-    <header class="page-head">
-      <div class="kicker">Performance vs. quality · Suite {gData.suite.id}</div>
-      <h1>Output speed vs. gallery quality</h1>
+    <header class="page-head perf-hero">
+      <div class="perf-hero-top">
+        <div class="kicker">Performance vs. quality · Suite {gData.suite.id}</div>
+        <ul class="qstats perf-hero-stats">
+          <li>{points.length} models</li>
+          <li>{pData.profiles.length} GPU tiers</li>
+          <li>512–256k context</li>
+          {pData.built_at && <li>updated {pData.built_at.slice(0, 10)}</li>}
+        </ul>
+      </div>
+      <h1>Local LLM speed vs. quality</h1>
       <p>
-        Median generation throughput (output tokens/s) at selectable context sizes plotted against
-        each model's overall <a href="/gallery/">Capability Gallery</a> score across all {totalTasks}{' '}
-        3D voxel scenes. Upper-right is faster and better.
+        Measured single-stream output speed (tokens/s) plotted against{' '}
+        <a href="/gallery/">Capability Gallery</a> score across {totalTasks} 3D voxel scenes on
+        consumer GPUs. Upper-right is faster and smarter.
       </p>
-      <ul class="qstats">
-        <li>{points.length} models</li>
-        <li>{pData.profiles.length} hardware tiers</li>
-        <li>{pData.contexts.length} context sizes (512–256k)</li>
-        {pData.built_at && <li>index {pData.built_at.slice(0, 10)}</li>}
-      </ul>
     </header>
 
     {
@@ -192,17 +379,64 @@ const jsonLd = {
             </div>
           </section>
 
+          <section class="perf-highlights" id="perf-highlights" aria-label="Top Pareto picks for current selection">
+            {ssrWinners.bestQuality && (
+              <button type="button" class="perf-pick" data-pick-slug={ssrWinners.bestQuality.slug}>
+                <span class="label">Highest quality</span>
+                <strong>{ssrWinners.bestQuality.label}</strong>
+                <span class="perf-pick-meta">
+                  <span class={`gscore gs-${scoreTier(ssrWinners.bestQuality.overall)}`}>
+                    {ssrWinners.bestQuality.overall.toFixed(1)}%
+                  </span>
+                  {' · '}
+                  {formatTps(ssrWinners.bestQuality.tps)} tok/s · {ssrWinners.bestQuality.quant}
+                </span>
+              </button>
+            )}
+            {ssrWinners.bestBalanced && (
+              <button type="button" class="perf-pick" data-pick-slug={ssrWinners.bestBalanced.slug}>
+                <span class="label">Best balanced (Pareto)</span>
+                <strong>{ssrWinners.bestBalanced.label}</strong>
+                <span class="perf-pick-meta">
+                  <span class={`gscore gs-${scoreTier(ssrWinners.bestBalanced.overall)}`}>
+                    {ssrWinners.bestBalanced.overall.toFixed(1)}%
+                  </span>
+                  {' · '}
+                  {formatTps(ssrWinners.bestBalanced.tps)} tok/s · {ssrWinners.bestBalanced.quant}
+                </span>
+              </button>
+            )}
+            {ssrWinners.fastestPareto && (
+              <button type="button" class="perf-pick" data-pick-slug={ssrWinners.fastestPareto.slug}>
+                <span class="label">Fastest on frontier</span>
+                <strong>{ssrWinners.fastestPareto.label}</strong>
+                <span class="perf-pick-meta">
+                  {formatTps(ssrWinners.fastestPareto.tps)} tok/s ·{' '}
+                  <span class={`gscore gs-${scoreTier(ssrWinners.fastestPareto.overall)}`}>
+                    {ssrWinners.fastestPareto.overall.toFixed(1)}%
+                  </span>
+                  {' · '}
+                  {ssrWinners.fastestPareto.quant}
+                </span>
+              </button>
+            )}
+          </section>
+
           <section class="perf-chart-card" aria-label="Output speed versus gallery quality scatter plot">
             <div class="perf-chart-head">
-              <div id="perf-chart-summary" class="perf-chart-summary" />
-              <div id="perf-legend" class="perf-legend" />
+              <div id="perf-chart-summary" class="perf-chart-summary">
+                <strong>{ssrRows.length} models</strong> plotted on{' '}
+                <strong>{pData.profiles[0]?.label ?? defaultTier}</strong> at{' '}
+                <strong>{defaultCtx}</strong> context
+              </div>
+              <div id="perf-legend" class="perf-legend" aria-label="Filter by model family" />
             </div>
 
             <div class="perf-chart-stage" id="perf-chart-stage">
               <svg
                 id="perf-svg"
                 class="perf-svg"
-                viewBox="0 0 960 540"
+                viewBox="0 0 960 500"
                 role="img"
                 aria-label="Scatter plot of output tokens per second vs gallery overall score"
               />
@@ -214,8 +448,23 @@ const jsonLd = {
 
           <section class="qsection perf-table-section" aria-label="Plotted models table">
             <div class="perf-table-head">
-              <h2>Plotted models</h2>
-              <span id="perf-table-meta" class="label" />
+              <div>
+                <h2>Plotted models</h2>
+                <span id="perf-table-meta" class="label">
+                  {ssrRows.length} models · {defaultCtx} context
+                </span>
+              </div>
+              <label class="perf-search-wrap">
+                <span class="sr-only">Filter models</span>
+                <input
+                  type="search"
+                  id="perf-search"
+                  class="perf-search"
+                  placeholder="Filter model, family, quant…"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </label>
             </div>
             <div class="gallery-cliff">
               <table class="gallery-table perf-table" id="perf-table">
@@ -229,7 +478,43 @@ const jsonLd = {
                     <th scope="col">Links</th>
                   </tr>
                 </thead>
-                <tbody id="perf-tbody" />
+                <tbody id="perf-tbody">
+                  {ssrRows.map((pt) => (
+                    <tr class="perf-row" data-slug={pt.slug}>
+                      <th scope="row">
+                        <div class="perf-tbl-model">
+                          <span class="perf-legend-dot" style={`background:${pt.color}`} />
+                          <strong>{pt.label}</strong>
+                          <span class="gmodel-quant">{pt.quant}</span>
+                          {pt.pareto && <span class="perf-pareto-tag">Frontier</span>}
+                        </div>
+                      </th>
+                      <td class="gcol-num perf-mono">{formatTps(pt.tps)} tok/s</td>
+                      <td class="gcol-num">
+                        <span class={`gscore gs-${scoreTier(pt.overall)}`}>{pt.overall.toFixed(1)}%</span>
+                      </td>
+                      <td class="gcol-num gclean-cell">
+                        {pt.clean}/{pt.total}
+                      </td>
+                      <td class="perf-rt-cell">{RUNTIME_LABELS[pt.runtimeUsed] ?? pt.runtimeUsed}</td>
+                      <td class="perf-links-cell">
+                        <a href={pt.galleryHref}>Gallery</a>
+                        {pt.modelHref && (
+                          <>
+                            {' · '}
+                            <a href={pt.modelHref}>Model</a>
+                          </>
+                        )}
+                        {pt.articleHref && (
+                          <>
+                            {' · '}
+                            <a href={pt.articleHref}>Article</a>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
             <p class="qtable-empty" id="perf-empty" hidden>
@@ -237,8 +522,28 @@ const jsonLd = {
             </p>
           </section>
 
+          {recentArticles.length > 0 && (
+            <section class="qsection perf-articles" aria-label="Latest benchmark articles">
+              <div class="perf-table-head">
+                <h2>Latest deep-dive benchmarks</h2>
+                <a class="perf-all-link" href="/articles/">All {articles.length} articles →</a>
+              </div>
+              <div class="perf-article-grid">
+                {recentArticles.map((a) => (
+                  <a class="perf-article-card" href={`/${a.id}/`}>
+                    <span class="label">
+                      {[a.data.setup, a.data.date ? formatDate(a.data.date) : null].filter(Boolean).join(' · ')}
+                    </span>
+                    <h3>{a.data.title}</h3>
+                    <p>{a.data.description}</p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section class="qsection gallery-method" id="method">
-            <h2>How to read this</h2>
+            <h2>Methodology &amp; FAQ</h2>
             <p>
               <strong>X-axis (Performance):</strong> median single-stream generation throughput
               (output tokens/s) measured in the <code>full</code> benchmark suite at the selected
@@ -257,6 +562,15 @@ const jsonLd = {
               dominated by any other visible model — no other plotted model is simultaneously faster
               and higher-scoring at the selected context size.
             </p>
+
+            <dl class="perf-faq">
+              {faqItems.map((item) => (
+                <div class="perf-faq-item">
+                  <dt>{item.q}</dt>
+                  <dd>{item.a}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <script type="application/json" id="perf-data" set:html={payloadJson} />
@@ -290,6 +604,7 @@ const jsonLd = {
     total: number;
     galleryHref: string;
     modelHref: string | null;
+    articleHref: string | null;
     perf: Record<string, Record<string, Record<string, number>>>;
   }
   interface Payload {
@@ -311,16 +626,15 @@ const jsonLd = {
   const payload: Payload | null = dataEl ? JSON.parse(dataEl.textContent || 'null') : null;
   if (!payload) throw new Error('Missing performance payload');
 
-  // Distinct editorial palette on white ground (high contrast, colorblind-conscious).
   const PALETTE = [
-    '#1d4ed8', // royal blue
-    '#b45309', // amber/ochre
-    '#0f766e', // teal
-    '#be123c', // crimson
-    '#6d28d9', // violet
-    '#3f6212', // olive green
-    '#0369a1', // cerulean
-    '#9a3412', // rust
+    '#1d4ed8',
+    '#b45309',
+    '#0f766e',
+    '#be123c',
+    '#6d28d9',
+    '#3f6212',
+    '#0369a1',
+    '#9a3412',
   ];
   const familyColor = new Map<string, string>(
     payload.families.map((f, i) => [f, PALETTE[i % PALETTE.length]]),
@@ -340,12 +654,14 @@ const jsonLd = {
   const runtimeSelect = document.getElementById('perf-runtime') as HTMLSelectElement;
   const showParetoCb = document.getElementById('perf-show-pareto') as HTMLInputElement;
   const showLabelsCb = document.getElementById('perf-show-labels') as HTMLInputElement;
+  const highlightsEl = document.getElementById('perf-highlights') as HTMLElement;
   const summaryEl = document.getElementById('perf-chart-summary') as HTMLElement;
   const legendEl = document.getElementById('perf-legend') as HTMLElement;
   const stageEl = document.getElementById('perf-chart-stage') as HTMLElement;
   const svg = document.getElementById('perf-svg') as unknown as SVGSVGElement;
   const tooltipEl = document.getElementById('perf-tooltip') as HTMLElement;
   const selectedBarEl = document.getElementById('perf-selected-bar') as HTMLElement;
+  const searchInput = document.getElementById('perf-search') as HTMLInputElement;
   const tbodyEl = document.getElementById('perf-tbody') as HTMLTableSectionElement;
   const tableMetaEl = document.getElementById('perf-table-meta') as HTMLElement;
   const emptyEl = document.getElementById('perf-empty') as HTMLElement;
@@ -353,8 +669,8 @@ const jsonLd = {
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const W = 960;
-  const H = 540;
-  const M = { top: 28, right: 32, bottom: 58, left: 64 };
+  const H = 500;
+  const M = { top: 24, right: 32, bottom: 54, left: 64 };
   const PW = W - M.left - M.right;
   const PH = H - M.top - M.bottom;
 
@@ -363,6 +679,8 @@ const jsonLd = {
   let activeCtx = '8k';
   let activeRuntime = 'best';
   let activeScale: 'log' | 'linear' = 'log';
+  let activeFamily: string | null = null;
+  let searchQuery = '';
   let showPareto = true;
   let showLabels = true;
   let pinnedSlug: string | null = null;
@@ -406,9 +724,6 @@ const jsonLd = {
     return typeof val === 'number' ? { tps: val, runtimeUsed: runtime } : null;
   }
 
-  /**
-   * Pareto-optimal set for maximizing both tps (X) and overall score (Y).
-   */
   function computePareto(pts: { slug: string; tps: number; overall: number }[]): Set<string> {
     const sorted = [...pts].sort((a, b) => b.tps - a.tps || b.overall - a.overall);
     const frontier = new Set<string>();
@@ -447,6 +762,10 @@ const jsonLd = {
     return s >= 75 ? 'high' : s >= 40 ? 'mid' : 'low';
   }
 
+  function formatTps(n: number): string {
+    return n >= 100 ? n.toFixed(0) : n.toFixed(1);
+  }
+
   function updateContextCounts() {
     for (const btn of ctxBtns) {
       const ctx = btn.dataset.ctx!;
@@ -462,22 +781,78 @@ const jsonLd = {
     }
   }
 
-  function renderLegend(visibleFamilies: Set<string>) {
-    legendEl.replaceChildren();
-    for (const fam of payload!.families) {
-      if (!visibleFamilies.has(fam)) continue;
-      const item = document.createElement('span');
-      item.className = 'perf-legend-item';
-      const dot = document.createElement('span');
-      dot.className = 'perf-legend-dot';
-      dot.style.background = familyColor.get(fam) ?? '#111111';
-      item.append(dot, document.createTextNode(fam));
-      legendEl.append(item);
+  function renderHighlights(plotted: PlottedPoint[]) {
+    highlightsEl.replaceChildren();
+    if (plotted.length === 0) {
+      highlightsEl.hidden = true;
+      return;
+    }
+    highlightsEl.hidden = false;
+
+    const bestQuality = [...plotted].sort((a, b) => b.overall - a.overall || b.tps - a.tps)[0];
+    const paretoList = plotted.filter((p) => p.pareto);
+    const pool = paretoList.length > 0 ? paretoList : plotted;
+    const fastestPareto = [...pool].sort((a, b) => b.tps - a.tps || b.overall - a.overall)[0];
+
+    const maxLog = Math.max(...plotted.map((p) => Math.log10(Math.max(1, p.tps))), 1);
+    const minLog = Math.min(...plotted.map((p) => Math.log10(Math.max(1, p.tps))), 0);
+    const span = Math.max(maxLog - minLog, 0.01);
+    const bestBalanced = [...pool].sort((a, b) => {
+      const sa = (a.overall / 100) * 0.65 + ((Math.log10(Math.max(1, a.tps)) - minLog) / span) * 0.35;
+      const sb = (b.overall / 100) * 0.65 + ((Math.log10(Math.max(1, b.tps)) - minLog) / span) * 0.35;
+      return sb - sa;
+    })[0];
+
+    const cards: { title: string; pt: PlottedPoint; speedFirst?: boolean }[] = [
+      { title: 'Highest quality', pt: bestQuality },
+      { title: 'Best balanced (Pareto)', pt: bestBalanced },
+      { title: 'Fastest on frontier', pt: fastestPareto, speedFirst: true },
+    ];
+
+    for (const c of cards) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'perf-pick' + (pinnedSlug === c.pt.slug ? ' is-selected' : '');
+      btn.dataset.pickSlug = c.pt.slug;
+      const scoreHtml = `<span class="gscore gs-${scoreTier(c.pt.overall)}">${c.pt.overall.toFixed(1)}%</span>`;
+      const speedHtml = `${formatTps(c.pt.tps)} tok/s`;
+      btn.innerHTML = `
+        <span class="label">${c.title}</span>
+        <strong><span class="perf-legend-dot" style="background:${c.pt.color}"></span>${c.pt.label}</strong>
+        <span class="perf-pick-meta">${c.speedFirst ? `${speedHtml} · ${scoreHtml}` : `${scoreHtml} · ${speedHtml}`} · ${c.pt.quant}</span>
+      `;
+      btn.addEventListener('click', () => {
+        pinnedSlug = pinnedSlug === c.pt.slug ? null : c.pt.slug;
+        renderSelectedBar();
+        syncHighlight();
+      });
+      highlightsEl.append(btn);
     }
   }
 
-  function formatTps(n: number): string {
-    return n >= 100 ? n.toFixed(0) : n.toFixed(1);
+  function renderLegend(visibleFamilies: Set<string>) {
+    legendEl.replaceChildren();
+    if (activeFamily && !visibleFamilies.has(activeFamily)) {
+      activeFamily = null;
+    }
+    for (const fam of payload!.families) {
+      if (!visibleFamilies.has(fam)) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = activeFamily === fam;
+      btn.className = 'perf-legend-item' + (isSelected ? ' is-active' : activeFamily ? ' is-muted' : '');
+      btn.setAttribute('aria-pressed', String(isSelected));
+      btn.title = isSelected ? `Show all families` : `Filter to ${fam}`;
+      const dot = document.createElement('span');
+      dot.className = 'perf-legend-dot';
+      dot.style.background = familyColor.get(fam) ?? '#111111';
+      btn.append(dot, document.createTextNode(fam));
+      btn.addEventListener('click', () => {
+        activeFamily = activeFamily === fam ? null : fam;
+        render();
+      });
+      legendEl.append(btn);
+    }
   }
 
   function showTooltip(pt: PlottedPoint, clientX?: number, clientY?: number) {
@@ -557,6 +932,7 @@ const jsonLd = {
       <div class="perf-sel-actions">
         <a href="${pt.galleryHref}">View in Gallery</a>
         ${pt.modelHref ? `<a href="${pt.modelHref}">Model page</a>` : ''}
+        ${pt.articleHref ? `<a href="${pt.articleHref}">Speed article</a>` : ''}
         <button type="button" class="gbtn gbtn-ghost perf-sel-close">Unpin</button>
       </div>
       ${curve ? `<div class="perf-sel-curve"><span class="label">Speed curve (tok/s):</span> ${curve}</div>` : ''}
@@ -580,15 +956,27 @@ const jsonLd = {
     for (const tr of tbodyEl.querySelectorAll<HTMLTableRowElement>('tr')) {
       tr.classList.toggle('is-selected', tr.dataset.slug === pinnedSlug);
     }
+    for (const card of highlightsEl.querySelectorAll<HTMLButtonElement>('.perf-pick')) {
+      card.classList.toggle('is-selected', card.dataset.pickSlug === pinnedSlug);
+    }
   }
 
   function renderTable(plotted: PlottedPoint[]) {
     tbodyEl.replaceChildren();
-    emptyEl.hidden = plotted.length > 0;
-    tableMetaEl.textContent = `${plotted.length} model${plotted.length === 1 ? '' : 's'} · ${activeCtx} context`;
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = q
+      ? plotted.filter((pt) =>
+          `${pt.label} ${pt.quant} ${pt.family} ${RUNTIME_LABELS[pt.runtimeUsed] ?? pt.runtimeUsed}`
+            .toLowerCase()
+            .includes(q),
+        )
+      : plotted;
+
+    emptyEl.hidden = filtered.length > 0;
+    tableMetaEl.textContent = `${filtered.length}${q ? ` of ${plotted.length}` : ''} model${filtered.length === 1 ? '' : 's'} · ${activeCtx} context`;
 
     const dir = sortDir === 'asc' ? 1 : -1;
-    const sorted = [...plotted].sort((a, b) => {
+    const sorted = [...filtered].sort((a, b) => {
       if (sortKey === 'model') return dir * a.title.localeCompare(b.title);
       if (sortKey === 'tps') return dir * (a.tps - b.tps) || b.overall - a.overall;
       if (sortKey === 'overall') return dir * (a.overall - b.overall) || b.tps - a.tps;
@@ -631,7 +1019,8 @@ const jsonLd = {
       tdLinks.className = 'perf-links-cell';
       tdLinks.innerHTML =
         `<a href="${pt.galleryHref}">Gallery</a>` +
-        (pt.modelHref ? ` · <a href="${pt.modelHref}">Model</a>` : '');
+        (pt.modelHref ? ` · <a href="${pt.modelHref}">Model</a>` : '') +
+        (pt.articleHref ? ` · <a href="${pt.articleHref}">Article</a>` : '');
 
       tr.append(tdModel, tdTps, tdScore, tdClean, tdRt, tdLinks);
       tr.addEventListener('mouseenter', () => {
@@ -662,7 +1051,6 @@ const jsonLd = {
   function render() {
     updateContextCounts();
 
-    // If current context has 0 points (e.g. llama.cpp-q8 at 512), auto-fallback to first enabled context.
     const currentCtxBtn = ctxBtns.find((b) => b.dataset.ctx === activeCtx);
     if (currentCtxBtn?.disabled) {
       const fallback = ctxBtns.find((b) => !b.disabled);
@@ -672,42 +1060,44 @@ const jsonLd = {
       }
     }
 
-    const raw: (ModelPoint & { tps: number; runtimeUsed: string })[] = [];
+    const allAtCtx: (ModelPoint & { tps: number; runtimeUsed: string })[] = [];
     for (const p of payload!.points) {
       const spd = getSpeed(p, activeTier, activeRuntime, activeCtx);
-      if (spd && spd.tps > 0) raw.push({ ...p, ...spd });
+      if (spd && spd.tps > 0) allAtCtx.push({ ...p, ...spd });
     }
 
-    const paretoSet = computePareto(raw);
-    const visibleFamilies = new Set(raw.map((p) => p.family));
+    const visibleFamilies = new Set(allAtCtx.map((p) => p.family));
     renderLegend(visibleFamilies);
 
+    const raw = activeFamily ? allAtCtx.filter((p) => p.family === activeFamily) : allAtCtx;
+    const paretoSet = computePareto(raw);
+
     const tierObj = payload!.profiles.find((p) => p.id === activeTier);
-    const omitted = payload!.points.length - raw.length;
+    const omitted = payload!.points.length - allAtCtx.length;
     summaryEl.innerHTML = `
       <strong>${raw.length} models</strong> plotted on <strong>${tierObj?.label ?? activeTier}</strong>
-      at <strong>${activeCtx}</strong> context
-      ${omitted > 0 ? `<span class="perf-omitted">(${omitted} omitted — no completed run at ${activeCtx})</span>` : ''}
+      at <strong>${activeCtx}</strong> context${activeFamily ? ` · <strong>${activeFamily}</strong> only` : ''}
+      ${omitted > 0 && !activeFamily ? `<span class="perf-omitted">(${omitted} omitted — no completed run at ${activeCtx})</span>` : ''}
     `;
 
-    // Clear SVG
     svg.replaceChildren();
     hideTooltip();
 
     if (raw.length === 0) {
       lastPlotted = [];
-      const txt = svgEl(
-        'text',
-        { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'perf-empty-svg' },
-        'No models match this selection.',
+      svg.append(
+        svgEl(
+          'text',
+          { x: W / 2, y: H / 2, 'text-anchor': 'middle', class: 'perf-empty-svg' },
+          'No models match this selection.',
+        ),
       );
-      svg.append(txt);
+      renderHighlights([]);
       renderSelectedBar();
       renderTable([]);
       return;
     }
 
-    // X domain
     const tpsValues = raw.map((p) => p.tps);
     const minTps = Math.min(...tpsValues);
     const maxTps = Math.max(...tpsValues);
@@ -736,11 +1126,9 @@ const jsonLd = {
       xScale = (v: number) => M.left + ((v - xMin) / (xMax - xMin)) * PW;
     }
 
-    // Y domain: fixed 0–100% so switching context never shifts vertical scale
     const yScale = (score: number) => M.top + PH - (Math.max(0, Math.min(100, score)) / 100) * PH;
     const yTicks = [0, 20, 40, 60, 80, 100];
 
-    // Background plot area
     svg.append(
       svgEl('rect', {
         x: M.left,
@@ -753,7 +1141,6 @@ const jsonLd = {
       }),
     );
 
-    // Gridlines & ticks
     const gridG = svgEl('g', { class: 'perf-grid' });
     for (const yv of yTicks) {
       const y = yScale(yv);
@@ -796,11 +1183,10 @@ const jsonLd = {
         ),
       );
     }
-    // Axis titles
     gridG.append(
       svgEl(
         'text',
-        { x: M.left + PW / 2, y: H - 12, 'text-anchor': 'middle', class: 'perf-axis-label' },
+        { x: M.left + PW / 2, y: H - 10, 'text-anchor': 'middle', class: 'perf-axis-label' },
         `OUTPUT SPEED (TOKENS / S)${activeScale === 'log' ? ' — LOG SCALE' : ''}`,
       ),
     );
@@ -819,7 +1205,6 @@ const jsonLd = {
     );
     svg.append(gridG);
 
-    // Map plotted points
     const plotted: PlottedPoint[] = raw.map((p) => ({
       ...p,
       pareto: paretoSet.has(p.slug),
@@ -829,7 +1214,6 @@ const jsonLd = {
     }));
     lastPlotted = plotted;
 
-    // Pareto frontier polyline (sorted by X ascending, Y descending)
     if (showPareto) {
       const frontierPts = plotted
         .filter((p) => p.pareto)
@@ -849,7 +1233,6 @@ const jsonLd = {
       }
     }
 
-    // Labels with simple bounding-box collision avoidance (Pareto first, then highest score)
     if (showLabels) {
       const labelG = svgEl('g', { class: 'perf-labels', 'pointer-events': 'none' });
       const placed: { x1: number; y1: number; x2: number; y2: number }[] = [];
@@ -905,7 +1288,6 @@ const jsonLd = {
       svg.append(labelG);
     }
 
-    // Points (non-Pareto first, Pareto on top)
     const dotsG = svgEl('g', { class: 'perf-dots' });
     const drawOrder = [...plotted].sort((a, b) => Number(a.pareto) - Number(b.pareto));
     for (const pt of drawOrder) {
@@ -982,6 +1364,7 @@ const jsonLd = {
     }
     svg.append(dotsG);
 
+    renderHighlights(plotted);
     renderSelectedBar();
     renderTable(plotted);
     syncHighlight();
@@ -1072,6 +1455,11 @@ const jsonLd = {
   showLabelsCb.addEventListener('change', () => {
     showLabels = showLabelsCb.checked;
     render();
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value;
+    renderTable(lastPlotted);
   });
 
   for (const th of sortHeaders) {

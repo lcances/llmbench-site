@@ -62,17 +62,42 @@ const galleryDelivered = galleryRows.reduce((n, r) => n + r.delivered, 0);
 // Speed articles about the same model, found by the name the gallery row carries.
 const articles = byModel(await allArticles());
 const speedArticles = [...new Set(galleryRows.flatMap((r) => articles.get(r.model.label.toLowerCase()) ?? []))];
+const hasMeasuredData = galleryRows.length > 0 || speedArticles.length > 0;
+const modelUrl = new URL(`/models/${group.slug}/`, Astro.site).href;
+const modelDescription = hasMeasuredData
+  ? `${group.model.name} local GPU benchmarks on Auralis Lab Bench: ${galleryDelivered}/${galleryBuilds} 3D voxel builds ran clean${speedArticles.length > 0 ? `, plus ${speedArticles.length} speed benchmark article${speedArticles.length === 1 ? '' : 's'}` : ''}${models.length > 0 ? ` and ${scoreCount} published scores` : ''}.`
+  : models.length > 0
+    ? `Every published quality score for ${group.model.name} and its quantized builds.`
+    : `${group.model.name}: the voxel scenes it built in our capability gallery.`;
+const modelJsonLd = hasMeasuredData
+  ? [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebPage',
+        name: `${group.model.name} — Benchmarks & Quality Scores`,
+        url: modelUrl,
+        description: modelDescription,
+        author: { '@type': 'Person', name: 'Léo Cances', url: 'https://auralis-lab.com/' },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+          { '@type': 'ListItem', position: 2, name: 'Models', item: new URL('/models/', Astro.site).href },
+          { '@type': 'ListItem', position: 3, name: group.model.name, item: modelUrl },
+        ],
+      },
+    ]
+  : undefined;
 ---
 
 <Base
   title={group.model.name}
-  description={
-    models.length > 0
-      ? `Every published quality score for ${group.model.name} and its quantized builds.`
-      : `${group.model.name}: the voxel scenes it built in our capability gallery.`
-  }
+  description={modelDescription}
   current="models"
-  noindex
+  noindex={!hasMeasuredData}
+  jsonLd={modelJsonLd}
 >
   <div class="wrap">
     <header class="page-head">

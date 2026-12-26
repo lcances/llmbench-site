@@ -61,6 +61,30 @@ const galleryJsonLd = [
   },
   {
     '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'Auralis Lab 3D Voxel LLM Capability Gallery Dataset',
+    description: galleryDescription,
+    url: galleryUrl,
+    creator: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+    variableMeasured: [
+      'Vision-judged 3D scene requirement score (%)',
+      'Clean execution rate',
+      'Generation wall time (seconds)',
+      'Wall-socket electricity cost (EUR)',
+    ],
+    keywords: [
+      'local LLM capability benchmark',
+      '3D voxel generation LLM',
+      'Three.js LLM evaluation',
+      'open source LLM visual benchmark',
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },

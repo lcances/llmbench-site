@@ -45,10 +45,15 @@ const serializedJsonLd = hasJsonLd
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'}
+    />
+    <meta name="msvalidate.01" content="9816E5C37C47295547F20520BA55E458" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title="Auralis Lab Bench" href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title="Auralis Lab Bench (LLMs.txt)" href="/llms.txt" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:site_name" content="Auralis Lab Bench" />
     <meta property="og:type" content={ogType} />
@@ -78,12 +83,13 @@ const serializedJsonLd = hasJsonLd
         <a class="wordmark" href="/">AURALIS LAB <span>BENCH</span></a>
         <nav class="site-nav" aria-label="Main">
           <a href="/" aria-current={current === 'performance' ? 'page' : undefined}>Performance</a>
+          <a href="/gallery/" aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>
           <a href="/articles/" aria-current={current === 'articles' ? 'page' : undefined}>Articles</a>
+          <span class="site-nav-sep" aria-hidden="true" />
           <a href="/setups/" aria-current={current === 'setups' ? 'page' : undefined}>Setups</a>
           <a href="/families/" aria-current={current === 'families' ? 'page' : undefined}>Families</a>
           <a href="/models/" aria-current={current === 'models' ? 'page' : undefined}>Models</a>
           <a href="/benchmarks/" aria-current={current === 'benchmarks' ? 'page' : undefined}>Benchmarks</a>
-          <a href="/gallery/" aria-current={current === 'gallery' ? 'page' : undefined}>Gallery</a>
           <a href="/rss.xml">RSS</a>
         </nav>
       </div>
@@ -93,8 +99,13 @@ const serializedJsonLd = hasJsonLd
     </main>
     <footer class="site-footer">
       <div class="wrap">
-        <span>Performance benchmarks of open LLMs on consumer GPUs.</span>
-        <span>Every number measured on one box. Energy at the wall socket.</span>
+        <span>Performance benchmarks of open LLMs on consumer GPUs. Every number measured on one box.</span>
+        <span class="footer-links">
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/llms-full.txt">llms-full.txt</a>
+          <a href="/rss.xml">RSS</a>
+          <a href="https://auralis-lab.com/">Auralis Lab</a>
+        </span>
       </div>
     </footer>
   </body>
