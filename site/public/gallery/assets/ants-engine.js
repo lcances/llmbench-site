@@ -551,7 +551,7 @@
     'window', 'self', 'globalThis', 'global', 'document', 'location', 'navigator',
     'localStorage', 'sessionStorage', 'indexedDB', 'BroadcastChannel', 'MessageChannel',
     'Worker', 'SharedWorker', 'ServiceWorker', 'fetch', 'XMLHttpRequest', 'WebSocket',
-    'EventSource', 'Function', 'eval', 'setTimeout', 'setInterval', 'clearTimeout',
+    'EventSource', 'Function', 'setTimeout', 'setInterval', 'clearTimeout',
     'clearInterval', 'requestAnimationFrame', 'queueMicrotask', 'console',
     'Ants', 'THREE', 'process', 'require', 'module', 'exports', 'Buffer',
   ];
