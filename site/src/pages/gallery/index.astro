@@ -657,6 +657,17 @@ const colSpan = 4 + data.suite.tasks.length;
                 Failed parts are replaced by our reference implementation in the live 3D viewer and
                 labeled in the HUD.
               </p>
+              {ants.prompts && ants.prompts.length > 0 && (
+                <div class="ants-prompts" id="ants-prompts">
+                  <h3>Ant Colony prompts</h3>
+                  {ants.prompts.map((p) => (
+                    <details class="gallery-prompt" id={`ants-prompt-${p.id}`}>
+                      <summary>{p.title}</summary>
+                      <pre>{p.prompt}</pre>
+                    </details>
+                  ))}
+                </div>
+              )}
             </section>
           )}
 

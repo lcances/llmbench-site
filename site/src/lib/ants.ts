@@ -42,6 +42,12 @@ export interface AntModelRow {
   };
 }
 
+export interface AntPrompt {
+  id: string;
+  title: string;
+  prompt: string;
+}
+
 export interface AntsData {
   schema_version: number;
   suite: string;
@@ -51,6 +57,7 @@ export interface AntsData {
     hidden_random_mean?: number;
     hidden_reference_mean?: number;
   };
+  prompts?: AntPrompt[];
   models: AntModelRow[];
 }
 
