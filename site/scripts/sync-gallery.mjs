@@ -8,7 +8,14 @@ const SITE_DIR = resolve(__dirname, '..');
 const DEFAULT_SRC = resolve(SITE_DIR, '../../benchmark/site/staging/gallery');
 const DEST_DIR = resolve(SITE_DIR, 'public/gallery');
 
-const VENDORED_ASSETS = ['three.min.js', 'THREE.LICENSE', 'voxel-viewer.js'];
+const VENDORED_ASSETS = [
+  'three.min.js',
+  'THREE.LICENSE',
+  'voxel-viewer.js',
+  'ants-engine.js',
+  'ants-reference.js',
+  'ants-viewer.js',
+];
 
 const VOXEL_CSP =
   "default-src 'none'; " +
@@ -156,6 +163,11 @@ async function main() {
   const destDataDir = join(DEST_DIR, 'data');
   mkdirSync(destDataDir, { recursive: true });
   writeFileSync(join(destDataDir, 'gallery-data.json'), JSON.stringify(data, null, 1) + '\n', 'utf8');
+
+  const srcAntsData = join(srcDir, 'data', 'ants-data.json');
+  if (existsSync(srcAntsData)) {
+    cpSync(srcAntsData, join(destDataDir, 'ants-data.json'));
+  }
 
   // Copy vendored 3D viewer assets when present (never index.html, gallery.js, gallery.css, etc.).
   const srcAssetsDir = join(srcDir, 'assets');

@@ -1,0 +1,324 @@
+{
+  "calibration": {
+    "ant_count": 200,
+    "hidden_random_mean": 28.95,
+    "hidden_reference_mean": 2002.5,
+    "world_size": 256
+  },
+  "models": [
+    {
+      "assets": {
+        "viewer": "artifacts/ants/enthusiast-qwen3.8-27b-ollama-v0.40.22-gguf-UD-Q4_K_M/viewer.html"
+      },
+      "brain": {
+        "attempts": 5,
+        "improved_attempts": 4,
+        "max_score": 18.79,
+        "median_raw": 65.6,
+        "median_score": 1.86,
+        "min_score": 0.07,
+        "per_attempt": [
+          {
+            "attempt": 1,
+            "best_practice_raw": 8.0,
+            "hidden_raw": 74.7,
+            "hidden_score": 2.32,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 5
+          },
+          {
+            "attempt": 2,
+            "best_practice_raw": 338.0,
+            "hidden_raw": 399.8,
+            "hidden_score": 18.79,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 3.3,
+            "selected_round": 3
+          },
+          {
+            "attempt": 3,
+            "best_practice_raw": 40.7,
+            "hidden_raw": 65.6,
+            "hidden_score": 1.86,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 6.3,
+            "selected_round": 2
+          },
+          {
+            "attempt": 4,
+            "best_practice_raw": 5.7,
+            "hidden_raw": 30.2,
+            "hidden_score": 0.07,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 5.7,
+            "selected_round": 1
+          },
+          {
+            "attempt": 5,
+            "best_practice_raw": 40.3,
+            "hidden_raw": 41.1,
+            "hidden_score": 0.62,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 19.3,
+            "selected_round": 2
+          }
+        ],
+        "valid_attempts": 5
+      },
+      "hw_profile": "enthusiast",
+      "id": "qwen3.8-27b__gguf-UD-Q4_K_M",
+      "label": "qwen3.8-27b",
+      "model": "qwen3.8-27b",
+      "parts": {
+        "ant": true,
+        "brain": true,
+        "land": true,
+        "things": true
+      },
+      "quant": "gguf-UD-Q4_K_M",
+      "runtime": "ollama@v0.40.22"
+    },
+    {
+      "assets": {
+        "viewer": "artifacts/ants/enthusiast-qwen4-35b-a3b-basalt-v0.7.3-basalt-NVFP4/viewer.html"
+      },
+      "brain": {
+        "attempts": 5,
+        "improved_attempts": 2,
+        "max_score": 9.45,
+        "median_raw": 52.5,
+        "median_score": 1.2,
+        "min_score": -0.97,
+        "per_attempt": [
+          {
+            "attempt": 1,
+            "best_practice_raw": 117.3,
+            "hidden_raw": 207.8,
+            "hidden_score": 9.06,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 103.3,
+            "selected_round": 3
+          },
+          {
+            "attempt": 2,
+            "best_practice_raw": 9.3,
+            "hidden_raw": 16.8,
+            "hidden_score": -0.62,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 9.3,
+            "selected_round": 1
+          },
+          {
+            "attempt": 3,
+            "best_practice_raw": 34.0,
+            "hidden_raw": 52.5,
+            "hidden_score": 1.2,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 2
+          },
+          {
+            "attempt": 4,
+            "best_practice_raw": 8.7,
+            "hidden_raw": 9.8,
+            "hidden_score": -0.97,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 8.7,
+            "selected_round": 1
+          },
+          {
+            "attempt": 5,
+            "best_practice_raw": 26.3,
+            "hidden_raw": 215.5,
+            "hidden_score": 9.45,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 26.3,
+            "selected_round": 1
+          }
+        ],
+        "valid_attempts": 5
+      },
+      "hw_profile": "enthusiast",
+      "id": "qwen4-35b-a3b__basalt-NVFP4",
+      "label": "qwen4-35b-a3b",
+      "model": "qwen4-35b-a3b",
+      "parts": {
+        "ant": true,
+        "brain": true,
+        "land": true,
+        "things": true
+      },
+      "quant": "basalt-NVFP4",
+      "runtime": "basalt@v0.7.3"
+    },
+    {
+      "assets": {
+        "viewer": "artifacts/ants/enthusiast-qwen3.5-9b-ollama-v0.40.22-gguf-Q4_K_M/viewer.html"
+      },
+      "brain": {
+        "attempts": 5,
+        "improved_attempts": 3,
+        "max_score": -1.31,
+        "median_raw": 0.7,
+        "median_score": -1.43,
+        "min_score": -1.47,
+        "per_attempt": [
+          {
+            "attempt": 1,
+            "best_practice_raw": 3.7,
+            "hidden_raw": 3.1,
+            "hidden_score": -1.31,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 4
+          },
+          {
+            "attempt": 2,
+            "best_practice_raw": 0.7,
+            "hidden_raw": 0.7,
+            "hidden_score": -1.43,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 4
+          },
+          {
+            "attempt": 3,
+            "best_practice_raw": 0.3,
+            "hidden_raw": 0.7,
+            "hidden_score": -1.43,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 5
+          },
+          {
+            "attempt": 4,
+            "best_practice_raw": 0.0,
+            "hidden_raw": 0.3,
+            "hidden_score": -1.45,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          },
+          {
+            "attempt": 5,
+            "best_practice_raw": 0.0,
+            "hidden_raw": 0.0,
+            "hidden_score": -1.47,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          }
+        ],
+        "valid_attempts": 5
+      },
+      "hw_profile": "enthusiast",
+      "id": "qwen3.5-9b__gguf-Q4_K_M",
+      "label": "qwen3.5-9b",
+      "model": "qwen3.5-9b",
+      "parts": {
+        "ant": false,
+        "brain": true,
+        "land": true,
+        "things": false
+      },
+      "quant": "gguf-Q4_K_M",
+      "runtime": "ollama@v0.40.22"
+    },
+    {
+      "assets": {
+        "viewer": "artifacts/ants/enthusiast-qwen3.5-2b-ollama-v0.40.22-gguf-Q4_K_M/viewer.html"
+      },
+      "brain": {
+        "attempts": 5,
+        "improved_attempts": 0,
+        "max_score": null,
+        "median_raw": null,
+        "median_score": null,
+        "min_score": null,
+        "per_attempt": [
+          {
+            "attempt": 1,
+            "best_practice_raw": 0.0,
+            "hidden_raw": null,
+            "hidden_score": null,
+            "improved": false,
+            "ok": false,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          },
+          {
+            "attempt": 2,
+            "best_practice_raw": 0.0,
+            "hidden_raw": null,
+            "hidden_score": null,
+            "improved": false,
+            "ok": false,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          },
+          {
+            "attempt": 3,
+            "best_practice_raw": 0.0,
+            "hidden_raw": null,
+            "hidden_score": null,
+            "improved": false,
+            "ok": false,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          },
+          {
+            "attempt": 4,
+            "best_practice_raw": 0.0,
+            "hidden_raw": null,
+            "hidden_score": null,
+            "improved": false,
+            "ok": false,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          },
+          {
+            "attempt": 5,
+            "best_practice_raw": 0.0,
+            "hidden_raw": null,
+            "hidden_score": null,
+            "improved": false,
+            "ok": false,
+            "round1_practice_raw": 0.0,
+            "selected_round": 1
+          }
+        ],
+        "valid_attempts": 0
+      },
+      "hw_profile": "enthusiast",
+      "id": "qwen3.5-2b__gguf-Q4_K_M",
+      "label": "qwen3.5-2b",
+      "model": "qwen3.5-2b",
+      "parts": {
+        "ant": false,
+        "brain": false,
+        "land": false,
+        "things": false
+      },
+      "quant": "gguf-Q4_K_M",
+      "runtime": "ollama@v0.40.22"
+    }
+  ],
+  "schema_version": 1,
+  "suite": "ants-v1"
+}
