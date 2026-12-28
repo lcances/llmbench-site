@@ -7,12 +7,13 @@ export function getStaticPaths() {
   if (!data) return [];
   return data.models.map((row) => ({
     params: { model: antSlug(row.id) },
-    props: { row, calibration: data.calibration },
+    props: { row, calibration: data.calibration, suite: data.suite },
   }));
 }
 
 interface Props {
   row: AntModelRow;
+  suite: string;
   calibration: {
     world_size: number;
     ant_count: number;
@@ -21,7 +22,7 @@ interface Props {
   };
 }
 
-const { row, calibration } = Astro.props;
+const { row, calibration, suite } = Astro.props;
 const b = row.brain;
 const viewerSrc = `/gallery/${row.assets.viewer.replace(/^\/+/, '')}`;
 const scoreHeadline =
@@ -38,7 +39,7 @@ const scoreHeadline =
   <div class="wrap">
     <p class="ant-back"><a href="/gallery/#ants">← back to capability gallery</a></p>
     <header class="page-head">
-      <div class="kicker">Ant Colony Benchmark · Suite ants-v1</div>
+      <div class="kicker">Ant Colony Benchmark · Suite {suite}</div>
       <h1>{row.label}</h1>
       <p>
         {row.runtime} · {row.quant} · {row.hw_profile} — median hidden score:{' '}

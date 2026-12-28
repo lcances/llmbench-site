@@ -238,6 +238,13 @@
       this.t = 0;
       this.good = 0;
       this.bad = 0;
+      this.pickups = 0;
+      this.carryingSteps = 0;
+      this.distSum = 0;
+      this.distSamples = 0;
+      this.maxDistFromNest = 0;
+      this.scentADeposits = 0;
+      this.scentBDeposits = 0;
       this.errors = 0;
       this.refused = 0;
       this.slowDecisions = 0;
@@ -397,6 +404,12 @@
           return Math.atan2(Math.sin(d), Math.cos(d));
         };
         const dn = Math.hypot(nest.x + 0.5 - a.x, nest.z + 0.5 - a.z);
+        if (this.t % 20 === 0) {
+          this.distSum += dn;
+          this.distSamples++;
+          if (dn > this.maxDistFromNest) this.maxDistFromNest = dn;
+        }
+        if (a.load) this.carryingSteps++;
         const nestDir = dn < SIGHT ? rel(nest.x + 0.5, nest.z + 0.5) : null;
         const atNest = dn < PICK;
         let foodInfo = null;
@@ -471,12 +484,15 @@
         if (out && typeof out === 'object') {
           a.dir += Math.max(-0.7, Math.min(0.7, num(out.turn)));
           const va = num(out.a), vb = num(out.b);
+          if (va > 0.001) this.scentADeposits++;
+          if (vb > 0.001) this.scentBDeposits++;
           if (va > this.A[i]) this.A[i] = Math.min(1, va);
           if (vb > this.B[i]) this.B[i] = Math.min(1, vb);
           if (out.take && !a.load && atFood && near) {
             near.amount--;
             a.load = near;
             a.picked = true;
+            this.pickups++;
             a.dir += Math.PI;
           }
         }
@@ -512,6 +528,14 @@
         score: this.score,
         good: this.good,
         bad: this.bad,
+        pickups: this.pickups,
+        carrying_pct: Math.round((this.carryingSteps / totalSteps) * 10000) / 100,
+        avg_dist_from_nest: this.distSamples > 0
+          ? Math.round((this.distSum / this.distSamples) * 10) / 10
+          : 0,
+        max_dist_from_nest: Math.round(this.maxDistFromNest * 10) / 10,
+        scent_a_deposits: this.scentADeposits,
+        scent_b_deposits: this.scentBDeposits,
         minute_good: this.minuteGood.slice(),
         minute_bad: this.minuteBad.slice(),
         refused: this.refused,
