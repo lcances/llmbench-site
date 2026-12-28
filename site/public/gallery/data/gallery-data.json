@@ -33288,6 +33288,604 @@
    },
    "task": "dragon-perched",
    "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/vulcan-1-small/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/vulcan-1-small/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/vulcan-1-small/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/vulcan-1-small/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/vulcan-1-small/alpine-chalet/viewer.html",
+    "full": "shots/vulcan-1-small/alpine-chalet/viewport.webp",
+    "raw": "artifacts/vulcan-1-small/alpine-chalet/raw.txt",
+    "thumb": "shots/vulcan-1-small/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 35.438,
+    "energy": {
+     "basis": "wall",
+     "j": 9100.6,
+     "kwh": 0.002527944
+    },
+    "tokens_in": 809,
+    "tokens_out": 6467,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: Error: Voxel limit exceeded (max 150000)"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.994701,
+    "unique_quantized_colors": 7,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       -29,
+       128,
+       40
+      ],
+      "min": [
+       -40,
+       -32,
+       -40
+      ]
+     },
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 150000,
+      "metal": 0
+     },
+     "span": [
+      12,
+      161,
+      81
+     ],
+     "unique_colors": 1,
+     "voxels": 150000
+    }
+   },
+   "finish_reason": "stop",
+   "judge": null,
+   "model": "vulcan-1-small",
+   "natural_stop": true,
+   "reason": "voxel build error: Voxel limit exceeded (max 150000)",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 3215,
+     "thinking_chars": 11216
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/vulcan-1-small/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/vulcan-1-small/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/vulcan-1-small/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/vulcan-1-small/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/vulcan-1-small/lighthouse-cliff/viewer.html",
+    "full": "shots/vulcan-1-small/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/vulcan-1-small/lighthouse-cliff/raw.txt",
+    "thumb": "shots/vulcan-1-small/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 27.597,
+    "energy": {
+     "basis": "wall",
+     "j": 7076.4,
+     "kwh": 0.001965667
+    },
+    "tokens_in": 807,
+    "tokens_out": 5109,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: Error: Voxel limit exceeded (max 150000)"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.775685,
+    "unique_quantized_colors": 8,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       6,
+       20,
+       30
+      ],
+      "min": [
+       -40,
+       -32,
+       -30
+      ]
+     },
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 150000,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      47,
+      53,
+      61
+     ],
+     "unique_colors": 1,
+     "voxels": 150000
+    }
+   },
+   "finish_reason": "stop",
+   "judge": null,
+   "model": "vulcan-1-small",
+   "natural_stop": true,
+   "reason": "voxel build error: Voxel limit exceeded (max 150000)",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 1689,
+     "thinking_chars": 12568
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "renders_broken"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/vulcan-1-small/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/vulcan-1-small/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/vulcan-1-small/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/vulcan-1-small/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/vulcan-1-small/steam-locomotive/viewer.html",
+    "full": "shots/vulcan-1-small/steam-locomotive/viewport.webp",
+    "raw": "artifacts/vulcan-1-small/steam-locomotive/raw.txt",
+    "thumb": "shots/vulcan-1-small/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 24.168,
+    "energy": {
+     "basis": "wall",
+     "j": 6191.5,
+     "kwh": 0.001719861
+    },
+    "tokens_in": 823,
+    "tokens_out": 4465,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [
+      "voxels 0 < 200",
+      "colors 0 < 4",
+      "height 0 < 8",
+      "footprint [0, 0] < [8, 14]"
+     ],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 1,
+    "unique_quantized_colors": 1,
+    "voxel_stats": {
+     "bounds": null,
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 0,
+      "metal": 0
+     },
+     "span": [
+      0,
+      0,
+      0
+     ],
+     "unique_colors": 0,
+     "voxels": 0
+    }
+   },
+   "finish_reason": "stop",
+   "judge": null,
+   "model": "vulcan-1-small",
+   "natural_stop": true,
+   "reason": "build placed 0 voxels",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 9,
+     "thinking_chars": 14245
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "renders_blank"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/vulcan-1-small/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/vulcan-1-small/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/vulcan-1-small/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/vulcan-1-small/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/vulcan-1-small/windmill-island/viewer.html",
+    "full": "shots/vulcan-1-small/windmill-island/viewport.webp",
+    "raw": "artifacts/vulcan-1-small/windmill-island/raw.txt",
+    "thumb": "shots/vulcan-1-small/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 15.191,
+    "energy": {
+     "basis": "wall",
+     "j": 3895,
+     "kwh": 0.001081944
+    },
+    "tokens_in": 806,
+    "tokens_out": 2845,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 330,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 16099,
+      "metal": 0
+     },
+     "span": [
+      105,
+      70,
+      56
+     ],
+     "unique_colors": 14,
+     "voxels": 16099
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.945982,
+    "unique_quantized_colors": 115,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       59,
+       39,
+       55
+      ],
+      "min": [
+       -45,
+       -30,
+       0
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 330,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 16099,
+      "metal": 0
+     },
+     "span": [
+      105,
+      70,
+      56
+     ],
+     "unique_colors": 14,
+     "voxels": 16099
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 0,
+    "requirements": [
+     {
+      "id": "floating-island",
+      "max_score": 2,
+      "reason": "There is no floating island, terraced grassy top, tapering rocky underside, or recognizable roots and vines; the scene shows only stacked orange rectangular blocks and thin horizontal/vertical green strips resting on a flat ground plane.",
+      "score": 0,
+      "title": "Floating island"
+     },
+     {
+      "id": "waterfall",
+      "max_score": 2,
+      "reason": "No spring pool, cliff edge, cascading glass-blue waterfall, or white foam is visible anywhere in the four views.",
+      "score": 0,
+      "title": "Waterfall"
+     },
+     {
+      "id": "windmill-tower",
+      "max_score": 2,
+      "reason": "No tapering stone-and-timber windmill tower, conical shingled roof, warm emissive doorway, arched windows, or cobblestone path is recognizable; only plain orange blocks and a detached brown bar on the ground appear.",
+      "score": 0,
+      "title": "Windmill tower"
+     },
+     {
+      "id": "four-angled-sails",
+      "max_score": 2,
+      "reason": "There is no rotating hub or four angled wooden-framed canvas lattice sails—only a few tiny protruding blocks and thin green sticks.",
+      "score": 0,
+      "title": "Four angled sails"
+     },
+     {
+      "id": "foliage-detail",
+      "max_score": 2,
+      "reason": "No recognizable stylized trees, shrubs, or rocks frame an island diorama; only a few small abstract green voxel cylinders and floating clusters are present.",
+      "score": 0,
+      "title": "Foliage detail"
+     }
+    ],
+    "score": 0,
+    "summary": "The render is a severely broken, unrecognizable assemblage of orange rectangular blocks, thin green/cyan bars, a detached brown strip, and small floating green voxel clusters, failing all five Floating Island Windmill requirements."
+   },
+   "model": "vulcan-1-small",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 4520,
+     "thinking_chars": 1872
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/vulcan-1-small/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/vulcan-1-small/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/vulcan-1-small/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/vulcan-1-small/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/vulcan-1-small/dragon-perched/viewer.html",
+    "full": "shots/vulcan-1-small/dragon-perched/viewport.webp",
+    "raw": "artifacts/vulcan-1-small/dragon-perched/raw.txt",
+    "thumb": "shots/vulcan-1-small/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 18.848,
+    "energy": {
+     "basis": "wall",
+     "j": 4800.6,
+     "kwh": 0.0013335
+    },
+    "tokens_in": 787,
+    "tokens_out": 3530,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 1,
+    "console_first": [
+     "voxel build error: Error: Voxel limit exceeded (max 150000)"
+    ],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "kind": "voxel_stats"
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.837635,
+    "unique_quantized_colors": 5,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       -16,
+       32,
+       32
+      ],
+      "min": [
+       -45,
+       -32,
+       -45
+      ]
+     },
+     "build_error": "Voxel limit exceeded (max 150000)",
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 0,
+      "glass": 0,
+      "matte": 150000,
+      "metal": 0
+     },
+     "span": [
+      30,
+      65,
+      78
+     ],
+     "unique_colors": 1,
+     "voxels": 150000
+    }
+   },
+   "finish_reason": "stop",
+   "judge": null,
+   "model": "vulcan-1-small",
+   "natural_stop": true,
+   "reason": "voxel build error: Voxel limit exceeded (max 150000)",
+   "run": {
+    "num_ctx": 131072,
+    "output": {
+     "answer_chars": 807,
+     "thinking_chars": 10910
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "renders_broken"
   }
  ],
  "defaults": {
@@ -33821,6 +34419,17 @@
    "provider": "local",
    "quant": "gguf-Q4_K_M",
    "runtime": "ollama@v0.40.22"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "MisasAI/Vulcan-1-small-GGUF",
+   "hw_profile": "enthusiast",
+   "id": "vulcan-1-small",
+   "label": "vulcan-1-small",
+   "order": 69,
+   "provider": "local",
+   "quant": "gguf-Q4_K_M",
+   "runtime": "ollama@v0.40.13"
   }
  ],
  "provenance": {

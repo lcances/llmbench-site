@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'">
+<title>vulcan-1-small — Lighthouse on a Cliff</title>
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #e9eef4; }
+</style>
+</head>
+<body>
+<script type="application/json" id="voxel-source">"function build(v) {\n  // Ocean and sea foam\n  v.box(-40, -32, -30, 40, 20, 30, \"#1a73b8\", \"glass\");\n  for (let x = -10; x <= 10; x++) {\n    for (let y = 15; y <= 18; y++) {\n      for (let z = -10; z <= 10; z++) {\n        v.set(x, y, z, \"#ffffff\", \"matte\");\n      }\n    }\n  }\n  // Rocky cliff\n  v.box(-15, 0, 0, 15, 90, 15, \"#3d2c20\", \"matte\");\n  for (let x = -15; x <= 15; x++) {\n    for (let y = 85; y <= 90; y++) {\n      for (let z = -15; z <= 15; z++) {\n        v.set(x, y, z, \"#3a3a3a\", \"matte\");\n      }\n    }\n  }\n  // Lighthouse tower\n  v.cylinder(0, 70, 0, 12, 35, \"#cc3322\", \"matte\");\n  for (let x = -12; x <= 12; x++) {\n    for (let z = -12; z <= 12; z++) {\n      for (let y = 70; y <= 74; y++) v.set(x, y, z, \"#cc3322\", \"matte\");\n      for (let y = 98; y <= 102; y++) v.set(x, y, z, \"#f5e6c8\", \"matte\");\n    }\n  }\n  v.hollowBox(-8, 72, -8, 8, 77, 8, \"#2a2a2a\", \"matte\");\n  v.box(-10, 75, -6, -6, 75, 6, \"#7cb3e8\", \"glass\");\n  v.box(6, 75, -6, 10, 75, 6, \"#7cb3e8\", \"glass\");\n  v.line(8, 100, 8, 8, 102, 8, \"#3d3d3d\", \"matte\");\n  // Lantern room and beacon\n  v.box(-4, 60, -4, 4, 80, 4, \"#c9d6e5\", \"glass\");\n  v.box(2, 60, -2, 2, 80, -2, \"#2a8f6b\", \"metal\");\n  v.sphere(0, 72, 0, 3, \"#ff6b2a\", \"emissive\");\n  // Keeper's cottage\n  v.box(-15, 40, -10, 15, 60, 10, \"#5a4a3a\", \"matte\");\n  v.box(-8, 40, -10, 8, 60, 10, \"#5a4a3a\", \"matte\");\n  v.box(0, 60, 0, 0, 60, 10, \"#8b6a3a\", \"matte\");\n  v.box(0, 60, 0, 1, 60, 10, \"#ffc07f\", \"matte\");\n  v.box(0, 35, 0, 0, 35, 10, \"#9a9a9a\", \"matte\");\n  // Jetty\n  for (let x = 30; x <= 50; x++) {\n    for (let y = 0; y <= 10; y++) {\n      for (let z = -5; z <= 1; z++) {\n        v.set(x, y, z, \"#8a6a4a\", \"matte\");\n      }\n    }\n  }\n}"</script>
+<script src="../../../assets/three.min.js"></script>
+<script src="../../../assets/voxel-viewer.js"></script>
+</body>
+</html>
