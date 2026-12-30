@@ -29466,6 +29466,833 @@
     "angles": [
      {
       "label": "Front 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/alpine-chalet/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/alpine-chalet/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/alpine-chalet/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/nemochonk-nano-95b-a7b/alpine-chalet/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/nemochonk-nano-95b-a7b/alpine-chalet/viewer.html",
+    "full": "shots/nemochonk-nano-95b-a7b/alpine-chalet/viewport.webp",
+    "raw": "artifacts/nemochonk-nano-95b-a7b/alpine-chalet/raw.txt",
+    "thumb": "shots/nemochonk-nano-95b-a7b/alpine-chalet/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 329.314,
+    "energy": {
+     "basis": "wall",
+     "j": 117565.1,
+     "kwh": 0.032656972
+    },
+    "tokens_in": 1227,
+    "tokens_out": 44229,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 1420,
+      "glass": 156,
+      "matte": 118806,
+      "metal": 2
+     },
+     "span": [
+      121,
+      131,
+      109
+     ],
+     "unique_colors": 41,
+     "voxels": 120384
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.948257,
+    "unique_quantized_colors": 98,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       60,
+       127,
+       54
+      ],
+      "min": [
+       -60,
+       -3,
+       -54
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 1420,
+      "glass": 156,
+      "matte": 118806,
+      "metal": 2
+     },
+     "span": [
+      121,
+      131,
+      109
+     ],
+     "unique_colors": 41,
+     "voxels": 120384
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 10,
+    "requirements": [
+     {
+      "id": "snowy-terrain-stone-foundation",
+      "max_score": 2,
+      "reason": "A rounded snow-covered ground patch supports a stepped gray stone foundation around the chalet base, with warm wooden front steps, a stepping-stone path, and a snow-dusted stack of cut firewood beside the entrance.",
+      "score": 2,
+      "title": "Snowy terrain & stone foundation"
+     },
+     {
+      "id": "two-story-timber-stone-chalet",
+      "max_score": 2,
+      "reason": "The two-story chalet features dark timber framing over warm cream walls, an upper wooden balcony with railing on the front facade, and warm glowing paned windows and doorway visible across the elevations.",
+      "score": 2,
+      "title": "Two-story timber & stone chalet"
+     },
+     {
+      "id": "steeply-pitched-snowy-roof",
+      "max_score": 2,
+      "reason": "A steeply pitched gabled roof with dark undersides/shingles and wide overhanging eaves is blanketed in thick drifted white snow, with subtle icicles hanging along the eaves.",
+      "score": 2,
+      "title": "Steeply pitched snowy roof"
+     },
+     {
+      "id": "chimney-smoke",
+      "max_score": 2,
+      "reason": "A tall gray stone chimney rises cleanly through the roof slope with a curling trail of light-gray smoke voxels drifting upward.",
+      "score": 2,
+      "title": "Chimney & smoke"
+     },
+     {
+      "id": "snow-dusted-pines",
+      "max_score": 2,
+      "reason": "Five evergreen pine trees dusted with white snow flank the sides and rear of the chalet, framing the diorama clearly from front, back, side, and top views.",
+      "score": 2,
+      "title": "Snow-dusted pines"
+     }
+    ],
+    "score": 100,
+    "summary": "All five requirements are clearly and faithfully rendered across the front, back, side, and top views, forming a cohesive, well-detailed alpine snow chalet diorama."
+   },
+   "model": "nemochonk-nano-95b-a7b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 16458,
+     "thinking_chars": 114951
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "alpine-chalet",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/lighthouse-cliff/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/lighthouse-cliff/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/lighthouse-cliff/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/nemochonk-nano-95b-a7b/lighthouse-cliff/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/nemochonk-nano-95b-a7b/lighthouse-cliff/viewer.html",
+    "full": "shots/nemochonk-nano-95b-a7b/lighthouse-cliff/viewport.webp",
+    "raw": "artifacts/nemochonk-nano-95b-a7b/lighthouse-cliff/raw.txt",
+    "thumb": "shots/nemochonk-nano-95b-a7b/lighthouse-cliff/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 313.751,
+    "energy": {
+     "basis": "wall",
+     "j": 112176.8,
+     "kwh": 0.031160222
+    },
+    "tokens_in": 1211,
+    "tokens_out": 42130,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 140,
+      "glass": 34724,
+      "matte": 32174,
+      "metal": 3890
+     },
+     "span": [
+      129,
+      112,
+      129
+     ],
+     "unique_colors": 89,
+     "voxels": 70928
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.910104,
+    "unique_quantized_colors": 108,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       64,
+       110,
+       64
+      ],
+      "min": [
+       -64,
+       -1,
+       -64
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 140,
+      "glass": 34724,
+      "matte": 32174,
+      "metal": 3890
+     },
+     "span": [
+      129,
+      112,
+      129
+     ],
+     "unique_colors": 89,
+     "voxels": 70928
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 10,
+    "requirements": [
+     {
+      "id": "ocean-waves",
+      "max_score": 2,
+      "reason": "Translucent blue-teal water surrounds the base of the cliff with visible depth and shadows, and white matte sea foam crests around the waterline rocks as well as in scattered wave crests.",
+      "score": 2,
+      "title": "Ocean & waves"
+     },
+     {
+      "id": "rocky-cliff",
+      "max_score": 2,
+      "reason": "An asymmetric, craggy cliff rises sharply from the ocean with a dark basalt base, textured gray stone walls, and lush patches of green coastal grass covering the top crest.",
+      "score": 2,
+      "title": "Rocky cliff"
+     },
+     {
+      "id": "striped-lighthouse-tower",
+      "max_score": 2,
+      "reason": "A cylindrical lighthouse with bold red-and-white horizontal stripes stands on the cliff crest, featuring a recessed doorway with steps, small vertical glass windows along the shaft, and a dark railed observation gallery near the top.",
+      "score": 2,
+      "title": "Striped lighthouse tower"
+     },
+     {
+      "id": "lantern-room-beacon",
+      "max_score": 2,
+      "reason": "A translucent glass lantern housing with dark framing sits above the gallery, topped by a dark conical metal cap with a finial and containing a clearly visible warm glowing emissive beacon core inside.",
+      "score": 2,
+      "title": "Lantern room & beacon"
+     },
+     {
+      "id": "keeper-s-cottage-jetty",
+      "max_score": 2,
+      "reason": "A small stone-and-timber keeper's cottage with a pitched slate roof, chimney, and warm lit window (clearly visible in the back view) sits beside the tower, accompanied by a weathered wooden jetty on pilings down at the water connected via cliffside steps.",
+      "score": 2,
+      "title": "Keeper's cottage & jetty"
+     }
+    ],
+    "score": 100,
+    "summary": "The rendered voxel diorama faithfully and cleanly satisfies all five requirements, depicting a striped lighthouse with a glowing glass lantern room and railed gallery, a keeper's cottage with a pitched roof and warm lit window, a craggy basalt-and-stone cliff topped with grass, a wooden jetty at the waterline, and translucent blue ocean water with white sea foam."
+   },
+   "model": "nemochonk-nano-95b-a7b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 14785,
+     "thinking_chars": 114414
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "lighthouse-cliff",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/steam-locomotive/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/steam-locomotive/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/steam-locomotive/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/nemochonk-nano-95b-a7b/steam-locomotive/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/nemochonk-nano-95b-a7b/steam-locomotive/viewer.html",
+    "full": "shots/nemochonk-nano-95b-a7b/steam-locomotive/viewport.webp",
+    "raw": "artifacts/nemochonk-nano-95b-a7b/steam-locomotive/raw.txt",
+    "thumb": "shots/nemochonk-nano-95b-a7b/steam-locomotive/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 309.544,
+    "energy": {
+     "basis": "wall",
+     "j": 111358,
+     "kwh": 0.030932778
+    },
+    "tokens_in": 1225,
+    "tokens_out": 41999,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 102,
+      "glass": 480,
+      "matte": 38953,
+      "metal": 26038
+     },
+     "span": [
+      41,
+      123,
+      129
+     ],
+     "unique_colors": 43,
+     "voxels": 65573
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.924205,
+    "unique_quantized_colors": 94,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       20,
+       121,
+       64
+      ],
+      "min": [
+       -20,
+       -1,
+       -64
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 102,
+      "glass": 480,
+      "matte": 38953,
+      "metal": 26038
+     },
+     "span": [
+      41,
+      123,
+      129
+     ],
+     "unique_colors": 43,
+     "voxels": 65573
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 12,
+    "model": "default",
+    "points": 11,
+    "requirements": [
+     {
+      "id": "railway-bed-track",
+      "max_score": 2,
+      "reason": "A speckled gray gravel ballast bed, evenly spaced wooden crossties, and twin parallel metallic steel rails running along the track axis are clearly rendered in all views.",
+      "score": 2,
+      "title": "Railway bed & track"
+     },
+     {
+      "id": "cowcatcher-chassis",
+      "max_score": 2,
+      "reason": "A dark iron chassis frame, horizontal front buffer beam, and angled slatted front cowcatcher are clearly visible at the front of the locomotive.",
+      "score": 2,
+      "title": "Cowcatcher & chassis"
+     },
+     {
+      "id": "boiler-brass-fittings",
+      "max_score": 2,
+      "reason": "The cylindrical black iron boiler features metallic brass bands, a rounded steam dome with brass trim, and a warm glowing emissive front headlamp.",
+      "score": 2,
+      "title": "Boiler & brass fittings"
+     },
+     {
+      "id": "smokestack-steam-plume",
+      "max_score": 2,
+      "reason": "A flared black-and-brass smokestack sits near the front of the boiler with a large, billowing 3D plume of white and light-gray steam drifting upward and backward.",
+      "score": 2,
+      "title": "Smokestack & steam plume"
+     },
+     {
+      "id": "driving-wheels-rods",
+      "max_score": 2,
+      "reason": "Metallic side rods and glimpses of red wheels are visible on both sides, but the wheels are heavily obscured by the chassis and running boards, with no clearly visible spokes or distinct smaller front bogie wheels.",
+      "score": 1,
+      "title": "Driving wheels & rods"
+     },
+     {
+      "id": "cab-tender",
+      "max_score": 2,
+      "reason": "An enclosed engineer's cab with framed windows and an arched, brass-ribbed roof sits directly ahead of an open coal tender heaped with dark textured coal.",
+      "score": 2,
+      "title": "Cab & tender"
+     }
+    ],
+    "score": 91.7,
+    "summary": "A well-detailed voxel vintage steam locomotive on a ballasted track with a clear cowcatcher, brass-banded boiler, glowing headlamp, billowing steam plume, enclosed cab, and coal-heaped tender; only the driving and bogie wheels fall short due to being heavily obscured without visible spokes."
+   },
+   "model": "nemochonk-nano-95b-a7b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 13269,
+     "thinking_chars": 113251
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "steam-locomotive",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/windmill-island/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/windmill-island/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/windmill-island/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/nemochonk-nano-95b-a7b/windmill-island/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/nemochonk-nano-95b-a7b/windmill-island/viewer.html",
+    "full": "shots/nemochonk-nano-95b-a7b/windmill-island/viewport.webp",
+    "raw": "artifacts/nemochonk-nano-95b-a7b/windmill-island/raw.txt",
+    "thumb": "shots/nemochonk-nano-95b-a7b/windmill-island/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 273.875,
+    "energy": {
+     "basis": "wall",
+     "j": 99469.4,
+     "kwh": 0.027630389
+    },
+    "tokens_in": 1220,
+    "tokens_out": 37367,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 150,
+      "glass": 465,
+      "matte": 58128,
+      "metal": 85
+     },
+     "span": [
+      82,
+      72,
+      78
+     ],
+     "unique_colors": 76,
+     "voxels": 58828
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.905321,
+    "unique_quantized_colors": 149,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       42,
+       48,
+       36
+      ],
+      "min": [
+       -39,
+       -23,
+       -41
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 150,
+      "glass": 465,
+      "matte": 58128,
+      "metal": 85
+     },
+     "span": [
+      82,
+      72,
+      78
+     ],
+     "unique_colors": 76,
+     "voxels": 58828
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 9,
+    "requirements": [
+     {
+      "id": "floating-island",
+      "max_score": 2,
+      "reason": "The island has a lush grassy top with hanging green vines and trailing brown roots, but it lacks the required irregular, tapering rocky underside—instead rendering as a thin, flat slab with only a shallow stone rim.",
+      "score": 1,
+      "title": "Floating island"
+     },
+     {
+      "id": "waterfall",
+      "max_score": 2,
+      "reason": "A shallow spring pools on top of the island and spills over the cliff edge as a translucent blue cascading waterfall with white foam clearly visible at the lip and base.",
+      "score": 2,
+      "title": "Waterfall"
+     },
+     {
+      "id": "windmill-tower",
+      "max_score": 2,
+      "reason": "The tapering stone-and-timber tower features a conical reddish-brown shingled roof, a warm glowing doorway and arched mullioned windows, and a winding cobblestone path leading up to the entrance.",
+      "score": 2,
+      "title": "Windmill tower"
+     },
+     {
+      "id": "four-angled-sails",
+      "max_score": 2,
+      "reason": "A projecting front hub holds four cleanly angled sails framed in dark wood with lattice structure and pale canvas cloth panels.",
+      "score": 2,
+      "title": "Four angled sails"
+     },
+     {
+      "id": "foliage-detail",
+      "max_score": 2,
+      "reason": "Two stylized trees, scattered bushes, rocks, and wildflowers frame the windmill nicely so the diorama reads completely from all four camera angles.",
+      "score": 2,
+      "title": "Foliage detail"
+     }
+    ],
+    "score": 90,
+    "summary": "A well-crafted voxel floating windmill diorama with strong tower architecture, four angled lattice sails, a translucent waterfall with foam, and rich foliage; its main shortcoming is that the floating island is a thin flat slab rather than having a deep, tapering rocky underside."
+   },
+   "model": "nemochonk-nano-95b-a7b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 18828,
+     "thinking_chars": 91297
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "windmill-island",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/dragon-perched/viewport.webp"
+     },
+     {
+      "label": "Back 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/dragon-perched/angle-back.webp"
+     },
+     {
+      "label": "Side 3/4",
+      "src": "shots/nemochonk-nano-95b-a7b/dragon-perched/angle-side.webp"
+     },
+     {
+      "label": "Top",
+      "src": "shots/nemochonk-nano-95b-a7b/dragon-perched/angle-top.webp"
+     }
+    ],
+    "artifact": "artifacts/nemochonk-nano-95b-a7b/dragon-perched/viewer.html",
+    "full": "shots/nemochonk-nano-95b-a7b/dragon-perched/viewport.webp",
+    "raw": "artifacts/nemochonk-nano-95b-a7b/dragon-perched/raw.txt",
+    "thumb": "shots/nemochonk-nano-95b-a7b/dragon-perched/thumb.webp"
+   },
+   "attempt": 1,
+   "cost": {
+    "duration_s": 373.038,
+    "energy": {
+     "basis": "wall",
+     "j": 134078.7,
+     "kwh": 0.037244083
+    },
+    "tokens_in": 1213,
+    "tokens_out": 51905,
+    "usd": null
+   },
+   "evidence": {
+    "aborted": null,
+    "blocked_requests": 0,
+    "console_errors": 0,
+    "console_first": [],
+    "evaluation_timeout": false,
+    "extraction": "extracted",
+    "finish_reason": "stop",
+    "natural_stop": true,
+    "outcome": "completed",
+    "overflow_x_px": 0,
+    "resource_errors": 0,
+    "task_check": {
+     "clipped_voxels": 0,
+     "failures": [],
+     "kind": "voxel_stats",
+     "materials": {
+      "emissive": 1684,
+      "glass": 0,
+      "matte": 33758,
+      "metal": 1351
+     },
+     "span": [
+      122,
+      121,
+      70
+     ],
+     "unique_colors": 57,
+     "voxels": 36793
+    },
+    "think": {
+     "think_blocks": 0,
+     "unclosed_think": false
+    },
+    "top_color_share": 0.934532,
+    "unique_quantized_colors": 139,
+    "voxel_stats": {
+     "bounds": {
+      "max": [
+       60,
+       117,
+       41
+      ],
+      "min": [
+       -61,
+       -3,
+       -28
+      ]
+     },
+     "build_error": null,
+     "clipped_voxels": 0,
+     "materials": {
+      "emissive": 1684,
+      "glass": 0,
+      "matte": 33758,
+      "metal": 1351
+     },
+     "span": [
+      122,
+      121,
+      70
+     ],
+     "unique_colors": 57,
+     "voxels": 36793
+    }
+   },
+   "finish_reason": "stop",
+   "judge": {
+    "effort": "medium",
+    "judge_version": 1,
+    "max_points": 10,
+    "model": "default",
+    "points": 9,
+    "requirements": [
+     {
+      "id": "crumbled-castle-ruin",
+      "max_score": 2,
+      "reason": "A mossy gray circular stone turret with an arched front doorway, scattered rubble at the base, and creeping green vines is clearly visible, but broken crenellations along the top parapet are missing (the turret top is flat beneath the dragon and its coiled tail).",
+      "score": 1,
+      "title": "Crumbled castle ruin"
+     },
+     {
+      "id": "perched-dragon-body",
+      "max_score": 2,
+      "reason": "A sculpted red 3D dragon perches atop the turret with clawed feet gripping the rim, a segmented dark-plated chest and torso, white spinal ridges along the back, and a long tail coiled tightly around the tower stonework.",
+      "score": 2,
+      "title": "Perched dragon body"
+     },
+     {
+      "id": "neck-horned-head-eyes",
+      "max_score": 2,
+      "reason": "An arched red neck leads to a clearly defined horned dragon head with large cream horns, an open snout and jaws with teeth, and bright glowing yellow emissive eyes.",
+      "score": 2,
+      "title": "Neck, horned head & eyes"
+     },
+     {
+      "id": "spread-wings",
+      "max_score": 2,
+      "reason": "Two large, ribbed dark purple-maroon bat-like wings with scalloped edges and white wing-tip claws are dramatically spread in 3D space, creating a clear silhouette across front, back, side, and top views.",
+      "score": 2,
+      "title": "Spread wings"
+     },
+     {
+      "id": "fiery-breath",
+      "max_score": 2,
+      "reason": "A sculpted burst of glowing orange and yellow emissive flame with trailing ember particles erupts clearly from the dragon's open jaws across all viewing angles.",
+      "score": 2,
+      "title": "Fiery breath"
+     }
+    ],
+    "score": 90,
+    "summary": "Strong voxel render of a horned red dragon perched atop a mossy circular stone ruin with coiled tail, dramatic ribbed bat-like wings, glowing eyes, and vivid fiery breath; the only notable omission is the lack of broken crenellations on the flat turret top."
+   },
+   "model": "nemochonk-nano-95b-a7b",
+   "natural_stop": true,
+   "reason": "renders and passes every mechanical rung",
+   "run": {
+    "num_ctx": 262144,
+    "output": {
+     "answer_chars": 20306,
+     "thinking_chars": 134979
+    },
+    "wall_timeout_s": 7200
+   },
+   "task": "dragon-perched",
+   "verdict": "delivered"
+  },
+  {
+   "assets": {
+    "angles": [
+     {
+      "label": "Front 3/4",
       "src": "shots/sage-a1.5-27b/alpine-chalet/viewport.webp"
      },
      {
@@ -34367,11 +35194,22 @@
   },
   {
    "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
+   "hf_repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+   "hw_profile": "enthusiast",
+   "id": "nemochonk-nano-95b-a7b",
+   "label": "nemochonk-nano-95b-a7b",
+   "order": 65,
+   "provider": "local",
+   "quant": "basalt-MXFP4",
+   "runtime": "basalt@v0.11.0"
+  },
+  {
+   "hardware": "LLM enthusiast build — 2× RTX 5060 Ti (32 GB VRAM), 64 GB RAM",
    "hf_repo": "InternScience/Sage-A1.5-27B",
    "hw_profile": "enthusiast",
    "id": "sage-a1.5-27b",
    "label": "sage-a1.5-27b",
-   "order": 65,
+   "order": 67,
    "provider": "local",
    "quant": "gguf-Q4_K_M",
    "runtime": "ollama@v0.40.13"
@@ -34382,7 +35220,7 @@
    "hw_profile": "enthusiast",
    "id": "sage-a1.5",
    "label": "sage-a1.5",
-   "order": 66,
+   "order": 68,
    "provider": "local",
    "quant": "gguf-Q4_K_M",
    "runtime": "ollama@v0.40.13"
@@ -34393,7 +35231,7 @@
    "hw_profile": "enthusiast",
    "id": "muse-glimmer-1.5-30b",
    "label": "muse-glimmer-1.5-30b",
-   "order": 67,
+   "order": 69,
    "provider": "local",
    "quant": "gguf-Q4_K_M",
    "runtime": "ollama@v0.40.13"
@@ -34404,7 +35242,7 @@
    "hw_profile": "enthusiast",
    "id": "lfm3-1.7b@gguf-BF16",
    "label": "lfm3-1.7b",
-   "order": 68,
+   "order": 70,
    "provider": "local",
    "quant": "gguf-BF16",
    "runtime": "ollama@v0.40.22"
@@ -34415,7 +35253,7 @@
    "hw_profile": "enthusiast",
    "id": "lfm3-1.7b@gguf-Q4_K_M",
    "label": "lfm3-1.7b",
-   "order": 68,
+   "order": 70,
    "provider": "local",
    "quant": "gguf-Q4_K_M",
    "runtime": "ollama@v0.40.22"
@@ -34426,7 +35264,7 @@
    "hw_profile": "enthusiast",
    "id": "vulcan-1-small",
    "label": "vulcan-1-small",
-   "order": 69,
+   "order": 71,
    "provider": "local",
    "quant": "gguf-Q4_K_M",
    "runtime": "ollama@v0.40.13"

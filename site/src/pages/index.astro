@@ -335,6 +335,7 @@ const jsonLd = [
                   <option value="best" selected>Fastest stock (llama.cpp / Ollama / Basalt)</option>
                   <option value="llama.cpp">llama.cpp (stock)</option>
                   <option value="ollama">Ollama (defaults)</option>
+                  <option value="basalt">Basalt</option>
                   <option value="llama.cpp-q8">llama.cpp (q8_0 KV cache)</option>
                 </select>
               </div>
@@ -1380,7 +1381,7 @@ const jsonLd = [
     const ctx = params.get('ctx');
     if (ctx && payload!.contexts.some((c) => c.key === ctx)) activeCtx = ctx;
     const rt = params.get('runtime');
-    if (rt && ['best', 'llama.cpp', 'ollama', 'llama.cpp-q8'].includes(rt)) activeRuntime = rt;
+    if (rt && ['best', 'llama.cpp', 'ollama', 'basalt', 'llama.cpp-q8'].includes(rt)) activeRuntime = rt;
     const scale = params.get('scale');
     if (scale === 'log' || scale === 'linear') activeScale = scale;
 

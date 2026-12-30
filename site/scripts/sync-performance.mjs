@@ -94,7 +94,7 @@ function main() {
       .prepare(
         `SELECT r.id, r.profile, r.model, r.artifact_format, r.artifact_quant,
                 r.runtime_name, COALESCE(ro.role, 'none') AS role,
-                r.ctx, r.prompt_tokens, r.timestamp,
+                r.ctx, r.prompt_tokens, r.config, r.timestamp,
                 rep.decode_tps
          FROM results r
          LEFT JOIN roles ro ON ro.sweep_id = r.sweep_id AND ro.config_hash = r.base_config_hash
@@ -116,7 +116,25 @@ function main() {
       const modelKey = `${r.model}|${quant}`;
       if (!galleryKeys.has(modelKey)) continue;
 
-      const ctx = r.ctx === null ? null : Number(r.ctx);
+      let cfg = null;
+      if (r.config) {
+        try {
+          cfg = JSON.parse(String(r.config));
+        } catch {
+          cfg = null;
+        }
+      }
+
+      // Basalt runs include speculative-decoding and KV-quantized variants under role='none';
+      // keep only the non-speculative default-KV baseline (spec=0) for fair single-stream speeds.
+      if (runtimeKey === 'basalt' && (cfg?.spec !== 0 || cfg?.kv !== undefined)) continue;
+
+      const ctx =
+        r.ctx !== null
+          ? Number(r.ctx)
+          : typeof cfg?.max_context === 'number'
+            ? cfg.max_context
+            : null;
       const promptTokens = r.prompt_tokens === null ? null : Number(r.prompt_tokens);
       const bucket = contextBucket(ctx, promptTokens);
       if (!bucket) continue;
