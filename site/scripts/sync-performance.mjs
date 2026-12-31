@@ -126,8 +126,9 @@ function main() {
       }
 
       // Basalt runs include speculative-decoding and KV-quantized variants under role='none';
-      // keep only the non-speculative default-KV baseline (spec=0) for fair single-stream speeds.
-      if (runtimeKey === 'basalt' && (cfg?.spec !== 0 || cfg?.kv !== undefined)) continue;
+      // keep only the non-speculative default-KV baseline (spec=0, or spec=1 for DSpark models
+      // like inkling-2-mini where 1 token/step disables the drafter) for fair single-stream speeds.
+      if (runtimeKey === 'basalt' && ((cfg?.spec !== 0 && cfg?.spec !== 1) || cfg?.kv !== undefined)) continue;
 
       const ctx =
         r.ctx !== null
