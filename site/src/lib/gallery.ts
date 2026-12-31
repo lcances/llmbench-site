@@ -436,8 +436,9 @@ export function rowTitle(model: GalleryModel): string {
 
 /**
  * A model's family and its size in billions of parameters, read from its name:
- * "Qwen3.5" and 35 for "Qwen3.5-35B-A3B", "gemma-4" and 2 for "gemma-4-E2B-it",
- * "LFM2.5" and 0.23 for "LFM2.5-230M", "Nemotron" for all Nemotron variants.
+ * "Qwen" and 35 for "Qwen3.5-35B-A3B", "gemma-4" and 2 for "gemma-4-E2B-it",
+ * "LFM" and 0.23 for "LFM2.5-230M", "Nemotron" for all Nemotron variants,
+ * "Muse-Glimmer" for Muse-Glimmer variants, and "Other" for Sage/Vulcan.
  */
 export function familyAndSize(model: GalleryModel): { family: string; size: number | null } {
   const name = model.hf_repo?.split('/').pop() ?? model.label;
@@ -450,7 +451,11 @@ export function familyAndSize(model: GalleryModel): { family: string; size: numb
       ? 'Qwen'
       : /^lfm/i.test(rawFamily)
         ? 'LFM'
-        : rawFamily;
+        : /^muse-glimmer/i.test(rawFamily)
+          ? 'Muse-Glimmer'
+          : /^(?:sage|vulcan)/i.test(rawFamily)
+            ? 'Other'
+            : rawFamily;
   if (at <= 0) return { family, size: null };
   const token = parts[at].replace(/^e/i, '');
   const value = Number.parseFloat(token);
@@ -468,6 +473,56 @@ export const SIZE_GROUPS = [
 export function sizeGroup(size: number | null): string | null {
   if (size === null) return null;
   return size < 8 ? 'small' : size <= 20 ? 'medium' : 'large';
+}
+
+/** Shared family color palette used across Performance and Gallery pages. */
+export const FAMILY_PALETTE = [
+  '#1d4ed8',
+  '#b45309',
+  '#0f766e',
+  '#be123c',
+  '#6d28d9',
+  '#3f6212',
+  '#0369a1',
+  '#9a3412',
+] as const;
+
+/** Alphabetical family comparator that always places "Other" last. */
+export function compareFamilies(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a === 'Other') return 1;
+  if (b === 'Other') return -1;
+  return a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
+}
+
+/** Deterministic family -> color map so families match across Performance and Gallery. */
+export function familyColorMap(families: Iterable<string>): Map<string, string> {
+  const ordered = [...new Set(families)].sort(compareFamilies);
+  return new Map(ordered.map((f, i) => [f, FAMILY_PALETTE[i % FAMILY_PALETTE.length]]));
+}
+
+/** Bit-width groups of the gallery's quant filter, lowest precision first. */
+export const QUANT_GROUPS = [
+  { key: '2-bits', label: '2-bits' },
+  { key: '3-bits', label: '3-bits' },
+  { key: '4-bits', label: '4-bits' },
+  { key: '5-bits', label: '5-bits' },
+  { key: '6-bits', label: '6-bits' },
+  { key: '8-bits', label: '8-bits' },
+  { key: '16-bits', label: '16-bits' },
+] as const;
+
+/** Map a detailed quant string ("gguf-Q4_K_M", "basalt-NVFP4", "gguf-BF16") to its bit-width bucket. */
+export function quantGroup(quant: string): string | null {
+  const q = quant.toUpperCase();
+  if (/(?:^|[-_])(?:BF16|FP16|F16)(?:$|[-_])/.test(q)) return '16-bits';
+  if (/(?:^|[-_])(?:I?Q|T?Q|NVFP|MXFP|FP|INT)8(?:$|[-_])/.test(q)) return '8-bits';
+  if (/(?:^|[-_])(?:I?Q|T?Q)6(?:$|[-_])/.test(q)) return '6-bits';
+  if (/(?:^|[-_])(?:I?Q|T?Q)5(?:$|[-_])/.test(q)) return '5-bits';
+  if (/(?:^|[-_])(?:I?Q|T?Q|NVFP|MXFP|FP|INT)4(?:$|[-_])/.test(q)) return '4-bits';
+  if (/(?:^|[-_])(?:I?Q|T?Q)3(?:$|[-_])/.test(q)) return '3-bits';
+  if (/(?:^|[-_])(?:I?Q|T?Q)2(?:$|[-_])/.test(q)) return '2-bits';
+  return null;
 }
 
 /** "Ollama 0.40.13" from "ollama@v0.40.13". */

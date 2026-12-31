@@ -3,10 +3,13 @@ import Base from '../../layouts/Base.astro';
 import { allArticles, byModel, compareModels } from '../../lib/articles';
 import {
   OUTCOMES,
+  QUANT_GROUPS,
   SIZE_GROUPS,
   cellHref,
   cellsForModel,
+  compareFamilies,
   familyAndSize,
+  familyColorMap as buildFamilyColorMap,
   formatCents,
   formatContext,
   formatDuration,
@@ -16,7 +19,7 @@ import {
   judgeScoreTier,
   outcome,
   outcomeDetail,
-  outcomesPresent,
+  quantGroup,
   quantName,
   rowContext,
   rowSlug,
@@ -34,7 +37,6 @@ const data = galleryData();
 const ants = antsData();
 const defaultKwh = data.defaults?.electricity_eur_per_kwh ?? 0.25;
 const cleanCount = data.cells.filter((c) => c.verdict === 'delivered').length;
-const judgedCount = data.cells.filter((c) => c.judge != null).length;
 const modelCount = new Set(data.models.map((m) => m.label)).size;
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const shortCommit = data.provenance?.results_commit ? data.provenance.results_commit.slice(0, 7) : null;
@@ -42,17 +44,15 @@ const shortCommit = data.provenance?.results_commit ? data.provenance.results_co
 const pages = modelPages();
 const articles = byModel(await allArticles());
 const hardware = sharedHardware(data);
-const legend = outcomesPresent(data);
 const timeLimits = [...new Set(data.cells.flatMap((c) => (c.run?.wall_timeout_s ? [c.run.wall_timeout_s] : [])))];
 const runtimes = [...new Set(data.models.map(runtimeName))];
-const galleryDescription =
-  'Open models asked once to write five 3D voxel scenes: vision-judged requirement scores, expandable scene previews, side-by-side comparison, and measured time and electricity cost.';
+const galleryDescription = `Visual capability benchmark of ${modelCount} open-weight local LLMs asked once to build ${data.suite.tasks.length} Three.js 3D voxel scenes: vision-judged scores, interactive 3D previews, side-by-side comparison, and measured wall-socket electricity cost.`;
 const galleryUrl = new URL('/gallery/', Astro.site).href;
 const galleryJsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Capability Gallery — Auralis Lab Bench',
+    name: 'Local LLM Capability Gallery — Auralis Lab Bench',
     url: galleryUrl,
     description: galleryDescription,
     author: {
@@ -83,6 +83,14 @@ const galleryJsonLd = [
       '3D voxel generation LLM',
       'Three.js LLM evaluation',
       'open source LLM visual benchmark',
+      'local LLM leaderboard',
+    ],
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/plain',
+        contentUrl: new URL('/llms-full.txt', Astro.site).href,
+      },
     ],
   },
   {
@@ -102,6 +110,7 @@ const rows = data.models
     const built = [...cells.values()];
     const { family, size } = familyAndSize(m);
     const vs = rowVisualScore(cells, data.suite.tasks);
+    const totalDuration = built.reduce((sum, c) => sum + (c.cost.duration_s ?? 0), 0);
     return {
       m,
       slug: rowSlug(m.id),
@@ -112,9 +121,11 @@ const rows = data.models
       overall: vs.overall,
       avgJudged: vs.avgJudged,
       judged: vs.judged,
+      totalDuration,
       family,
       size: sizeGroup(size),
       quant: quantName(m),
+      quantBits: quantGroup(m.quant),
     };
   })
   .sort(
@@ -124,6 +135,40 @@ const rows = data.models
       compareModels(a.m.label, b.m.label) ||
       a.quant.localeCompare(b.quant),
   );
+
+const familyColor = buildFamilyColorMap(rows.map((r) => r.family));
+
+// Highlight picks mirroring the Performance landing page.
+const topOverall = rows[0] ?? null;
+const fastestHighScorer =
+  rows
+    .filter((r) => r.overall >= 75 && r.totalDuration > 0 && r.slug !== topOverall?.slug)
+    .sort((a, b) => a.totalDuration - b.totalDuration || b.overall - a.overall)[0] ?? null;
+const bestUnder20B =
+  rows.find((r) => r.size === 'small' || r.size === 'medium') ?? null;
+const galleryPicks = [
+  topOverall
+    ? {
+        label: 'Highest overall',
+        row: topOverall,
+        meta: `${topOverall.clean}/${data.suite.tasks.length} clean · ${topOverall.quant}`,
+      }
+    : null,
+  fastestHighScorer
+    ? {
+        label: 'Fastest high scorer (≥75%)',
+        row: fastestHighScorer,
+        meta: `${formatDuration(fastestHighScorer.totalDuration)} total · ${fastestHighScorer.quant}`,
+      }
+    : null,
+  bestUnder20B
+    ? {
+        label: 'Best under 20B',
+        row: bestUnder20B,
+        meta: `${bestUnder20B.clean}/${data.suite.tasks.length} clean · ${bestUnder20B.quant}`,
+      }
+    : null,
+].filter((x): x is NonNullable<typeof x> => x !== null);
 
 const ogCell =
   rows.flatMap((r) => r.built).find((c) => c.verdict === 'delivered' && galleryAssetUrl(c.assets.full)) ??
@@ -138,25 +183,36 @@ const tally = (values: (string | null)[]) => {
   for (const v of values) if (v) n.set(v, (n.get(v) ?? 0) + 1);
   return n;
 };
-const byText = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
 const families = tally(rows.map((r) => r.family));
 const sizes = tally(rows.map((r) => r.size));
-const quants = tally(rows.map((r) => r.quant));
+const quants = tally(rows.map((r) => r.quantBits));
 const filters = [
   {
     name: 'family',
     legend: 'Family',
-    options: [...families.keys()].sort(byText).map((v) => ({ value: v, label: v, n: families.get(v)! })),
+    options: [...families.keys()]
+      .sort(compareFamilies)
+      .map((v) => ({ value: v, label: v, n: families.get(v)!, color: familyColor.get(v) ?? null })),
   },
   {
     name: 'size',
     legend: 'Size',
-    options: SIZE_GROUPS.filter((g) => sizes.has(g.key)).map((g) => ({ value: g.key, label: g.label, n: sizes.get(g.key)! })),
+    options: SIZE_GROUPS.filter((g) => sizes.has(g.key)).map((g) => ({
+      value: g.key,
+      label: g.label,
+      n: sizes.get(g.key)!,
+      color: null as string | null,
+    })),
   },
   {
     name: 'quant',
     legend: 'Quant',
-    options: [...quants.keys()].sort(byText).map((v) => ({ value: v, label: v, n: quants.get(v)! })),
+    options: QUANT_GROUPS.filter((g) => quants.has(g.key)).map((g) => ({
+      value: g.key,
+      label: g.label,
+      n: quants.get(g.key)!,
+      color: null as string | null,
+    })),
   },
 ];
 
@@ -215,30 +271,34 @@ const colSpan = 4 + data.suite.tasks.length;
 
 <Base
   title="Capability Gallery"
+  pageTitle="Local LLM Capability Gallery — 3D Voxel Coding Benchmark | Auralis Lab Bench"
   description={galleryDescription}
   image={galleryOgImage}
+  imageAlt="One-shot 3D voxel scene generated by an open-weight local LLM in the Auralis Lab Capability Gallery"
   current="gallery"
   ogType="website"
   jsonLd={galleryJsonLd}
 >
   <div class="wrap">
-    <header class="page-head">
-      <div class="kicker">Capability gallery · Suite {data.suite.id}</div>
+    <header class="page-head perf-hero">
+      <div class="perf-hero-top">
+        <div class="kicker">
+          Capability gallery · Suite {data.suite.id}{hardware ? ` · ${hardware}` : ''}
+        </div>
+        <ul class="qstats perf-hero-stats">
+          <li>{plural(modelCount, 'model')}</li>
+          {data.models.length > modelCount && <li>{data.models.length} rows</li>}
+          <li>{plural(data.suite.tasks.length, 'scene')}</li>
+          {data.cells.length > 0 && <li>{cleanCount}/{data.cells.length} clean</li>}
+        </ul>
+      </div>
       <h1>One-shot 3D voxel builds across the model ladder</h1>
       <p>
-        Each model was asked once, with the same prompt, to write the code of five voxel scenes. Every
-        rendered build is scored against the prompt's requirements by a vision judge. Click any row to
-        inspect all five scenes, or select two or more models to compare them side by side.
+        Each open-weight model was asked once to write five Three.js voxel scenes and scored against
+        the prompt's requirements by a vision judge. Click any row to inspect its scenes, compare
+        models side by side, or plot these scores against decode speed on the{' '}
+        <a href="/">Performance leaderboard</a>.
       </p>
-      <ul class="qstats">
-        <li>{plural(modelCount, 'model')}</li>
-        {data.models.length > modelCount && <li>{data.models.length} rows, some models at two quants</li>}
-        <li>{plural(data.suite.tasks.length, 'scene')}</li>
-        <li>{plural(data.cells.length, 'build')}</li>
-        {data.cells.length > 0 && <li>{cleanCount} ran clean</li>}
-        {judgedCount > 0 && <li>{judgedCount} visually scored</li>}
-      </ul>
-      {hardware && <p class="gallery-submeta">All on {hardware}</p>}
     </header>
 
     {
@@ -262,26 +322,8 @@ const colSpan = 4 + data.suite.tasks.length;
         </section>
       ) : (
         <>
-          <div class="gallery-toolbar">
-            <label class="gallery-kwh">
-              <span class="label">Electricity price</span>
-              <input id="gallery-kwh" type="range" min="0.10" max="0.50" step="0.01" value={defaultKwh.toFixed(2)} />
-              <output id="gallery-kwh-label" for="gallery-kwh">{defaultKwh.toFixed(2)} €/kWh</output>
-            </label>
-            <div class="gallery-compare-actions">
-              <button type="button" id="gallery-compare-clear" class="gbtn gbtn-ghost" hidden>
-                Clear selection
-              </button>
-              <button type="button" id="gallery-compare-btn" class="gbtn gbtn-primary" disabled>
-                Compare (select 2+)
-              </button>
-            </div>
-          </div>
-
-          <section id="gallery-compare-panel" class="gcompare-panel" hidden aria-label="Side-by-side comparison" />
-
-          <div id="gallery-board-section">
-            <form class="qfilters gallery-filters" id="gallery-filters" hidden>
+          <section class="perf-controls gallery-controls" aria-label="Gallery filters and controls">
+            <form class="qfilters gallery-filters" id="gallery-filters">
               {filters.map((f) => (
                 <fieldset class="qchips">
                   <legend class="label">{f.legend}</legend>
@@ -289,19 +331,79 @@ const colSpan = 4 + data.suite.tasks.length;
                     <label class="qchip">
                       <input type="checkbox" name={f.name} value={o.value} />
                       <span>
+                        {o.color && <span class="perf-legend-dot gchip-dot" style={`background:${o.color}`} />}
                         {o.label} <span class="qchip-n">{o.n}</span>
                       </span>
                     </label>
                   ))}
                 </fieldset>
               ))}
-              <div class="qfilter-status">
-                <span id="gallery-count" aria-live="polite" />
-                <button type="reset" class="qfilter-clear" hidden>
-                  Clear
-                </button>
-              </div>
             </form>
+
+            <div class="gallery-control-bar">
+              <div class="gallery-control-left">
+                <label class="perf-search-wrap">
+                  <span class="sr-only">Filter models</span>
+                  <input
+                    type="search"
+                    id="gallery-search"
+                    class="perf-search gallery-search"
+                    placeholder="Filter model, family, quant…"
+                    autocomplete="off"
+                    spellcheck="false"
+                  />
+                </label>
+                <label class="gallery-kwh">
+                  <span class="label">Electricity</span>
+                  <input id="gallery-kwh" type="range" min="0.10" max="0.50" step="0.01" value={defaultKwh.toFixed(2)} />
+                  <output id="gallery-kwh-label" for="gallery-kwh">{defaultKwh.toFixed(2)} €/kWh</output>
+                </label>
+              </div>
+              <div class="gallery-control-right">
+                <div class="qfilter-status">
+                  <span id="gallery-count" aria-live="polite">{rows.length} rows</span>
+                  <button type="button" id="gallery-filter-clear" class="qfilter-clear" hidden>
+                    Clear
+                  </button>
+                </div>
+                <div class="gallery-compare-actions">
+                  <button type="button" id="gallery-compare-clear" class="gbtn gbtn-ghost" hidden>
+                    Clear selection
+                  </button>
+                  <button type="button" id="gallery-compare-btn" class="gbtn gbtn-primary" disabled>
+                    Compare (select 2+)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="gallery-compare-panel" class="gcompare-panel" hidden aria-label="Side-by-side comparison" />
+
+          <div id="gallery-board-section">
+            {galleryPicks.length > 0 && (
+              <section class="perf-highlights gallery-highlights" aria-label="Top gallery highlights">
+                {galleryPicks.map(({ label, row, meta }) => (
+                  <button type="button" class="perf-pick" data-gallery-pick={row.slug}>
+                    <span class="label">{label}</span>
+                    <strong>
+                      <span
+                        class="perf-legend-dot"
+                        style={`background:${familyColor.get(row.family) ?? '#111111'}`}
+                      />
+                      {row.m.label}
+                    </strong>
+                    <span class="perf-pick-meta">
+                      <span class={`gscore gs-${judgeScoreTier(row.overall)}`}>
+                        {row.overall.toFixed(1)}%
+                      </span>
+                      {' · '}
+                      {meta}
+                    </span>
+                  </button>
+                ))}
+              </section>
+            )}
 
             <div class="gallery-cliff">
               <table class="gallery-table gboard-table" id="gallery-board-table">
@@ -325,7 +427,7 @@ const colSpan = 4 + data.suite.tasks.length;
                   </tr>
                 </thead>
                 <tbody>
-                  {rows.map(({ m, slug, cells, built, clean, overall, family, size, quant }) => {
+                  {rows.map(({ m, slug, cells, built, clean, overall, family, size, quant, quantBits }) => {
                     const context = rowContext(built);
                     const thinking = thinkingShare(built);
                     const conditions = [
@@ -351,7 +453,8 @@ const colSpan = 4 + data.suite.tasks.length;
                           data-clean={String(clean)}
                           data-family={family}
                           data-size={size ?? ''}
-                          data-quant={quant}
+                          data-quant={quantBits ?? ''}
+                          data-search={`${m.label} ${quant} ${quantBits ?? ''} ${family}`.toLowerCase()}
                           {...taskScores}
                         >
                           <td class="gcol-chk">
@@ -368,6 +471,10 @@ const colSpan = 4 + data.suite.tasks.length;
                                 ▸
                               </span>
                               <span class="gmodel-inline">
+                                <span
+                                  class="perf-legend-dot"
+                                  style={`background:${familyColor.get(family) ?? '#111111'}`}
+                                />
                                 <strong>{m.label}</strong>
                                 {quant && <span class="gmodel-quant">{quant}</span>}
                               </span>
@@ -745,7 +852,9 @@ const colSpan = 4 + data.suite.tasks.length;
   }
   const count = document.getElementById('gallery-count');
   const empty = document.getElementById('gallery-empty');
-  const clearFilterBtn = form?.querySelector<HTMLButtonElement>('.qfilter-clear');
+  const clearFilterBtn = document.getElementById('gallery-filter-clear') as HTMLButtonElement | null;
+  const searchInput = document.getElementById('gallery-search') as HTMLInputElement | null;
+  const pickBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery-pick]')];
   const groups = ['family', 'size', 'quant'] as const;
 
   const compareBtn = document.getElementById('gallery-compare-btn') as HTMLButtonElement | null;
@@ -922,16 +1031,19 @@ const colSpan = 4 + data.suite.tasks.length;
     if (!form) return;
     const fd = new FormData(form);
     const ticked = groups.map((g) => new Set(fd.getAll(g).map(String)));
+    const q = (searchInput?.value ?? '').trim().toLowerCase();
     let shown = 0;
     for (const row of mainRows) {
-      const ok = groups.every((g, i) => ticked[i].size === 0 || ticked[i].has(row.dataset[g] ?? ''));
+      const okChips = groups.every((g, i) => ticked[i].size === 0 || ticked[i].has(row.dataset[g] ?? ''));
+      const okSearch = !q || (row.dataset.search ?? '').includes(q);
+      const ok = okChips && okSearch;
       row.hidden = !ok;
       const slug = row.dataset.rowSlug!;
       const exp = expandBySlug.get(slug);
       if (exp) exp.hidden = !ok || !expanded.has(slug);
       if (ok) shown++;
     }
-    const active = ticked.some((set) => set.size > 0);
+    const active = ticked.some((set) => set.size > 0) || q.length > 0;
     if (count) count.textContent = active ? `${shown} of ${mainRows.length} rows` : `${mainRows.length} rows`;
     if (empty) empty.hidden = shown > 0;
     if (clearFilterBtn) clearFilterBtn.hidden = !active;
@@ -1150,13 +1262,36 @@ const colSpan = 4 + data.suite.tasks.length;
   });
 
   if (form) {
-    form.hidden = false;
     form.addEventListener('input', () => applyFilters(true));
     form.addEventListener('submit', (e) => e.preventDefault());
-    form.addEventListener('reset', () => setTimeout(() => applyFilters(true)));
     window.addEventListener('popstate', () => {
       readUrlParams();
       applyFilters(false);
+    });
+  }
+
+  searchInput?.addEventListener('input', () => applyFilters(false));
+
+  clearFilterBtn?.addEventListener('click', () => {
+    form?.reset();
+    if (searchInput) searchInput.value = '';
+    applyFilters(true);
+  });
+
+  for (const btn of pickBtns) {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.galleryPick;
+      if (!slug) return;
+      if (comparePanel && !comparePanel.hidden) closeCompare(true);
+      const row = mainRows.find((r) => r.dataset.rowSlug === slug);
+      if (!row) return;
+      if (row.hidden) {
+        form?.reset();
+        if (searchInput) searchInput.value = '';
+        applyFilters(true);
+      }
+      setExpanded(slug, true);
+      row.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
 

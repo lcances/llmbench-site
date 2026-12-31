@@ -3,7 +3,9 @@ import Base from '../layouts/Base.astro';
 import { allArticles, byModel, formatDate } from '../lib/articles';
 import {
   cellsForModel,
+  compareFamilies,
   familyAndSize,
+  familyColorMap as buildFamilyColorMap,
   galleryData,
   quantName,
   rowSlug,
@@ -56,20 +58,8 @@ const points = gData.models
   })
   .filter((x): x is NonNullable<typeof x> => x !== null);
 
-const byText = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
-const familyOrder = [...new Set(points.map((p) => p.family))].sort(byText);
-
-const PALETTE = [
-  '#1d4ed8',
-  '#b45309',
-  '#0f766e',
-  '#be123c',
-  '#6d28d9',
-  '#3f6212',
-  '#0369a1',
-  '#9a3412',
-];
-const familyColorMap = new Map(familyOrder.map((f, i) => [f, PALETTE[i % PALETTE.length]]));
+const familyOrder = [...new Set(points.map((p) => p.family))].sort(compareFamilies);
+const familyColorMap = buildFamilyColorMap(familyOrder);
 
 const RUNTIME_LABELS: Record<string, string> = {
   'llama.cpp': 'llama.cpp',
