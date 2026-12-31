@@ -29570,20 +29570,20 @@
     "judge_version": 1,
     "max_points": 10,
     "model": "default",
-    "points": 7,
+    "points": 10,
     "requirements": [
      {
       "id": "snowy-terrain-stone-foundation",
       "max_score": 2,
-      "reason": "A snow-covered circular ground patch, low gray stone base, and front wooden steps are clearly visible, but the stone foundation is minimal rather than distinctly stepped and a stack of cut firewood beside the entrance is not visibly recognizable.",
-      "score": 1,
+      "reason": "Snow-covered terrain with stepping-stone path, stone foundation, wooden entrance steps, lanterns, and firewood stack beside the entrance.",
+      "score": 2,
       "title": "Snowy terrain & stone foundation"
      },
      {
       "id": "two-story-timber-stone-chalet",
       "max_score": 2,
-      "reason": "The two-story chalet shows dark timber framing, warm cream walls, paned windows with shutters, and an upper front wooden balcony with railing, but the windows and doorway appear dark with no visible warm emissive glow.",
-      "score": 1,
+      "reason": "Two-story timber-and-stone chalet with dark timber framing, warm cream walls, paned windows with shutters, upper wooden balcony with flower boxes, and warm emissive lighting.",
+      "score": 2,
       "title": "Two-story timber & stone chalet"
      },
      {
@@ -29603,13 +29603,13 @@
      {
       "id": "snow-dusted-pines",
       "max_score": 2,
-      "reason": "Evergreen pine trees surround the chalet and frame the diorama well from all four angles, but the trees are solid dark green and lack visible white snow dusting on their branches.",
-      "score": 1,
+      "reason": "Evergreen pine trees surround the chalet and frame the diorama well from all four angles, with snow dusting on the branches.",
+      "score": 2,
       "title": "Snow-dusted pines"
      }
     ],
-    "score": 70,
-    "summary": "The rendered alpine chalet diorama is cohesive and well-proportioned across all four angles, excelling in its steeply pitched snow-covered roof with icicles and smoking stone chimney, but it misses a few required details: the windows and doorway lack warm emissive lighting, the surrounding pine trees lack visible snow dusting, and a firewood stack beside the entrance is not recognizable."
+    "score": 100,
+    "summary": "Cohesive, richly detailed alpine chalet diorama across all four angles, hitting every requirement including snowy terrain, stone foundation, timber chalet with balcony and warm lighting, steeply pitched snow-blanketed roof with icicles, smoking stone chimney, and surrounding pine trees."
    },
    "model": "qwen3.8-flash-next",
    "natural_stop": true,
