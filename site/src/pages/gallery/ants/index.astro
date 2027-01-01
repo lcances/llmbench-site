@@ -1,0 +1,591 @@
+---
+import Base from '../../../layouts/Base.astro';
+import GallerySubnav from '../../../components/GallerySubnav.astro';
+import {
+  antHref,
+  antPartsPassed,
+  antQuantName,
+  antRuntimeName,
+  antScoreTier,
+  antSlug,
+  antsData,
+  galleryModelForAnt,
+  sortAntModels,
+} from '../../../lib/ants';
+import {
+  familyAndSize,
+  familyColorMap as buildFamilyColorMap,
+  galleryData,
+  rowSlug,
+} from '../../../lib/gallery';
+import { modelPages } from '../../../lib/models';
+
+const ants = antsData();
+const gData = galleryData();
+const pages = modelPages();
+
+const sortedModels = ants ? sortAntModels(ants.models) : [];
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+// Compute family colors consistent with /gallery/ and /.
+const allFamilies = [
+  ...gData.models.map((m) => familyAndSize(m).family),
+  ...sortedModels.map((m) => {
+    const gm = galleryModelForAnt(m, gData.models);
+    return gm
+      ? familyAndSize(gm).family
+      : familyAndSize({
+          id: m.id,
+          label: m.label,
+          order: 0,
+          provider: 'local',
+          runtime: m.runtime,
+          quant: m.quant,
+          hw_profile: m.hw_profile,
+        }).family;
+  }),
+];
+const familyColor = buildFamilyColorMap(allFamilies);
+
+const rows = sortedModels.map((m) => {
+  const slug = antSlug(m.id);
+  const gm = galleryModelForAnt(m, gData.models);
+  const family = gm
+    ? familyAndSize(gm).family
+    : familyAndSize({
+        id: m.id,
+        label: m.label,
+        order: 0,
+        provider: 'local',
+        runtime: m.runtime,
+        quant: m.quant,
+        hw_profile: m.hw_profile,
+      }).family;
+  const quant = antQuantName(m.quant);
+  const runtime = antRuntimeName(m.runtime);
+  const partsPassed = antPartsPassed(m.parts);
+  const galleryHref = gm ? `/gallery/#${rowSlug(gm.id)}` : null;
+  const modelPage = gm?.hf_repo ? (pages.get(gm.hf_repo) ?? null) : null;
+
+  return {
+    m,
+    slug,
+    family,
+    quant,
+    runtime,
+    partsPassed,
+    galleryHref,
+    modelPage,
+  };
+});
+
+const topMedian = rows.find((r) => r.m.brain.median_score !== null) ?? null;
+const topPeak =
+  [...rows]
+    .filter((r) => r.m.brain.max_score !== null)
+    .sort((a, b) => (b.m.brain.max_score ?? -Infinity) - (a.m.brain.max_score ?? -Infinity))[0] ?? null;
+const topImprover =
+  [...rows]
+    .filter((r) => r.m.brain.improved_attempts > 0)
+    .sort(
+      (a, b) =>
+        b.m.brain.improved_attempts / Math.max(1, b.m.brain.attempts) -
+          a.m.brain.improved_attempts / Math.max(1, a.m.brain.attempts) ||
+        b.m.brain.improved_attempts - a.m.brain.improved_attempts,
+    )[0] ?? null;
+
+const picks = [
+  topMedian
+    ? {
+        label: 'Highest median brain',
+        row: topMedian,
+        score: topMedian.m.brain.median_score!,
+        meta: `${topMedian.m.brain.median_raw?.toFixed(1) ?? '—'} raw pts · ${topMedian.quant}`,
+      }
+    : null,
+  topPeak && topPeak.slug !== topMedian?.slug
+    ? {
+        label: 'Highest single attempt',
+        row: topPeak,
+        score: topPeak.m.brain.max_score!,
+        meta: `peak across ${topPeak.m.brain.attempts} attempts · ${topPeak.quant}`,
+      }
+    : null,
+  topImprover && topImprover.slug !== topMedian?.slug && topImprover.slug !== topPeak?.slug
+    ? {
+        label: 'Most iterative gains',
+        row: topImprover,
+        score: topImprover.m.brain.median_score ?? 0,
+        meta: `improved ${topImprover.m.brain.improved_attempts}/${topImprover.m.brain.attempts} attempts · ${topImprover.quant}`,
+      }
+    : null,
+].filter((x): x is NonNullable<typeof x> => x !== null);
+
+const randomMean = ants?.calibration.hidden_random_mean ?? 28.95;
+const refMean = ants?.calibration.hidden_reference_mean ?? 2002.5;
+const worldSize = ants?.calibration.world_size ?? 256;
+const antCount = ants?.calibration.ant_count ?? 200;
+
+const pageDescription = `Dynamic 3D multi-agent LLM benchmark across ${rows.length} open-weight local models: each model builds a micro-scale voxel world, a 6-legged ant, and a ${antCount}-ant foraging brain iteratively improved over practice rounds and graded on 20 hidden worlds.`;
+const pageUrl = new URL('/gallery/ants/', Astro.site).href;
+
+const antsJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Ant Colony 3D Simulation Benchmark — Auralis Lab Bench',
+    url: pageUrl,
+    description: pageDescription,
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: 'Auralis Lab Ant Colony 3D LLM Benchmark Dataset',
+    description: pageDescription,
+    url: pageUrl,
+    creator: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+    variableMeasured: [
+      'Median hidden-world foraging brain score (0–100 calibrated scale)',
+      'Peak attempt foraging brain score',
+      'Iterative practice round improvement rate',
+      'World, objects, ant model, and brain build pass/fail status',
+    ],
+    keywords: [
+      'local LLM simulation benchmark',
+      'ant colony LLM benchmark',
+      'multi-agent foraging LLM evaluation',
+      '3D Three.js voxel benchmark',
+      'open-weight LLM coding benchmark',
+    ],
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/plain',
+        contentUrl: new URL('/llms-full.txt', Astro.site).href,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Capability Gallery', item: new URL('/gallery/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Ant Colony Simulation', item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base
+  title="Ant Colony Benchmark"
+  pageTitle="Ant Colony 3D Simulation Benchmark — Capability Gallery | Auralis Lab Bench"
+  description={pageDescription}
+  current="gallery"
+  ogType="website"
+  jsonLd={antsJsonLd}
+>
+  <div class="wrap">
+    <header class="page-head perf-hero">
+      <div class="perf-hero-top">
+        <div class="kicker">
+          Capability gallery · Suite {ants?.suite ?? 'ants'}
+        </div>
+        <ul class="qstats perf-hero-stats">
+          <li>{plural(rows.length, 'model')}</li>
+          <li>4 parts</li>
+          <li>{antCount} ants</li>
+          <li>20 hidden worlds</li>
+        </ul>
+      </div>
+      <h1>Ant Colony 3D simulation benchmark</h1>
+      <p>
+        A multi-part dynamic capability benchmark: each open-weight model builds a micro-scale{' '}
+        {worldSize}×{worldSize} voxel landscape, objects &amp; foods, an articulated 6-legged ant,
+        and a {antCount}-ant foraging brain improved across practice rounds and graded on 20 hidden
+        worlds. Click any row for attempt-by-attempt scores, or launch its sandboxed 3D simulation.
+      </p>
+      <GallerySubnav current="ants" />
+    </header>
+
+    {
+      rows.length === 0 ? (
+        <section class="gallery-empty" aria-label="Ant Colony benchmark">
+          <h2>No Ant Colony runs staged yet</h2>
+          <p>
+            Once results are exported to <code>ants-data.json</code> and synced with{' '}
+            <code>npm run sync:gallery</code>, each model's world, ant, brain scores, and interactive
+            3D colony will appear here.
+          </p>
+        </section>
+      ) : (
+        <>
+          {picks.length > 0 && (
+            <section class="perf-highlights gallery-highlights" aria-label="Ant Colony highlights">
+              {picks.map(({ label, row, score, meta }) => (
+                <button type="button" class="perf-pick" data-ants-pick={row.slug}>
+                  <span class="label">{label}</span>
+                  <strong>
+                    <span
+                      class="perf-legend-dot"
+                      style={`background:${familyColor.get(row.family) ?? '#111111'}`}
+                    />
+                    {row.m.label}
+                  </strong>
+                  <span class="perf-pick-meta">
+                    <span class={`gscore gs-${antScoreTier(score)}`}>{score.toFixed(1)}</span>
+                    {' · '}
+                    {meta}
+                  </span>
+                </button>
+              ))}
+            </section>
+          )}
+
+          <div class="gallery-cliff">
+            <table class="gallery-table gboard-table" id="ants-board-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="gcol-model gsort" data-sort="model">
+                    Model
+                  </th>
+                  <th scope="col" class="gcol-num gsort is-active" data-sort="median" data-dir="desc">
+                    Median Brain
+                  </th>
+                  <th scope="col" class="gcol-num gsort" data-sort="peak">
+                    Best Attempt
+                  </th>
+                  <th scope="col" class="gcol-num">
+                    Spread
+                  </th>
+                  <th scope="col" class="gcol-num gsort" data-sort="improved">
+                    Improved
+                  </th>
+                  <th scope="col" class="gcol-num gsort" data-sort="parts">
+                    World &amp; Ant
+                  </th>
+                  <th scope="col" class="gcol-num">
+                    Colony
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map(({ m, slug, family, quant, runtime, partsPassed, galleryHref, modelPage }) => {
+                  const b = m.brain;
+                  const median = b.median_score;
+                  const peak = b.max_score;
+                  const barPct = median !== null ? Math.max(0, Math.min(100, median)) : 0;
+                  return (
+                    <>
+                      <tr
+                        id={slug}
+                        class="gboard-row"
+                        data-row-slug={slug}
+                        data-model={m.label.toLowerCase()}
+                        data-median={median !== null ? median.toFixed(3) : '-9999'}
+                        data-peak={peak !== null ? peak.toFixed(3) : '-9999'}
+                        data-improved={String(b.improved_attempts)}
+                        data-parts={String(partsPassed)}
+                      >
+                        <th scope="row" class="gcol-model">
+                          <div class="gmodel-head">
+                            <span class="gchevron" aria-hidden="true">
+                              ▸
+                            </span>
+                            <span class="gmodel-inline">
+                              <span
+                                class="perf-legend-dot"
+                                style={`background:${familyColor.get(family) ?? '#111111'}`}
+                              />
+                              <strong>{m.label}</strong>
+                              {quant && <span class="gmodel-quant">{quant}</span>}
+                            </span>
+                          </div>
+                        </th>
+                        <td class="gcol-num">
+                          {median !== null ? (
+                            <div class="goverall">
+                              <span class={`gscore gs-${antScoreTier(median)}`}>
+                                {median.toFixed(1)}
+                              </span>
+                              <span class="gscore-bar" aria-hidden="true">
+                                <span
+                                  class={`gscore-bar-fill gs-${antScoreTier(median)}`}
+                                  style={`width:${barPct}%`}
+                                />
+                              </span>
+                              <span class="ants-subval">{b.median_raw?.toFixed(1)} raw</span>
+                            </div>
+                          ) : (
+                            <span class="gbadge o-crashed">Compile fail</span>
+                          )}
+                        </td>
+                        <td class="gcol-num">
+                          {peak !== null ? (
+                            <span class={`gscore gs-${antScoreTier(peak)}`}>{peak.toFixed(1)}</span>
+                          ) : (
+                            <span class="none">—</span>
+                          )}
+                        </td>
+                        <td class="gcol-num gclean-cell">
+                          {b.min_score !== null && b.max_score !== null
+                            ? `${b.min_score.toFixed(1)} .. ${b.max_score.toFixed(1)}`
+                            : '—'}
+                        </td>
+                        <td class="gcol-num gclean-cell">
+                          {b.improved_attempts}/{b.attempts}
+                        </td>
+                        <td class="gcol-num">
+                          <span class="ants-pills">
+                            <span class={`ants-pill ${m.parts.land ? 'is-pass' : 'is-fail'}`}>
+                              land {m.parts.land ? '✓' : '✗'}
+                            </span>
+                            <span class={`ants-pill ${m.parts.things ? 'is-pass' : 'is-fail'}`}>
+                              things {m.parts.things ? '✓' : '✗'}
+                            </span>
+                            <span class={`ants-pill ${m.parts.ant ? 'is-pass' : 'is-fail'}`}>
+                              ant {m.parts.ant ? '✓' : '✗'}
+                            </span>
+                          </span>
+                        </td>
+                        <td class="gcol-num">
+                          <a class="ants-watch-link" href={antHref(m)}>
+                            Watch 3D →
+                          </a>
+                        </td>
+                      </tr>
+
+                      <tr class="gexpand-row" data-expand-for={slug} hidden>
+                        <td colspan="7">
+                          <div class="gexpand-meta">
+                            <span class="gexpand-specs">
+                              {[quant, runtime, m.hw_profile, `${b.valid_attempts}/${b.attempts} valid brains`]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                            <span class="gmodel-links">
+                              <a href={antHref(m)}>Open live 3D colony →</a>
+                              {galleryHref && <a href={galleryHref}>Voxel scenes</a>}
+                              {modelPage && <a href={`${modelPage}#gallery`}>Model page</a>}
+                            </span>
+                          </div>
+
+                          <div class="ants-attempts-wrap">
+                            <table class="ants-attempts-table">
+                              <thead>
+                                <tr>
+                                  <th>Attempt</th>
+                                  <th>Selected round</th>
+                                  <th>Round 1 practice</th>
+                                  <th>Best practice</th>
+                                  <th>Hidden (0–100)</th>
+                                  <th>Hidden raw</th>
+                                  <th>Improved</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {b.per_attempt.map((a) => (
+                                  <tr>
+                                    <td>#{a.attempt}</td>
+                                    <td>{a.ok ? `r${a.selected_round}` : 'compile fail'}</td>
+                                    <td>{a.round1_practice_raw.toFixed(1)}</td>
+                                    <td>{a.best_practice_raw.toFixed(1)}</td>
+                                    <td>
+                                      {a.hidden_score !== null ? (
+                                        <span class={`gscore gs-${antScoreTier(a.hidden_score)}`}>
+                                          {a.hidden_score.toFixed(1)}
+                                        </span>
+                                      ) : (
+                                        '—'
+                                      )}
+                                    </td>
+                                    <td>{a.hidden_raw !== null ? a.hidden_raw.toFixed(1) : '—'}</td>
+                                    <td>{a.improved ? 'yes' : 'no'}</td>
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                          </div>
+                        </td>
+                      </tr>
+                    </>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p class="qtable-note">
+            Click any row to inspect per-attempt practice &amp; hidden scores; click a column header to
+            sort. Failed parts are replaced by our reference implementation in the live 3D viewer and
+            labeled in the HUD.
+          </p>
+        </>
+      )
+    }
+
+    <section class="qsection gallery-method" id="method">
+      <h2>How to read this</h2>
+
+      <h3>Four connected parts, one live colony</h3>
+      <p>
+        Unlike the one-shot <a href="/gallery/">3D voxel scenes</a>, the Ant Colony benchmark tests
+        both spatial code generation and iterative algorithmic problem-solving across four separate
+        JavaScript contracts: <code>makeLand</code> (rolling {worldSize}×{worldSize} ground with
+        puddles and walkable slopes), <code>makeThings</code> (micro-scale grass, props, and foods),{' '}
+        <code>makeAnt</code> (an articulated 6-legged voxel ant), and <code>makeBrain</code> (a
+        stateless-per-step foraging controller duplicated across {antCount} independent ants with
+        private memory and two fading pheromone channels).
+      </p>
+
+      <h3>Iterative practice &amp; 20 hidden worlds</h3>
+      <p>
+        Each brain attempt runs iterative practice rounds on 3 practice worlds with telemetry
+        feedback (deliveries by minute, pickups vs. deliveries, stuck rate, scent coverage, errors).
+        The round with the best practice score is graded on 20 unseen hidden worlds for 5 simulated
+        minutes (9,000 steps) where good food scores +1 and bad food scores −1.
+      </p>
+      <p>
+        Hidden scores are calibrated on a 0–100 scale where <strong>0</strong> is the random-walk
+        baseline ({randomMean} raw pts) and <strong>100</strong> is our reference colony brain (
+        {refMean} raw pts). Because bad-food deliveries subtract points, a colony that delivers
+        worse than random can score slightly below 0.
+      </p>
+
+      <h3>Reference fallbacks in the 3D viewer</h3>
+      <p>
+        Every model gets a live, sandboxed Three.js colony viewer regardless of whether all four
+        parts passed validation. Any part marked <strong>✗</strong> is substituted with our
+        reference implementation so you can still watch the parts that succeeded in action; the HUD
+        labels which parts belong to the model.
+      </p>
+    </section>
+
+    {
+      ants?.prompts && ants.prompts.length > 0 && (
+        <section class="qsection" id="prompts">
+          <h2>The Ant Colony prompts</h2>
+          <p class="qsection-lede">
+            Every model received these exact prompts and format contracts.
+          </p>
+          {ants.prompts.map((p) => (
+            <details class="gallery-prompt" id={`ants-prompt-${p.id}`}>
+              <summary>{p.title}</summary>
+              <pre>{p.prompt}</pre>
+            </details>
+          ))}
+        </section>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  const tbody = document.querySelector<HTMLTableSectionElement>('#ants-board-table tbody');
+  const mainRows = [...document.querySelectorAll<HTMLTableRowElement>('#ants-board-table tr.gboard-row')];
+  const expandBySlug = new Map<string, HTMLTableRowElement>();
+  for (const er of document.querySelectorAll<HTMLTableRowElement>('#ants-board-table tr.gexpand-row')) {
+    if (er.dataset.expandFor) expandBySlug.set(er.dataset.expandFor, er);
+  }
+  const sortHeaders = [...document.querySelectorAll<HTMLTableCellElement>('#ants-board-table th.gsort')];
+  const pickBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-ants-pick]')];
+
+  const expanded = new Set<string>();
+  let sortKey = 'median';
+  let sortDir: 'asc' | 'desc' = 'desc';
+
+  function setExpanded(slug: string, open: boolean) {
+    const row = mainRows.find((r) => r.dataset.rowSlug === slug);
+    const exp = expandBySlug.get(slug);
+    if (!row || !exp) return;
+    if (open) expanded.add(slug);
+    else expanded.delete(slug);
+    row.classList.toggle('is-expanded', open);
+    const chev = row.querySelector('.gchevron');
+    if (chev) chev.textContent = open ? '▾' : '▸';
+    exp.hidden = !open;
+  }
+
+  for (const row of mainRows) {
+    const slug = row.dataset.rowSlug!;
+    row.addEventListener('click', (ev) => {
+      const target = ev.target as HTMLElement | null;
+      if (target?.closest('a, input, button, label')) return;
+      setExpanded(slug, !expanded.has(slug));
+    });
+  }
+
+  function sortValue(row: HTMLTableRowElement, key: string): number | string {
+    if (key === 'model') return row.dataset.model ?? '';
+    return Number.parseFloat(row.dataset[key] ?? '-9999');
+  }
+
+  function applySort() {
+    if (!tbody) return;
+    const dir = sortDir === 'asc' ? 1 : -1;
+    const ordered = mainRows.slice().sort((a, b) => {
+      const va = sortValue(a, sortKey);
+      const vb = sortValue(b, sortKey);
+      if (typeof va === 'string' && typeof vb === 'string') return dir * va.localeCompare(vb);
+      if (va !== vb) return dir * ((va as number) - (vb as number));
+      return (
+        Number.parseFloat(b.dataset.median ?? '-9999') - Number.parseFloat(a.dataset.median ?? '-9999') ||
+        (a.dataset.model ?? '').localeCompare(b.dataset.model ?? '')
+      );
+    });
+    for (const row of ordered) {
+      tbody.append(row);
+      const exp = expandBySlug.get(row.dataset.rowSlug!);
+      if (exp) tbody.append(exp);
+    }
+    for (const th of sortHeaders) {
+      const active = th.dataset.sort === sortKey;
+      th.classList.toggle('is-active', active);
+      if (active) th.dataset.dir = sortDir;
+      else delete th.dataset.dir;
+    }
+  }
+
+  for (const th of sortHeaders) {
+    th.addEventListener('click', () => {
+      const key = th.dataset.sort!;
+      if (sortKey === key) sortDir = sortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        sortKey = key;
+        sortDir = key === 'model' ? 'asc' : 'desc';
+      }
+      applySort();
+    });
+  }
+
+  for (const btn of pickBtns) {
+    btn.addEventListener('click', () => {
+      const slug = btn.dataset.antsPick;
+      if (!slug) return;
+      const row = mainRows.find((r) => r.dataset.rowSlug === slug);
+      if (!row) return;
+      setExpanded(slug, true);
+      row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function openTarget() {
+    const id = location.hash ? location.hash.slice(1) : '';
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    else if (target?.classList.contains('gboard-row') && target.dataset.rowSlug) {
+      setExpanded(target.dataset.rowSlug, true);
+    }
+  }
+  window.addEventListener('hashchange', openTarget);
+  openTarget();
+</script>

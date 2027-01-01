@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import GallerySubnav from '../../components/GallerySubnav.astro';
 import { allArticles, byModel, compareModels } from '../../lib/articles';
 import {
   OUTCOMES,
@@ -30,11 +31,12 @@ import {
   sizeGroup,
   thinkingShare,
 } from '../../lib/gallery';
-import { antSlug, antsData } from '../../lib/ants';
+import { antHref, antScoreTier, antsByGalleryModel, antsData } from '../../lib/ants';
 import { modelPages } from '../../lib/models';
 
 const data = galleryData();
 const ants = antsData();
+const antsByModel = antsByGalleryModel(data.models, ants);
 const defaultKwh = data.defaults?.electricity_eur_per_kwh ?? 0.25;
 const cleanCount = data.cells.filter((c) => c.verdict === 'delivered').length;
 const modelCount = new Set(data.models.map((m) => m.label)).size;
@@ -299,6 +301,7 @@ const colSpan = 4 + data.suite.tasks.length;
         models side by side, or plot these scores against decode speed on the{' '}
         <a href="/">Performance leaderboard</a>.
       </p>
+      <GallerySubnav current="voxels" />
     </header>
 
     {
@@ -436,6 +439,7 @@ const colSpan = 4 + data.suite.tasks.length;
                     ].filter(Boolean);
                     const page = m.hf_repo ? pages.get(m.hf_repo) : undefined;
                     const speed = articles.get(m.label.toLowerCase()) ?? [];
+                    const antRow = antsByModel.get(m.id);
                     const taskScores = Object.fromEntries(
                       data.suite.tasks.map((t) => {
                         const j = cells.get(t.id)?.judge;
@@ -608,6 +612,48 @@ const colSpan = 4 + data.suite.tasks.length;
                                 );
                               })}
                             </div>
+                            {antRow && (
+                              <div class="gants-callout">
+                                <div class="gants-callout-left">
+                                  <span class="gants-callout-title">Ant Colony Simulation</span>
+                                  <span class="ants-pills">
+                                    <span class={`ants-pill ${antRow.parts.land ? 'is-pass' : 'is-fail'}`}>
+                                      land {antRow.parts.land ? '✓' : '✗'}
+                                    </span>
+                                    <span class={`ants-pill ${antRow.parts.things ? 'is-pass' : 'is-fail'}`}>
+                                      things {antRow.parts.things ? '✓' : '✗'}
+                                    </span>
+                                    <span class={`ants-pill ${antRow.parts.ant ? 'is-pass' : 'is-fail'}`}>
+                                      ant {antRow.parts.ant ? '✓' : '✗'}
+                                    </span>
+                                    <span class={`ants-pill ${antRow.parts.brain ? 'is-pass' : 'is-fail'}`}>
+                                      brain {antRow.parts.brain ? '✓' : '✗'}
+                                    </span>
+                                  </span>
+                                  <span class="gants-callout-stats">
+                                    {antRow.brain.median_score !== null ? (
+                                      <>
+                                        <span>Median</span>
+                                        <span class={`gscore gs-${antScoreTier(antRow.brain.median_score)}`}>
+                                          {antRow.brain.median_score.toFixed(1)}
+                                        </span>
+                                        {antRow.brain.max_score !== null && (
+                                          <span>· Peak {antRow.brain.max_score.toFixed(1)}</span>
+                                        )}
+                                      </>
+                                    ) : (
+                                      <span class="gbadge o-crashed">Brain compile fail</span>
+                                    )}
+                                  </span>
+                                </div>
+                                <div class="gants-callout-links">
+                                  <a class="ants-watch-link" href={antHref(antRow)}>
+                                    Watch 3D colony →
+                                  </a>
+                                  <a href="/gallery/ants/">All Ant Colony runs</a>
+                                </div>
+                              </div>
+                            )}
                           </td>
                         </tr>
                       </>
@@ -691,92 +737,6 @@ const colSpan = 4 + data.suite.tasks.length;
               </details>
             ))}
           </section>
-
-          {ants && ants.models.length > 0 && (
-            <section class="qsection" id="ants">
-              <h2>Ant Colony Benchmark (index)</h2>
-              <p class="qsection-lede">
-                A separate multi-part capability benchmark: each model writes a micro-scale world
-                (land, objects &amp; foods), a 6-legged voxel ant, and a 200-ant foraging brain
-                improved over 5 practice rounds. Scored on 20 hidden worlds (0 = random{' '}
-                {ants.calibration.hidden_random_mean ?? 28.9} pts, 100 = reference{' '}
-                {ants.calibration.hidden_reference_mean ?? 2002.5} pts).
-              </p>
-              <div class="qtable-scroll">
-                <table class="qtable ants-index-table">
-                  <thead>
-                    <tr>
-                      <th>Model</th>
-                      <th>World &amp; Ant</th>
-                      <th>Brain (0–100)</th>
-                      <th>Spread</th>
-                      <th>Improved</th>
-                      <th>Colony</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ants.models.map((m) => (
-                      <tr>
-                        <td>
-                          <strong>{m.label}</strong>
-                          <div class="ants-row-meta">
-                            {m.runtime} · {m.quant} · {m.hw_profile}
-                          </div>
-                        </td>
-                        <td>
-                          <span class={`ants-pill ${m.parts.land ? 'is-pass' : 'is-fail'}`}>
-                            land {m.parts.land ? '✓' : '✗'}
-                          </span>{' '}
-                          <span class={`ants-pill ${m.parts.things ? 'is-pass' : 'is-fail'}`}>
-                            things {m.parts.things ? '✓' : '✗'}
-                          </span>{' '}
-                          <span class={`ants-pill ${m.parts.ant ? 'is-pass' : 'is-fail'}`}>
-                            ant {m.parts.ant ? '✓' : '✗'}
-                          </span>
-                        </td>
-                        <td>
-                          {m.brain.median_score !== null ? (
-                            <>
-                              <strong>{m.brain.median_score.toFixed(1)}</strong>
-                              <div class="ants-row-meta">{m.brain.median_raw?.toFixed(1)} raw</div>
-                            </>
-                          ) : (
-                            <span class="ants-row-meta">compile fail</span>
-                          )}
-                        </td>
-                        <td>
-                          {m.brain.min_score !== null && m.brain.max_score !== null
-                            ? `${m.brain.min_score.toFixed(1)} .. ${m.brain.max_score.toFixed(1)}`
-                            : '—'}
-                        </td>
-                        <td>
-                          {m.brain.improved_attempts}/{m.brain.attempts}
-                        </td>
-                        <td>
-                          <a href={`/gallery/ants/${antSlug(m.id)}/`}>Watch 3D →</a>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p class="qtable-note">
-                Failed parts are replaced by our reference implementation in the live 3D viewer and
-                labeled in the HUD.
-              </p>
-              {ants.prompts && ants.prompts.length > 0 && (
-                <div class="ants-prompts" id="ants-prompts">
-                  <h3>Ant Colony prompts</h3>
-                  {ants.prompts.map((p) => (
-                    <details class="gallery-prompt" id={`ants-prompt-${p.id}`}>
-                      <summary>{p.title}</summary>
-                      <pre>{p.prompt}</pre>
-                    </details>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
 
           <script type="application/json" id="gallery-compare-data" set:html={compareJson} />
         </>
@@ -1311,26 +1271,3 @@ const colSpan = 4 + data.suite.tasks.length;
   applyFilters(false);
   openTarget();
 </script>
-
-<style>
-  .ants-row-meta {
-    font-size: 0.75rem;
-    color: var(--muted, #6f6a60);
-  }
-  .ants-pill {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.1rem 0.42rem;
-    border-radius: 4px;
-    white-space: nowrap;
-  }
-  .ants-pill.is-pass {
-    color: var(--green, #2f7a4f);
-    background: color-mix(in srgb, var(--green, #2f7a4f) 14%, transparent);
-  }
-  .ants-pill.is-fail {
-    color: var(--red, #a63d3d);
-    background: color-mix(in srgb, var(--red, #a63d3d) 12%, transparent);
-  }
-</style>

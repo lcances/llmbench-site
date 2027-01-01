@@ -1,6 +1,17 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import { antSlug, antsData, type AntModelRow } from '../../../lib/ants';
+import {
+  antHref,
+  antQuantName,
+  antRuntimeName,
+  antScoreTier,
+  antSlug,
+  antsData,
+  galleryModelForAnt,
+  type AntModelRow,
+} from '../../../lib/ants';
+import { galleryData, rowSlug } from '../../../lib/gallery';
+import { modelPages } from '../../../lib/models';
 
 export function getStaticPaths() {
   const data = antsData();
@@ -29,20 +40,62 @@ const scoreHeadline =
   b.median_score !== null
     ? `${b.median_score.toFixed(1)} / 100 (${b.median_raw?.toFixed(1)} raw pts)`
     : 'compile fail (0 valid brains)';
+
+const gData = galleryData();
+const matchedGalleryModel = galleryModelForAnt(row, gData.models);
+const galleryHref = matchedGalleryModel ? `/gallery/#${rowSlug(matchedGalleryModel.id)}` : null;
+const modelPage = matchedGalleryModel?.hf_repo ? (modelPages().get(matchedGalleryModel.hf_repo) ?? null) : null;
+
+const quant = antQuantName(row.quant);
+const runtime = antRuntimeName(row.runtime);
+const canonicalUrl = new URL(antHref(row), Astro.site).href;
+const pageDescription = `${row.label} (${quant}, ${runtime}) on the Ant Colony 3D Simulation Benchmark: median hidden score ${scoreHeadline}. Watch the sandboxed 200-ant 3D colony and inspect attempt-by-attempt scores.`;
+
+const antDetailJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: `${row.label} — Ant Colony 3D Simulation`,
+    description: pageDescription,
+    url: canonicalUrl,
+    author: {
+      '@type': 'Person',
+      name: 'Léo Cances',
+      url: 'https://auralis-lab.com/',
+    },
+    isPartOf: {
+      '@type': 'CollectionPage',
+      name: 'Ant Colony 3D Simulation Benchmark — Auralis Lab Bench',
+      url: new URL('/gallery/ants/', Astro.site).href,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Capability Gallery', item: new URL('/gallery/', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: 'Ant Colony Simulation', item: new URL('/gallery/ants/', Astro.site).href },
+      { '@type': 'ListItem', position: 4, name: row.label, item: canonicalUrl },
+    ],
+  },
+];
 ---
 
 <Base
   title={`${row.label} — Ant Colony Benchmark`}
-  description={`${row.label} (${row.runtime}, ${row.quant}) on the Ant Colony Benchmark: ${scoreHeadline}.`}
+  description={pageDescription}
   current="gallery"
+  jsonLd={antDetailJsonLd}
 >
   <div class="wrap">
-    <p class="ant-back"><a href="/gallery/#ants">← back to capability gallery</a></p>
     <header class="page-head">
-      <div class="kicker">Ant Colony Benchmark · Suite {suite}</div>
+      <div class="kicker">
+        <a href="/gallery/">Gallery</a> / <a href="/gallery/ants/">Ant Colony Simulation</a> · Suite {suite}
+      </div>
       <h1>{row.label}</h1>
       <p>
-        {row.runtime} · {row.quant} · {row.hw_profile} — median hidden score:{' '}
+        {[runtime, quant, row.hw_profile].filter(Boolean).join(' · ')} — median hidden score:{' '}
         <strong>{scoreHeadline}</strong>.
       </p>
       <div class="ant-chips">
@@ -59,7 +112,7 @@ const scoreHeadline =
     <section class="qsection">
       <h2>Live 3D colony (sandboxed)</h2>
       <p class="qsection-lede">
-        200 ants running {row.parts.brain ? "this model's best brain" : 'the reference brain'} in{' '}
+        {calibration.ant_count} ants running {row.parts.brain ? "this model's best brain" : 'the reference brain'} in{' '}
         {row.parts.land ? "the model's own world" : 'the reference world'}. Failed parts are
         replaced by our reference implementation and labeled in the HUD.
       </p>
@@ -100,7 +153,15 @@ const scoreHeadline =
                   <td>{a.ok ? `r${a.selected_round}` : 'compile fail'}</td>
                   <td>{a.round1_practice_raw.toFixed(1)}</td>
                   <td>{a.best_practice_raw.toFixed(1)}</td>
-                  <td>{a.hidden_score !== null ? a.hidden_score.toFixed(2) : '—'}</td>
+                  <td>
+                    {a.hidden_score !== null ? (
+                      <span class={`gscore gs-${antScoreTier(a.hidden_score)}`}>
+                        {a.hidden_score.toFixed(2)}
+                      </span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                   <td>{a.hidden_raw !== null ? a.hidden_raw.toFixed(1) : '—'}</td>
                 </tr>
               ))
@@ -110,41 +171,45 @@ const scoreHeadline =
       </div>
     </section>
 
-    <p class="ant-back"><a href="/gallery/#ants">← back to capability gallery</a></p>
+    <nav class="gallery-detail-nav" aria-label="Ant Colony navigation">
+      <span class="gallery-backlinks">
+        <a class="gallery-backlink" href="/gallery/ants/">← Back to Ant Colony benchmark</a>
+        {galleryHref && <a href={galleryHref}>Voxel scenes for {row.label}</a>}
+        {modelPage && <a href={`${modelPage}#gallery`}>Model page</a>}
+      </span>
+    </nav>
   </div>
 </Base>
 
 <style>
-  .ant-back {
-    margin: 1rem 0;
-    font-size: 0.9rem;
-  }
   .ant-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-    margin-top: 0.85rem;
+    gap: 6px;
+    margin-top: 14px;
   }
   .ant-chip {
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 0.2rem 0.55rem;
-    border-radius: 5px;
-    border: 1px solid var(--border, #d8d3c8);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border: 1px solid var(--rule);
   }
   .ant-chip.is-own {
-    color: var(--green, #2f7a4f);
-    background: color-mix(in srgb, var(--green, #2f7a4f) 12%, transparent);
+    color: #2e6b4e;
+    border-color: #2e6b4e;
+    background: color-mix(in srgb, #2e6b4e 8%, transparent);
   }
   .ant-chip.is-ref {
-    color: var(--copper, #b0703c);
-    background: color-mix(in srgb, var(--copper, #b0703c) 12%, transparent);
+    color: #9a5b25;
+    border-color: #9a5b25;
+    background: color-mix(in srgb, #9a5b25 8%, transparent);
   }
   .ant-viewer-frame {
     width: 100%;
     height: 620px;
-    border: 1px solid var(--border, #d8d3c8);
-    border-radius: 8px;
+    margin-top: 14px;
+    border: 1px solid var(--rule);
     background: #bfdcec;
   }
 </style>

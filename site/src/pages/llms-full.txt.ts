@@ -1,5 +1,6 @@
 import type { APIContext } from 'astro';
 import { allArticles, formatDate } from '../lib/articles';
+import { antHref, antQuantName, antsData, sortAntModels } from '../lib/ants';
 import { cellsForModel, galleryData, quantName, rowVisualScore } from '../lib/gallery';
 import { performanceData } from '../lib/performance';
 
@@ -23,6 +24,7 @@ function bestSpeed(
 export async function GET(context: APIContext) {
   const site = context.site!.href.replace(/\/$/, '');
   const gData = galleryData();
+  const aData = antsData();
   const pData = performanceData();
   const articles = await allArticles();
   const totalTasks = gData.suite.tasks.length;
@@ -72,6 +74,28 @@ export async function GET(context: APIContext) {
       });
       if (speeds.every((v) => v === '—')) continue;
       lines.push(`| ${p.label} | ${p.quant} | ${p.overall}% | ${p.clean}/${p.total} | ${speeds.join(' | ')} |`);
+    }
+    lines.push('');
+  }
+
+  if (aData && aData.models.length > 0) {
+    lines.push('## Ant Colony 3D Simulation Benchmark');
+    lines.push('');
+    lines.push(
+      `URL: ${site}/gallery/ants/ (0 = random ${aData.calibration.hidden_random_mean ?? 28.95} pts, 100 = reference ${aData.calibration.hidden_reference_mean ?? 2002.5} pts)`,
+    );
+    lines.push('');
+    lines.push('| Model | Quant | Median Brain | Peak Attempt | Improved | Parts (land/things/ant/brain) | Viewer |');
+    lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+    for (const m of sortAntModels(aData.models)) {
+      const med = m.brain.median_score !== null ? m.brain.median_score.toFixed(1) : 'compile fail';
+      const peak = m.brain.max_score !== null ? m.brain.max_score.toFixed(1) : '—';
+      const parts = [m.parts.land, m.parts.things, m.parts.ant, m.parts.brain]
+        .map((ok) => (ok ? 'pass' : 'fail'))
+        .join('/');
+      lines.push(
+        `| ${m.label} | ${antQuantName(m.quant)} | ${med} | ${peak} | ${m.brain.improved_attempts}/${m.brain.attempts} | ${parts} | ${site}${antHref(m)} |`,
+      );
     }
     lines.push('');
   }
