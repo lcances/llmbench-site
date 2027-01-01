@@ -62,7 +62,12 @@ const articleJsonLd: Record<string, unknown> = {
     '@type': 'Organization',
     name: 'Auralis Lab',
     url: 'https://auralis-lab.com/',
-    logo: new URL('/favicon.svg', Astro.site).href,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL('/logo.png', Astro.site).href,
+      width: 256,
+      height: 256,
+    },
   },
   ...(coverUrl ? { image: coverUrl } : {}),
   ...(tags.length > 0 ? { keywords: tags.join(', ') } : {}),

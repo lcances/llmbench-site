@@ -9,26 +9,35 @@ import sitemap from '@astrojs/sitemap';
 const NOINDEX_PREFIXES = ['/benchmarks', '/performance'];
 
 // Only /models/<slug>/ pages with original measured data here (Capability Gallery)
-// are indexed; pure third-party publisher-score pages stay noindex.
-function measuredModelPaths() {
+// and /gallery/<model>/<task>/ pages that delivered a clean build are indexed;
+// publisher-only model pages and crashed/blank gallery cells stay noindex.
+function galleryIndexableSets() {
+  const modelPaths = new Set();
+  const cellPaths = new Set();
   try {
     const raw = JSON.parse(readFileSync(resolve('public/gallery/data/gallery-data.json'), 'utf8'));
-    const paths = new Set();
     for (const m of raw.models ?? []) {
       if (!m.hf_repo) continue;
       const slug = String(m.hf_repo)
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
-      if (slug) paths.add(`/models/${slug}/`);
+      if (slug) modelPaths.add(`/models/${slug}/`);
     }
-    return paths;
+    for (const c of raw.cells ?? []) {
+      if (c.verdict !== 'delivered') continue;
+      const slug = String(c.model).replace('@gguf-', '-').replace('@', '-').toLowerCase();
+      cellPaths.add(`/gallery/${slug}/${c.task}/`);
+    }
   } catch {
-    return new Set();
+    // Fallback to empty sets if gallery data is absent.
   }
+  return { modelPaths, cellPaths };
 }
 
-const MEASURED_MODEL_PATHS = measuredModelPaths();
+const { modelPaths: MEASURED_MODEL_PATHS, cellPaths: DELIVERED_GALLERY_CELL_PATHS } =
+  galleryIndexableSets();
+const GALLERY_CELL_RE = /^\/gallery\/(?!ants\/)[^/]+\/[^/]+\/$/;
 
 export default defineConfig({
   site: 'https://bench.auralis-lab.com',
@@ -46,6 +55,9 @@ export default defineConfig({
         }
         if (pathname === '/models/' || pathname.startsWith('/models/')) {
           return MEASURED_MODEL_PATHS.has(pathname);
+        }
+        if (GALLERY_CELL_RE.test(pathname)) {
+          return DELIVERED_GALLERY_CELL_PATHS.has(pathname);
         }
         return true;
       },
