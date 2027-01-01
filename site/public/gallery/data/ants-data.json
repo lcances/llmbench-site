@@ -144,6 +144,64 @@
     },
     {
       "assets": {
+        "viewer": "artifacts/ants/enthusiast-inkling-2-mini-basalt-v0.11.0-basalt-NVFP4-MX8/viewer.html"
+      },
+      "brain": {
+        "attempts": 3,
+        "improved_attempts": 1,
+        "max_score": 2.91,
+        "median_raw": 13.8,
+        "median_score": -0.77,
+        "min_score": -1.47,
+        "per_attempt": [
+          {
+            "attempt": 1,
+            "best_practice_raw": 25.7,
+            "hidden_raw": 13.8,
+            "hidden_score": -0.77,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 25.7,
+            "selected_round": 1
+          },
+          {
+            "attempt": 2,
+            "best_practice_raw": 36.7,
+            "hidden_raw": 86.3,
+            "hidden_score": 2.91,
+            "improved": true,
+            "ok": true,
+            "round1_practice_raw": 9.0,
+            "selected_round": 3
+          },
+          {
+            "attempt": 3,
+            "best_practice_raw": 0.0,
+            "hidden_raw": 0.0,
+            "hidden_score": -1.47,
+            "improved": false,
+            "ok": true,
+            "round1_practice_raw": 0.0,
+            "selected_round": 3
+          }
+        ],
+        "valid_attempts": 3
+      },
+      "hw_profile": "enthusiast",
+      "id": "inkling-2-mini__basalt-NVFP4-MX8",
+      "label": "inkling-2-mini",
+      "model": "inkling-2-mini",
+      "parts": {
+        "ant": true,
+        "brain": true,
+        "land": true,
+        "things": false
+      },
+      "quant": "basalt-NVFP4-MX8",
+      "runtime": "basalt@v0.11.0"
+    },
+    {
+      "assets": {
         "viewer": "artifacts/ants/enthusiast-muse-glimmer-30b-ollama-v0.40.22-gguf-Q4_K_M/viewer.html"
       },
       "brain": {
